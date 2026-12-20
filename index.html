@@ -132,6 +132,11 @@ h2{font-size:.78em;margin:1.3em 2px .2em}
 .lopen[aria-current=true] .nm::before{content:"✓ "}
 .lacts{display:flex;flex-wrap:wrap;gap:.45em}
 .lacts .in{flex:1 1 8em;min-height:max(44px,2.6em)}
+.shops{display:grid;grid-template-columns:repeat(auto-fill,minmax(7.5em,1fr));gap:.45em;margin-top:.5em}
+.shops a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:max(52px,3em);padding:.3em .5em;border:3px solid var(--line);border-radius:.6em;background:var(--bg);color:var(--ink);text-decoration:none;font-size:1.1em;overflow-wrap:anywhere}
+.shops a.mine{background:var(--ink);color:var(--bg)}
+a.allcat{display:flex;align-items:center;justify-content:center;text-align:center;min-height:max(52px,3em);margin-top:.6em;padding:.3em .6em;border:3px solid var(--line);border-radius:.6em;background:#ffd400;color:#000;text-decoration:none;font-size:1.1em}
+.where a{flex:none;display:flex;align-items:center;font-size:.68em;min-height:max(44px,2.7em);padding:0 .75em;border:3px solid #000;border-radius:999px;background:#000;color:#ffd400;white-space:nowrap;text-decoration:none}
 .note{font-weight:400;font-size:max(13px,.5em);margin:1.2em 2px 0;color:var(--done)}
 
 #toast{position:fixed;left:.45em;right:.45em;bottom:max(.45em,env(safe-area-inset-bottom));max-width:736px;margin:0 auto;background:#000;color:#fff;border:3px solid #ffd400;border-radius:.6em;padding:.4em .4em .4em .7em;display:flex;align-items:center;gap:.5em;font-size:.68em;z-index:9;transform:translateY(170%);visibility:hidden;transition:transform .2s,visibility .2s}
@@ -173,6 +178,15 @@ h2{font-size:.78em;margin:1.3em 2px .2em}
  </div>
 
  <div class="sum" id="stanje" aria-live="polite"></div>
+
+ <div id="akcije" class="panel" hidden>
+  <h3>Akcije i katalozi</h3>
+  <a class="allcat promo360" href="#" target="_blank" rel="noopener">Otvori aplikaciju 360 Promo</a>
+  <p>Ili dodirni dućan. Otvorit će se njegova stranica, a aktualni katalog je obično odmah na naslovnoj.</p>
+  <div class="shops" id="shops"></div>
+  <a class="allcat" href="https://www.nabava.net/katalozi?&amp;c=4" target="_blank" rel="noopener">Svi katalozi na jednom mjestu</a>
+  <div class="line"><button class="sm" type="button" id="akcijeClose">Zatvori</button></div>
+ </div>
 
  <div id="newStore" class="panel" hidden>
   <h3>Novi dućan</h3>
@@ -310,7 +324,8 @@ function render(){
   if(!$("listsPanel").hidden && !typing($("listRows"))) renderLists();
   $("where").innerHTML = [{ id: ANY, name: "Bilo koji" }, ...stores].map(s =>
     `<button type="button" data-sel="${esc(s.id)}" aria-pressed="${s.id === sel}">${esc(s.name)}</button>`).join("")
-    + `<button type="button" id="storeAdd">+ Dućan</button>`;
+    + `<button type="button" id="storeAdd">+ Dućan</button>`
+    + `<button type="button" id="akcijeBtn" aria-pressed="${!$("akcije").hidden}" aria-controls="akcije">Akcije</button>`;
   $("novo").placeholder = sel === ANY ? "Namirnica" : storeName(sel) + "…";
 
   const groups = [...stores.map(s => ({ id: s.id, name: s.name })), { id: ANY, name: "Bilo koji dućan" }]
@@ -406,6 +421,32 @@ function openStorePanel(){
 }
 const closeStorePanel = () => { $("newStore").hidden = true; };
 
+/* ---------- 360 Promo: na Androidu pokuša otvoriti instaliranu aplikaciju,
+   inače (ili ako ne uspije) otvori Google Play s pretragom "360 Promo" ---------- */
+const PLAY_SEARCH = "https://play.google.com/store/search?q=360%20Promo&c=apps";
+const PROMO360 = /Android/i.test(navigator.userAgent)
+  ? "intent://#Intent;package=com.promo360.promo360;S.browser_fallback_url=" + encodeURIComponent(PLAY_SEARCH) + ";end"
+  : PLAY_SEARCH;
+document.querySelectorAll("a.promo360").forEach(a => a.href = PROMO360);
+
+/* ---------- akcije: službene stranice dućana (katalog je na naslovnoj) ---------- */
+const SHOP_LINKS = [
+  ["Lidl", "https://www.lidl.hr/"], ["Konzum", "https://www.konzum.hr/"], ["Kaufland", "https://www.kaufland.hr/"],
+  ["Spar", "https://www.spar.hr/"], ["Plodine", "https://www.plodine.hr/"], ["Tommy", "https://www.tommy.hr/"],
+  ["Studenac", "https://www.studenac.hr/"], ["Eurospin", "https://www.eurospin.hr/"], ["DM", "https://www.dm.hr/"],
+  ["Müller", "https://www.mueller.hr/"]
+];
+function showAkcije(on){
+  $("akcije").hidden = !on;
+  if(on){
+    const mine = new Set(stores.map(s => norm(s.name)));
+    const list = SHOP_LINKS.slice().sort((a, b) => mine.has(norm(b[0])) - mine.has(norm(a[0])));   // moji dućani prvi
+    $("shops").innerHTML = list.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener" class="${mine.has(norm(n)) ? "mine" : ""}">${esc(n)}</a>`).join("");
+    scrollTo({ top: 0 });
+  }
+  render();
+}
+
 /* ---------- popisi ---------- */
 function showLists(on){
   $("listsPanel").hidden = !on;
@@ -495,6 +536,8 @@ document.addEventListener("click", e => {
   }
   else if(d.sel !== undefined){ sel = d.sel; ls.set("popis-namirnica-sel", sel); render(); }
   else if(t.id === "storeAdd"){ openStorePanel(); }
+  else if(t.id === "akcijeBtn"){ showAkcije($("akcije").hidden); }
+  else if(t.id === "akcijeClose"){ showAkcije(false); }
   else if(d.open){ openList(d.open); }
   else if(d.lcopy){ copyList(d.lcopy); }
   else if(d.ldel){ delList(d.ldel); }
