@@ -181,7 +181,8 @@ a.allcat{display:flex;align-items:center;justify-content:center;text-align:cente
 
  <div id="akcije" class="panel" hidden>
   <h3>Akcije i katalozi</h3>
-  <a class="allcat promo360" href="https://360promo.hr/" target="_blank" rel="noopener">Otvori 360 Promo</a>
+  <a class="allcat promo360" href="https://play.google.com/store/apps/details?id=com.promo360.promo360" target="_blank" rel="noopener">Otvori 360 Promo</a>
+  <p>Otvorit će se Trgovina Play. Tamo dodirni zeleni gumb <b>Otvori</b>. <a href="https://360promo.hr/" target="_blank" rel="noopener" style="color:inherit">360 Promo web stranica</a></p>
   <p>Ili dodirni dućan. Otvorit će se njegova stranica, a aktualni katalog je obično odmah na naslovnoj.</p>
   <div class="shops" id="shops"></div>
   <a class="allcat" href="https://www.nabava.net/katalozi?&amp;c=4" target="_blank" rel="noopener">Svi katalozi na jednom mjestu</a>
@@ -421,9 +422,12 @@ function openStorePanel(){
 }
 const closeStorePanel = () => { $("newStore").hidden = true; };
 
-/* ---------- 360 Promo: otvara njihovu web stranicu. Ako je aplikacija instalirana
-   i podržava svoje linkove, Android može otvoriti izravno aplikaciju. ---------- */
-const PROMO360 = "https://360promo.hr/";
+/* ---------- 360 Promo: aplikacija ne dopušta da je preglednik otvori izravno,
+   pa na Androidu otvaramo njezinu stranicu u aplikaciji Trgovina Play (gumb "Otvori").
+   Paket potvrđen s Google Playa: com.promo360.promo360 ---------- */
+const PROMO360 = /Android/i.test(navigator.userAgent)
+  ? "market://details?id=com.promo360.promo360"
+  : "https://play.google.com/store/apps/details?id=com.promo360.promo360";
 document.querySelectorAll("a.promo360").forEach(a => a.href = PROMO360);
 
 /* ---------- akcije: službene stranice dućana (katalog je na naslovnoj) ---------- */
