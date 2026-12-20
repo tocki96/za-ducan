@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- ZAMIJENI: sve oznake [ ... ] pravim podacima -->
+<title>Keramičar [Grad] – [Ime obrta] | Pločice, kupaonice, hidroizolacija</title>
+<meta name="description" content="Keramičarski radovi u [Grad] i okolici: postavljanje pločica, adaptacija kupaonica, hidroizolacija, terase. Besplatna procjena. Tel. [broj].">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "HomeAndConstructionBusiness",
+  "name": "[Ime obrta]",
+  "telephone": "[+385 9X XXX XXXX]",
+  "email": "[email]",
+  "areaServed": "[Grad] i okolica",
+  "address": { "@type": "PostalAddress", "addressLocality": "[Grad]", "addressCountry": "HR" }
+}
+</script>
+<style>
+  :root{
+    --ink:#1d1f21; --muted:#5b6168; --bg:#f6f4f0; --card:#fff;
+    --accent:#b5532a; --accent-dark:#8f3f1e; --line:#e2ddd5;
+    --tile-a:#e9e4dc; --tile-b:#d9d2c6;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+  a{color:inherit}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+
+  header.top{position:sticky;top:0;z-index:10;background:rgba(246,244,240,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+  header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:62px;gap:12px}
+  .logo{font-weight:800;letter-spacing:.02em;text-decoration:none;font-size:1.1rem}
+  .logo span{color:var(--accent)}
+  nav a{margin-left:18px;text-decoration:none;color:var(--muted);font-weight:600;font-size:.95rem}
+  nav a:hover{color:var(--ink)}
+  @media(max-width:720px){nav{display:none}}
+
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:14px 22px;border-radius:10px;font-weight:700;text-decoration:none;border:2px solid var(--accent);background:var(--accent);color:#fff}
+  .btn:hover{background:var(--accent-dark);border-color:var(--accent-dark)}
+  .btn.ghost{background:transparent;color:var(--accent)}
+  .btn.ghost:hover{background:var(--accent);color:#fff}
+  .btn.sm{padding:9px 14px;font-size:.95rem}
+
+  .hero{padding:72px 0 64px;background:
+      linear-gradient(90deg,var(--bg) 45%,rgba(246,244,240,.6)),
+      repeating-linear-gradient(0deg,var(--tile-b) 0 2px,transparent 2px 60px),
+      repeating-linear-gradient(90deg,var(--tile-b) 0 2px,var(--tile-a) 2px 60px)}
+  .hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;margin:0 0 16px;max-width:16ch}
+  .hero p{font-size:1.15rem;color:var(--muted);max-width:46ch;margin:0 0 28px}
+  .hero .cta{display:flex;flex-wrap:wrap;gap:12px}
+  .facts{display:flex;flex-wrap:wrap;gap:28px;margin-top:36px;color:var(--muted);font-size:.95rem}
+  .facts b{display:block;color:var(--ink);font-size:1.5rem}
+
+  section{padding:64px 0}
+  h2{font-size:clamp(1.6rem,3.5vw,2.2rem);margin:0 0 8px}
+  .lead{color:var(--muted);margin:0 0 32px}
+
+  .grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px}
+  .card h3{margin:0 0 6px;font-size:1.1rem}
+  .card p{margin:0;color:var(--muted);font-size:.97rem}
+  .ico{width:38px;height:38px;border-radius:8px;background:var(--tile-a);display:grid;place-items:center;margin-bottom:12px;color:var(--accent);font-weight:800}
+
+  .gallery{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+  .gallery figure{margin:0;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:
+      repeating-linear-gradient(45deg,var(--tile-a) 0 18px,var(--tile-b) 18px 36px);
+      display:grid;place-items:center;color:var(--muted);font-size:.9rem;position:relative}
+  .gallery img{width:100%;height:100%;object-fit:cover;display:block}
+  .gallery figcaption{position:absolute;left:0;right:0;bottom:0;padding:8px 10px;background:linear-gradient(transparent,rgba(0,0,0,.6));color:#fff;font-size:.85rem}
+
+  .steps{counter-reset:s;display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .steps li{list-style:none;counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+  .steps li::before{content:counter(s);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;margin-bottom:10px}
+  .steps{padding:0;margin:0}
+
+  .contact{background:#24272a;color:#f1efe9}
+  .contact .lead{color:#b9b5ad}
+  .contact .card{background:#2e3236;border-color:#3b4045}
+  .contact .card p{color:#cfcac1}
+  .contact a.big{font-size:1.4rem;font-weight:800;text-decoration:none;display:block;margin-top:4px}
+  form{display:grid;gap:12px}
+  input,textarea{width:100%;padding:12px 14px;border-radius:8px;border:1px solid #4a4f55;background:#1d1f21;color:#fff;font:inherit}
+  textarea{min-height:110px;resize:vertical}
+  label{font-size:.9rem;color:#b9b5ad}
+
+  footer{padding:24px 0 90px;color:var(--muted);font-size:.9rem;text-align:center}
+
+  .callbar{position:fixed;left:0;right:0;bottom:0;display:none;gap:8px;padding:10px;background:#fff;border-top:1px solid var(--line);z-index:20}
+  .callbar .btn{flex:1;justify-content:center}
+  @media(max-width:720px){.callbar{display:flex}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#">KERAMIKA <span>[IME]</span></a>
+    <nav>
+      <a href="#usluge">Usluge</a>
+      <a href="#radovi">Radovi</a>
+      <a href="#kako">Kako radim</a>
+      <a href="#kontakt">Kontakt</a>
+    </nav>
+    <a class="btn sm" href="tel:+3859XXXXXXXX">Nazovi</a>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="wrap">
+      <h1>Keramičarski radovi u [Grad] i okolici</h1>
+      <p>Postavljanje pločica, kompletna adaptacija kupaonica, hidroizolacija i terase. Uredno, u dogovorenom roku i po dogovorenoj cijeni.</p>
+      <div class="cta">
+        <a class="btn" href="tel:+3859XXXXXXXX">📞 [09X XXX XXXX]</a>
+        <a class="btn ghost" href="https://wa.me/3859XXXXXXXX">WhatsApp</a>
+      </div>
+      <div class="facts">
+        <div><b>[15+]</b>godina iskustva</div>
+        <div><b>[300+]</b>završenih kupaonica</div>
+        <div><b>Besplatna</b>procjena na licu mjesta</div>
+      </div>
+    </div>
+  </div>
+
+  <section id="usluge">
+    <div class="wrap">
+      <h2>Usluge</h2>
+      <p class="lead">Od skidanja starih pločica do zadnje fuge.</p>
+      <div class="grid">
+        <div class="card"><div class="ico">▦</div><h3>Postavljanje pločica</h3><p>Zidne i podne pločice, keramika, gres, veliki formati do [120×280] cm.</p></div>
+        <div class="card"><div class="ico">◫</div><h3>Adaptacija kupaonica</h3><p>Rušenje, priprema podloge, hidroizolacija, pločice, montaža sanitarija.</p></div>
+        <div class="card"><div class="ico">≋</div><h3>Hidroizolacija</h3><p>Tuš kabine, kupaonice, balkoni i terase. Brtvene trake u kutovima i oko odvoda.</p></div>
+        <div class="card"><div class="ico">◩</div><h3>Terase i balkoni</h3><p>Pločice za vanjsku upotrebu otporne na mraz, ispravan pad i odvodnja.</p></div>
+        <div class="card"><div class="ico">◇</div><h3>Kamen i mozaik</h3><p>Prirodni kamen, mozaik, stepenice, obloge.</p></div>
+        <div class="card"><div class="ico">▤</div><h3>Fugiranje i popravci</h3><p>Epoksidne fuge, zamjena oštećenih pločica, silikoniranje.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="radovi" style="background:#efebe4">
+    <div class="wrap">
+      <h2>Izvedeni radovi</h2>
+      <p class="lead">Fotografije stvarnih radova.</p>
+      <!-- ZAMIJENI: svaki <figure> sadržaj s <img src="slike/kupaonica1.jpg" alt="Kupaonica, [Grad]" loading="lazy"> -->
+      <div class="gallery">
+        <figure>[slika rada 1]<figcaption>Kupaonica, [mjesto]</figcaption></figure>
+        <figure>[slika rada 2]<figcaption>Tuš kabina walk-in, [mjesto]</figcaption></figure>
+        <figure>[slika rada 3]<figcaption>Terasa, [mjesto]</figcaption></figure>
+        <figure>[slika rada 4]<figcaption>Kuhinja, [mjesto]</figcaption></figure>
+        <figure>[slika rada 5]<figcaption>Dnevni boravak, gres 120×60</figcaption></figure>
+        <figure>[slika rada 6]<figcaption>Stepenice, [mjesto]</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="kako">
+    <div class="wrap">
+      <h2>Kako radim</h2>
+      <p class="lead">Bez iznenađenja na kraju.</p>
+      <ol class="steps">
+        <li><b>Poziv ili poruka</b><br>Opišete posao, po mogućnosti pošaljete slike.</li>
+        <li><b>Izlazak na teren</b><br>Mjerenje i pregled podloge. Besplatno.</li>
+        <li><b>Pisana ponuda</b><br>Cijena po stavkama i rok izvođenja.</li>
+        <li><b>Izvođenje i čišćenje</b><br>Radim po dogovoru i ostavljam čist prostor.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="kontakt" class="contact">
+    <div class="wrap">
+      <h2>Kontakt</h2>
+      <p class="lead">Najbrže je nazvati ili poslati poruku sa slikama prostora.</p>
+      <div class="grid">
+        <div class="card">
+          <p>Telefon</p><a class="big" href="tel:+3859XXXXXXXX">[09X XXX XXXX]</a>
+          <p style="margin-top:16px">E-mail</p><a class="big" style="font-size:1.1rem" href="mailto:[email]">[email]</a>
+          <p style="margin-top:16px">Područje rada</p><b>[Grad] i okolica do [50] km</b>
+          <p style="margin-top:16px">[Obrt Ime Prezime, OIB XXXXXXXXXXX]</p>
+        </div>
+        <div class="card">
+          <!-- Obrazac otvara e-mail program posjetitelja; za slanje bez toga treba vanjska usluga (npr. Formspree) -->
+          <form id="f">
+            <div><label for="ime">Ime</label><input id="ime" required></div>
+            <div><label for="tel">Telefon</label><input id="tel" type="tel" required></div>
+            <div><label for="opis">Što treba napraviti (prostorija, okvirno m²)</label><textarea id="opis" required></textarea></div>
+            <button class="btn" type="submit">Pošalji upit</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>© <span id="y"></span> [Ime obrta] · [Grad]</footer>
+
+<div class="callbar">
+  <a class="btn" href="tel:+3859XXXXXXXX">📞 Nazovi</a>
+  <a class="btn ghost" href="https://wa.me/3859XXXXXXXX">WhatsApp</a>
+</div>
+
+<script>
+  document.getElementById('y').textContent = new Date().getFullYear();
+  document.getElementById('f').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = function (id) { return document.getElementById(id).value; };
+    var body = 'Ime: ' + v('ime') + '\nTelefon: ' + v('tel') + '\n\n' + v('opis');
+    location.href = 'mailto:[email]?subject=' + encodeURIComponent('Upit sa stranice') + '&body=' + encodeURIComponent(body);
+  });
+</script>
+</body>
+</html>
