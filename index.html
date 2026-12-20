@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Popis za dućan</title>
-<meta name="claude:search" content="Popis za kupovinu namirnica s vrlo velikim slovima i jakim kontrastom, za mobitel, podijeljen po dućanima, s više spremljenih popisa. Odabereš popis i dućan, upišeš ili dodirneš namirnicu, a u dućanu je dodirom označiš kvačicom kao kupljenu. Ima gumbe za brzo dodavanje čestih namirnica, povećanje slova i čitanje popisa naglas. Shopping list, grocery checklist.">
 <meta name="theme-color" content="#ffd400">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -77,8 +76,8 @@ h1{font-size:1.05em;line-height:1.05;margin:0;flex:1}
 #mic svg{width:1.1em;height:1.1em;display:block;margin:auto}
 .where{display:flex;gap:.3em;margin-top:.35em;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
 .where::-webkit-scrollbar{display:none}
-.where button{flex:none;font-size:.68em;min-height:max(44px,2.7em);padding:0 .75em;border:3px solid #000;border-radius:999px;background:#fff;color:#000;white-space:nowrap}
-.where button[aria-pressed=true]{background:#000;color:#ffd400}
+.where button{flex:none;font-size:.68em;min-height:max(44px,2.7em);padding:0 .75em;border:3px solid #000;border-radius:999px;background:#000;color:#fff;white-space:nowrap}
+.where button[aria-pressed=true]{background:#fff;color:#000}
 .lbtn{display:flex;align-items:center;gap:.25em;width:100%;min-height:2em;background:none;border:0;padding:0;text-align:left;color:#000}
 .lbtn span{overflow-wrap:anywhere}
 .lbtn svg{flex:none;width:.9em;height:.9em;transition:transform .15s}
@@ -136,13 +135,12 @@ h2{font-size:.78em;margin:1.3em 2px .2em}
 .shops a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:max(52px,3em);padding:.3em .5em;border:3px solid var(--line);border-radius:.6em;background:var(--bg);color:var(--ink);text-decoration:none;font-size:1.1em;overflow-wrap:anywhere}
 .shops a.mine{background:var(--ink);color:var(--bg)}
 a.allcat{display:flex;align-items:center;justify-content:center;text-align:center;min-height:max(52px,3em);margin-top:.6em;padding:.3em .6em;border:3px solid var(--line);border-radius:.6em;background:#ffd400;color:#000;text-decoration:none;font-size:1.1em}
-.where a{flex:none;display:flex;align-items:center;font-size:.68em;min-height:max(44px,2.7em);padding:0 .75em;border:3px solid #000;border-radius:999px;background:#000;color:#ffd400;white-space:nowrap;text-decoration:none}
 .note{font-weight:400;font-size:max(13px,.5em);margin:1.2em 2px 0;color:var(--done)}
 
-#toast{position:fixed;left:.45em;right:.45em;bottom:max(.45em,env(safe-area-inset-bottom));max-width:736px;margin:0 auto;background:#000;color:#fff;border:3px solid #ffd400;border-radius:.6em;padding:.4em .4em .4em .7em;display:flex;align-items:center;gap:.5em;font-size:.68em;z-index:9;transform:translateY(170%);visibility:hidden;transition:transform .2s,visibility .2s}
-#toast.show{transform:none;visibility:visible}
-#toast span{flex:1}
-#toast button{min-height:max(44px,2.6em);padding:0 .8em;border:0;border-radius:.5em;background:#ffd400;color:#000}
+#toast{position:fixed;left:.45em;right:.45em;top:50%;max-width:736px;margin:0 auto;background:#000;color:#fff;border:4px solid #ffd400;border-radius:.6em;padding:.6em .5em .6em .8em;display:flex;align-items:center;flex-wrap:wrap;gap:.5em;font-size:.82em;z-index:9;transform:translateY(-50%) scale(.96);opacity:0;visibility:hidden;transition:opacity .2s,transform .2s,visibility .2s;box-shadow:0 .3em 1.5em rgba(0,0,0,.5)}
+#toast.show{opacity:1;visibility:visible;transform:translateY(-50%)}
+#toast span{flex:1 1 8em}
+#toast button{min-height:max(48px,2.4em);padding:0 .9em;border:0;border-radius:.5em;background:#ffd400;color:#000}
 @media(prefers-reduced-motion:reduce){#toast,.sh svg,.lbtn svg{transition:none}}
 </style>
 </head>
@@ -258,48 +256,40 @@ const listsView = () => lists.length ? lists : [MAIN];
 const listOf = it => it.list || "main";      // stare stavke bez "list" su na zadanom popisu
 const curItems = () => items.filter(i => listOf(i) === cur);
 const curList = () => listsView().find(l => l.id === cur) || listsView()[0];
-let db = null;
 let edit = false;
-let sel = ls.get("popis-namirnica-sel", ANY);
+let sel = ANY;   // svako otvaranje kreće od "Bilo koji", da namirnice ne odu tiho u jučerašnji dućan
 let closed = new Set(); try{ closed = new Set(JSON.parse(ls.get("popis-namirnica-closed", "[]"))); }catch(e){}
 
 /* ---------- spremanje ---------- */
 const saveLocal = () => { ls.set(LS, JSON.stringify(items)); ls.set(LSS, JSON.stringify(stores)); ls.set(LSL, JSON.stringify(lists)); };
-const fail = () => { $("spremanje").textContent = "Spremanje nije uspjelo. Provjerite internet."; };
 const itemData = it => ({ name: it.name, qty: it.qty || 1, done: !!it.done, t: it.t || 0, store: it.store || ANY, list: listOf(it) });
 function putItems(list){
   for(const it of list){ const i = items.findIndex(x => x.id === it.id); if(i < 0) items.push(it); else items[i] = it; }
   saveLocal(); render();
-  if(db) list.forEach(it => db.collection("items").doc(it.id).set(itemData(it)).catch(fail));
 }
 const putItem = it => putItems([it]);
 function dropItems(ids){
   items = items.filter(x => !ids.includes(x.id));
   saveLocal(); render();
-  if(db) ids.forEach(id => db.collection("items").doc(id).delete().catch(fail));
 }
 function putStores(list){
   for(const s of list){ const i = stores.findIndex(x => x.id === s.id); if(i < 0) stores.push(s); else stores[i] = s; }
   stores.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   saveLocal(); render();
-  if(db) list.forEach(s => db.collection("stores").doc(s.id).set({ name: s.name, order: s.order ?? 0 }).catch(fail));
 }
 function dropStore(id){
   stores = stores.filter(s => s.id !== id);
   saveLocal(); render();
-  if(db) db.collection("stores").doc(id).delete().catch(fail);
 }
 
 function putLists(list){
   for(const l of list){ const i = lists.findIndex(x => x.id === l.id); if(i < 0) lists.push(l); else lists[i] = l; }
   lists.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   saveLocal(); render();
-  if(db) list.forEach(l => db.collection("lists").doc(l.id).set({ name: l.name, order: l.order ?? 0 }).catch(fail));
 }
 function dropList(id){
   lists = lists.filter(l => l.id !== id);
   saveLocal(); render();
-  if(db) db.collection("lists").doc(id).delete().catch(fail);
 }
 const realize = () => { if(!lists.length) putLists([{ ...MAIN }]); };   // zadani popis se sprema tek kad zatreba
 const validStore = id => id && stores.some(s => s.id === id) ? id : ANY;
@@ -325,7 +315,7 @@ function render(){
   if(!$("listsPanel").hidden && !typing($("listRows"))) renderLists();
   $("where").innerHTML = [{ id: ANY, name: "Bilo koji" }, ...stores].map(s =>
     `<button type="button" data-sel="${esc(s.id)}" aria-pressed="${s.id === sel}">${esc(s.name)}</button>`).join("")
-    + `<button type="button" id="storeAdd">+ Dućan</button>`
+    + `<button type="button" id="storeAdd" aria-pressed="${!$("newStore").hidden}" aria-controls="newStore">+ Dućan</button>`
     + `<button type="button" id="akcijeBtn" aria-pressed="${!$("akcije").hidden}" aria-controls="akcije">Akcije</button>`;
   $("novo").placeholder = sel === ANY ? "Namirnica" : storeName(sel) + "…";
 
@@ -345,9 +335,9 @@ function render(){
     </section>`;
   }).join("") : `<div class="empty"><b>Popis je prazan.</b>Upišite namirnicu gore ili dodirnite neku ispod.</div>`;
 
-  const have = new Set(its.filter(i => !i.done && validStore(i.store) === sel).map(i => norm(i.name)));
+  const have = new Map(its.filter(i => !i.done && validStore(i.store) === sel).map(i => [norm(i.name), i.qty || 1]));
   $("quickH").textContent = "Brzo dodaj" + (sel === ANY ? "" : " — " + storeName(sel));
-  $("chips").innerHTML = CHIPS.map(c => `<button type="button" class="${have.has(norm(c)) ? "on" : ""}" data-chip="${esc(c)}">${have.has(norm(c)) ? "✓ " : "+ "}${esc(c)}</button>`).join("");
+  $("chips").innerHTML = CHIPS.map(c => `<button type="button" class="${have.has(norm(c)) ? "on" : ""}" data-chip="${esc(c)}">${have.has(norm(c)) ? "✓ " : "+ "}${esc(c)}${have.get(norm(c)) > 1 ? " × " + have.get(norm(c)) : ""}</button>`).join("");
 
   $("obrisi").hidden = $("ponovno").hidden = !its.some(i => i.done);
   if(edit && !typing($("storeList"))) renderEdit();
@@ -381,7 +371,7 @@ function toast(msg, undo){
   $("vrati").hidden = !undo;
   $("toast").classList.add("show");
   clearTimeout(tTimer);
-  tTimer = setTimeout(() => $("toast").classList.remove("show"), undo ? 8000 : 2500);
+  tTimer = setTimeout(() => $("toast").classList.remove("show"), undo ? 15000 : 3000);
 }
 function removeItems(list, msg){
   if(!list.length) return;
@@ -419,8 +409,9 @@ function openStorePanel(){
   $("storeName").value = "";
   $("newStore").scrollIntoView({ block: "center" });
   $("storeName").focus();
+  render();
 }
-const closeStorePanel = () => { $("newStore").hidden = true; };
+const closeStorePanel = () => { $("newStore").hidden = true; render(); };
 
 /* ---------- 360 Promo: aplikacija ne dopušta da je preglednik otvori izravno,
    pa na Androidu otvaramo njezinu stranicu u aplikaciji Trgovina Play (gumb "Otvori").
@@ -536,7 +527,7 @@ document.addEventListener("click", e => {
     try{ navigator.vibrate?.(40); }catch(_){}
   }
   else if(d.sel !== undefined){ sel = d.sel; ls.set("popis-namirnica-sel", sel); render(); }
-  else if(t.id === "storeAdd"){ openStorePanel(); }
+  else if(t.id === "storeAdd"){ $("newStore").hidden ? openStorePanel() : closeStorePanel(); }
   else if(t.id === "akcijeBtn"){ showAkcije($("akcije").hidden); }
   else if(t.id === "akcijeClose"){ showAkcije(false); }
   else if(d.open){ openList(d.open); }
@@ -545,8 +536,7 @@ document.addEventListener("click", e => {
   else if(d.sugg){ addStore(d.sugg); closeStorePanel(); }
   else if(d.fold){ closed.has(d.fold) ? closed.delete(d.fold) : closed.add(d.fold); ls.set("popis-namirnica-closed", JSON.stringify([...closed])); render(); }
   else if(d.chip){
-    const it = curItems().find(i => !i.done && validStore(i.store) === sel && norm(i.name) === norm(d.chip));
-    if(it) removeItems([it], `${it.name} maknuto s popisa`); else addItem(d.chip);
+    addItem(d.chip);   // ako već postoji, samo se poveća količina (× 2, × 3 …)
   }
   else if(d.qty){
     const it = items.find(i => i.id === d.qty); if(!it) return;
@@ -631,53 +621,37 @@ if("wakeLock" in navigator){
   });
 }
 
+/* ---------- diktiranje: Chrome na Androidu, govor u tekst ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if(SR){
+  const mic = $("mic"); mic.hidden = false;
+  let rec = null;
+  mic.addEventListener("click", () => {
+    if(rec){ rec.stop(); return; }
+    rec = new SR(); rec.lang = "hr-HR"; rec.interimResults = true; rec.maxAlternatives = 1;
+    mic.classList.add("on"); mic.setAttribute("aria-label", "Zaustavi");
+    $("novo").placeholder = "Govorite…";
+    rec.onresult = ev => {
+      const r = ev.results[ev.results.length - 1];
+      $("novo").value = r[0].transcript;
+      if(r.isFinal){ addItem(r[0].transcript); $("novo").value = ""; }
+    };
+    rec.onerror = ev => {
+      if(ev.error === "not-allowed" || ev.error === "service-not-allowed") toast("Mikrofon nije dopušten. Dopustite ga u postavkama Chromea za ovu stranicu.");
+      else if(ev.error === "no-speech") toast("Nisam ništa čuo. Pokušajte ponovno.");
+      else if(ev.error === "network") toast("Za diktiranje treba internet.");
+    };
+    rec.onend = () => { rec = null; mic.classList.remove("on"); mic.setAttribute("aria-label", "Izgovori namirnicu"); render(); };
+    try{ rec.start(); }catch(_){ rec = null; mic.classList.remove("on"); }
+  });
+}
+
 /* ---------- start ---------- */
 setSize(size);
 stores.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 lists.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 render();
 
-/* Na claude.ai, za prijavljene: spremanje u bazu (svi uređaji) i diktiranje */
-if(window.claude?.use){
-  claude.use("db").then(d => {
-    if(!d) return;
-    db = d;
-    const to = setTimeout(() => { $("spremanje").textContent = "Veza je spora, popis je za sada samo na ovom mobitelu."; }, 10000);
-    // stavke i dućani upisani prije nego se baza javila prenesu se jednom
-    const sync = (col, getLocal, setAll, data) => {
-      let first = true;
-      db.collection(col).onSnapshot(snap => {
-        clearTimeout(to);
-        const remote = snap.docs.map(s => ({ id: s.id, ...s.data() }));
-        if(first && !snap.metadata?.fromCache){
-          first = false;
-          const ids = new Set(remote.map(x => x.id));
-          getLocal().filter(x => !ids.has(x.id)).forEach(x => { remote.push(x); db.collection(col).doc(x.id).set(data(x)).catch(fail); });
-        }
-        setAll(remote); saveLocal(); render();
-        $("spremanje").textContent = "Popis je spremljen i vidi se na svakom uređaju gdje otvorite ovu stranicu.";
-      }, fail);
-    };
-    sync("stores", () => stores, r => { stores = r.sort((a, b) => (a.order ?? 0) - (b.order ?? 0)); }, s => ({ name: s.name, order: s.order ?? 0 }));
-    sync("lists", () => lists, r => { lists = r.sort((a, b) => (a.order ?? 0) - (b.order ?? 0)); }, l => ({ name: l.name, order: l.order ?? 0 }));
-    sync("items", () => items, r => { items = r; }, itemData);
-  }).catch(() => {});
-
-  claude.use("dictation").then(d => {
-    if(!d) return;
-    const mic = $("mic");
-    mic.hidden = false;
-    d.onPartial(({text}) => { $("novo").value = text; });
-    d.onFinal(({text}) => { addItem(text); $("novo").value = ""; });
-    d.onState(({state}) => { mic.classList.toggle("on", state === "listening"); mic.setAttribute("aria-label", state === "listening" ? "Zaustavi" : "Izgovori namirnicu"); });
-    mic.addEventListener("click", () => {
-      if(mic.classList.contains("on")) d.stop().catch(() => {});
-      else d.start().catch(err => { if(String(err?.message || err).includes("not_granted")) mic.hidden = true; });
-    });
-  }).catch(() => {});
-}
-
-addEventListener("claude:export", e => e.detail.setRows("#lists", items.map(x => ({ "Popis": (listsView().find(l => l.id === listOf(x)) || MAIN).name, "Namirnica": x.name, "Dućan": storeName(validStore(x.store)), "Količina": x.qty || 1, "Kupljeno": x.done ? "da" : "ne" }))));
 }
 </script>
 <script>
