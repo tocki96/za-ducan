@@ -260,6 +260,12 @@ function chooseCard(V, level = 3, ms = 250, rnd = Math.random){
 }
 /* Zvanje aduta: za svaku boju odigraj nasumična dijeljenja i vidi isplati li se. Vidi se samo prvih 6 karata. */
 const CALL_AT = 10;
+/* Ruka s kojom se zove i bez dečka i devetke: dosta aduta uz asa ili zvanje, ili tri aduta uz par asova. */
+function goodHand(hand, t){
+  const n = hand.filter(c => suit(c) === t).length, aces = hand.filter(c => rank(c) === 7 && suit(c) !== t).length;
+  const top = hand.some(c => suit(c) === t && [2, 4, 7].includes(rank(c))), decl = findDecl(hand).length > 0;
+  return n >= 5 || (n === 4 && (aces > 0 || decl || top)) || (n === 3 && (aces >= 2 || (decl && (aces > 0 || top))));
+}
 function chooseBid(hand, me, first, mustCall, level = 3, rnd = Math.random, callAt = CALL_AT){
   const N = level === 3 ? 90 : 25, V = { me, hand, caller: -1, trump: -1 }, seen = new Uint8Array(32), need = [8, 8, 8, 8], sum = [0, 0, 0, 0]; need[me] = 2;
   for(const c of hand) seen[c] = 1;
@@ -273,10 +279,11 @@ function chooseBid(hand, me, first, mustCall, level = 3, rnd = Math.random, call
       sum[t] += (team(me) ? -1 : 1) * rollout(h.map(x => x.slice()), [], first, t, team(me), [0, 0], [0, 0], dp, bp, new Uint8Array(32), rnd);
     }
   }
-  const t = sum.indexOf(Math.max(...sum)); return mustCall || sum[t] / N > callAt ? t : -1;
+  const t = sum.indexOf(Math.max(...sum)); if(mustCall || sum[t] / N > callAt) return t;
+  const good = [0, 1, 2, 3].filter(s => goodHand(hand, s)); return good.length ? good.reduce((a, b) => sum[b] > sum[a] ? b : a) : -1;
 }
 
 const api = { SUITS, RANKS, suit, rank, team, next, points, power, cardName, best, legal, whyIllegal, findDecl, declWinner, sumDecl, settle,
-  newGame, deal, canPass, bid, declare, play, endTrick, nextDeal, LEVEL, view, deduce, chooseCard, chooseBid };
+  newGame, deal, canPass, bid, declare, play, endTrick, nextDeal, LEVEL, view, deduce, chooseCard, chooseBid, goodHand };
 if(typeof module !== "undefined") module.exports = api; else root.Bela = api;
 })(typeof self !== "undefined" ? self : this);
