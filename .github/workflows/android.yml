@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [30, 35]
+        api: [31, 35]
     steps:
       - uses: actions/checkout@v4
       - name: Složi
@@ -32,7 +32,7 @@ jobs:
             [ "$(timeout 5 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break
             kill -0 $E 2>/dev/null && [ $i -lt 140 ] || { echo "Android se nije pokrenuo ($i)"; tail -30 "$L"; adb devices; exit 1; }; sleep 3
           done
-          echo "Android spreman nakon $i provjera"; adb shell settings put global window_animation_scale 0; adb shell input keyevent 82; sleep 10
+          echo "Android spreman nakon $i provjera"; adb shell settings put global window_animation_scale 0; adb shell settings put secure immersive_mode_confirmations confirmed; adb shell input keyevent 82; sleep 10
       - name: Isprobaj ažuriranje
         run: timeout 900 node bela/android/proba/proba.js "$RUNNER_TEMP/p"
       - name: Slike

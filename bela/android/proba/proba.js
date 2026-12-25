@@ -12,8 +12,8 @@ http.createServer(async (q, r) => {
 }).listen(8000);
 /* Izračunaj izraz u stranici aplikacije. */
 async function js(x){
-  const s = adb("shell", "cat /proc/net/unix").match(/webview_devtools_remote_\d+/g); if(!s) throw Error("nema utičnice za razvoj");
-  adb("forward", "tcp:9333", "localabstract:" + s.pop());
+  const pid = adb("shell", `pidof ${P} || true`).trim().split(" ")[0]; if(!pid) throw Error("igra nije pokrenuta");
+  adb("forward", "tcp:9333", "localabstract:webview_devtools_remote_" + pid);
   const all = await (await fetch("http://127.0.0.1:9333/json")).json(), t = all.find(t => t.url.includes("bela.local")); if(!t) throw Error("nema stranice: " + JSON.stringify(all.map(t => t.url)));
   const w = new WebSocket(t.webSocketDebuggerUrl.replace(/ws:\/\/[^/]*/, "ws://127.0.0.1:9333"));
   try{ return await new Promise((ok, no) => {
