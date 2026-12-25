@@ -39,6 +39,10 @@ r = B.settle([81, 81], [4, 4], [0, 0], [0, 0], 0); assert.deepStrictEqual(r.fina
 r = B.settle([90, 72], [4, 4], [0, 20], [0, 0], 0); assert.deepStrictEqual(r.final, [0, 182]);
 r = B.settle([162, 0], [8, 0], [0, 20], [20, 0], 0); assert.deepStrictEqual(r.final, [292, 0]);     // štiglja nosi sve
 r = B.settle([0, 162], [0, 8], [200, 0], [0, 0], 0); assert.deepStrictEqual(r.final, [0, 452]);     // zvanja bez štiha ne spašavaju
+// meč: do tri, a od 2:2 na dvije razlike
+for(const [a, b, o] of [[0, 0, 0], [2, 0, 0], [2, 1, 0], [2, 2, 0], [3, 0, 1], [3, 1, 1], [1, 3, 1], [3, 2, 0], [2, 3, 0], [4, 2, 1], [2, 4, 1], [3, 3, 0], [4, 3, 0], [5, 3, 1], [4, 4, 0], [4, 6, 1]]) assert.strictEqual(B.matchOver([a, b]), !!o, `${a}:${b}`);
+let g1 = B.newGame(1001, 3, [2, 2]), g2 = B.nextGame(g1, 701); assert.deepStrictEqual([g2.match, g2.dealer, g2.target, g2.scores], [[2, 2], 0, 701, [0, 0]]); g2.match[0]++; assert.deepStrictEqual(g1.match, [2, 2]);
+g1.match = [4, 2]; assert.deepStrictEqual(B.nextGame(g1, 1001).match, [0, 0]);
 // bodovi u špilu
 for(let t = 0; t < 4; t++) assert.strictEqual([...Array(32).keys()].reduce((s, c) => s + B.points(c, t), 0), 152);
 
@@ -51,13 +55,13 @@ for(const call of [true, false]){
 }
 // mreža: svako mjesto dobiva okrenut stol, bez tuđih karata, i iz njega vidi iste dopuštene poteze
 for(let g = 0; g < 12; g++){
-  const S = B.newGame(301, g & 3);
+  const S = B.newGame(301, g & 3, [2, 1]);
   for(let n = 0; n < 4000 && S.phase !== "over"; n++){
     for(let k = 0; k < 4; k++){
       const V = B.seatView(S, k), txt = JSON.stringify(V), D = p => (p + k) & 3;
       assert.deepStrictEqual(V.hands[0], S.hands[k]); assert(V.hands.slice(1).concat(V.talon).every(h => h.every(c => c === -1)));
       assert.strictEqual(V.hands[1].length, S.hands[D(1)].length); assert.strictEqual(D(V.turn), S.turn); assert.strictEqual(D(V.dealer), S.dealer);
-      assert.strictEqual(V.scores[0], S.scores[k & 1]); assert.strictEqual(V.pts[1], S.pts[1 - (k & 1)]); assert(!("original" in V) && txt.length < 12000);
+      assert.strictEqual(V.scores[0], S.scores[k & 1]); assert.strictEqual(V.match[0], S.match[k & 1]); assert.strictEqual(V.pts[1], S.pts[1 - (k & 1)]); assert(!("original" in V) && txt.length < 12000);
       const open = new Set(V.hands[0].concat(V.trick.map(x => x.c), V.done.flat().map(x => x.c), V.decl.flat().flatMap(d => d.cards)));
       const own = S.done.filter(t => B.team(B.best(t, S.trump).p) === B.team(k)); assert.deepStrictEqual(V.done.map(t => t.map(x => x.c)), own.map(t => t.map(x => x.c)));   // samo svoji štihovi
       const hid = S.hands.flatMap((h, p) => p === k || (S.declW >= 0 && B.team(p) === B.team(S.declW)) ? [] : h); assert(hid.every(c => !open.has(c)));

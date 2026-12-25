@@ -84,8 +84,12 @@ function settle(tricks, won, declPts, belaPts, callerTeam){
 }
 
 /* ---------- tijek igre ---------- */
-function newGame(target = 1001, dealer = Math.floor(Math.random() * 4)){
-  const S = { v: 1, target, scores: [0, 0], history: [], dealer, phase: "" };
+/* Meč je do tri dobivene partije. Kod 2:2 (i 3:3 itd.) treba povesti za dvije: 4:2, 5:3… */
+const matchOver = ([a, b]) => Math.max(a, b) >= 3 && Math.abs(a - b) >= 2;
+/* Sljedeća partija: miješa idući na redu, a stanje u meču ostaje dok netko ne dobije meč. */
+const nextGame = (S, target) => newGame(target, next(S.dealer), matchOver(S.match) ? [0, 0] : S.match);
+function newGame(target = 1001, dealer = Math.floor(Math.random() * 4), match = [0, 0]){
+  const S = { v: 1, target, match: match.slice(), scores: [0, 0], history: [], dealer, phase: "" };
   deal(S); return S;
 }
 function deal(S, rnd){
@@ -154,7 +158,7 @@ const turned = (a, k) => a.map((_, i) => a[(i + k) & 3]), sides = (a, k) => k & 
 function seatView(S, k){
   const seat = p => p < 0 ? p : (p - k) & 3, side = t => t < 0 ? t : t ^ (k & 1), cards = tr => tr.map(x => ({ p: seat(x.p), c: x.c })), R = S.result;
   return { v: 1, target: S.target, phase: S.phase, trump: S.trump, dealer: seat(S.dealer), first: seat(S.first), turn: seat(S.turn), caller: seat(S.caller), declW: seat(S.declW), bela: seat(S.bela), winner: side(S.winner),
-    scores: sides(S.scores, k), pts: sides(S.pts, k), won: sides(S.won, k), bids: S.bids.map(b => ({ p: seat(b.p), t: b.t })), trick: cards(S.trick), done: S.done.filter(tr => team(best(tr, S.trump).p) === team(k)).map(cards),
+    match: sides(S.match, k), scores: sides(S.scores, k), pts: sides(S.pts, k), won: sides(S.won, k), bids: S.bids.map(b => ({ p: seat(b.p), t: b.t })), trick: cards(S.trick), done: S.done.filter(tr => team(best(tr, S.trump).p) === team(k)).map(cards),
     hands: turned(S.hands, k).map((h, i) => i ? h.map(() => -1) : h.slice()), talon: turned(S.talon, k).map(h => h.map(() => -1)),
     declO: S.declO && { p: seat(S.declO.p), same: S.declO.same }, decl: turned(S.decl.map((d, p) => S.declW >= 0 && team(p) === team(S.declW) ? d : []), k),
     history: S.history.map(x => ({ f: sides(x.f, k), fell: x.fell, caller: seat(x.caller), trump: x.trump })),
@@ -318,6 +322,6 @@ function chooseBid(hand, me, first, mustCall, level = 3, rnd = Math.random, call
 }
 
 const api = { SUITS, SUITS_ACC, RANKS, suit, rank, team, next, points, power, cardName, best, legal, whyIllegal, findDecl, declWinner, sumDecl, settle,
-  newGame, deal, canPass, bid, declare, isBela, play, endTrick, nextDeal, turned, seatView, allowed, LEVEL, view, deduce, chooseCard, chooseBid, goodHand };
+  newGame, nextGame, matchOver, deal, canPass, bid, declare, isBela, play, endTrick, nextDeal, turned, seatView, allowed, LEVEL, view, deduce, chooseCard, chooseBid, goodHand };
 if(typeof module !== "undefined") module.exports = api; else root.Bela = api;
 })(typeof self !== "undefined" ? self : this);
