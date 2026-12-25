@@ -1,7 +1,7 @@
 /* Slaže slike karata iz izvor/german.svgz: node bela/cards/izradi.js (treba Playwright i Python s Pillowom). */
 const { chromium } = require("playwright"), fs = require("fs"), zlib = require("zlib"), path = require("path"), os = require("os"), { execFileSync } = require("child_process");
 const svg = zlib.gunzipSync(fs.readFileSync(path.join(__dirname, "izvor/german.svgz"))).toString().replace(/<\?xml[^>]*>/, "");
-const font = fs.readFileSync(path.join(__dirname, "../fonts/a700.woff2")).toString("base64");
+const font = fs.readFileSync(path.join(__dirname, "izvor/oznake.woff2")).toString("base64");
 const TAG = ["7", "8", "9", "10", "D", "B", "K", "A"], COL = [7, 6, 5, 4, 3, 2, 1, 0], INK = ["#c4000c", "#8a5a00", "#006b12", "#7a2a10"], ICON = ["heart", "bell", "leaf", "acorn"];
 const W = 128, H = 208, Z = 3;
 (async () => {

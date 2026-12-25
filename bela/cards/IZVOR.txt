@@ -5,3 +5,8 @@ Licenca: GNU Library General Public License, verzija 2 (LICENCA-LGPL-2.txt).
 Izmjene 25. 12. 2026.: izrezane 32 karte, uklonjene njemačke oznake, dodane velike oznake za belu
 (A, K, B = baba, D = dečko), nova poleđina, spremljeno kao WebP. Izvornik je u repozitoriju tocki96/za-ducan,
 bela/cards/izvor/german.svgz, a slike slaže bela/cards/izradi.js.
+
+Mapa h/ (Hrvatice): snimka "Karte Hrvatice 1", autor Art registar, 2017.,
+https://commons.wikimedia.org/wiki/File:Karte_Hrvatice_1.jpg
+Licenca: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+Izmjene: izrezane 32 karte, povećane, izoštrene, zaobljeni i obrubljeni rubovi. Izmijenjene slike u mapi h/ dijele se pod istom licencom.
