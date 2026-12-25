@@ -2,7 +2,7 @@
 <resources>
   <color name="zuta">#ffd400</color>
   <style name="ZaDucan" parent="@android:style/Theme.Material.Light.NoActionBar">
-    <item name="android:windowBackground">@android:color/white</item>
+    <item name="android:windowBackground">@android:color/black</item>
     <item name="android:statusBarColor">@color/zuta</item>
     <item name="android:windowLightStatusBar">true</item>
     <item name="android:navigationBarColor">@android:color/black</item>

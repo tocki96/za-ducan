@@ -46,12 +46,11 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-:root{color-scheme:light dark;
+:root{color-scheme:dark;   /* uvijek crna pozadina, bijela slova */
  --bg:light-dark(#ffffff,#000000);--ink:light-dark(#000000,#ffffff);
  --line:light-dark(#000000,#ffffff);--soft:light-dark(#f0f0f0,#1c1c1c);
  --done:light-dark(#555555,#b0b0b0);--ok:light-dark(#006b2d,#1f9d55);--warn:light-dark(#b00020,#ff7a85);
  --fs:26px}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:none;text-size-adjust:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:700 var(--fs)/1.25 "Atkinson Hyperlegible",system-ui,-apple-system,Roboto,sans-serif;overflow-x:clip;padding-bottom:5em}
