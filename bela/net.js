@@ -17,7 +17,7 @@ const Net = self.Net = {
   name: p => Net.role === "guest" ? Net.names[p] || "?" : Net.seat[p] ? Net.seat[p].name : G.opt.names[p],
   stop(){ if(Net.role || view) bt()?.stop(); Net.role = ""; Net.seat = []; Net.names = []; past = {}; view = ""; link = 0; sel = 0; scanning = false; },
   act: a => post(link, { t: "act", a }),
-  push(S, m){ each((id, k) => post(id, { t: "s", S: Bela.seatView(S, k), says: Bela.turned([0, 1, 2, 3].map(p => m.says[p] || null), k), win: m.win, fresh: m.fresh, snd: m.snd || "",
+  push(S, m){ each((id, k) => post(id, { t: "s", S: Bela.seatView(S, k), says: Bela.turned([0, 1, 2, 3].map(p => m.says[p] || null), k), win: m.win, fresh: m.fresh, snd: m.snd || "", note: m.note || "",
     hold: m.hold && { k: m.hold.k, id: m.hold.id, ok: Bela.turned(m.hold.ok, k) }, names: names(k) })); },
   lobby(){ view = "pick"; draw(); },
   click(v, x){

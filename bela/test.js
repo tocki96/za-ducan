@@ -39,6 +39,14 @@ r = B.settle([81, 81], [4, 4], [0, 0], [0, 0], 0); assert.deepStrictEqual(r.fina
 r = B.settle([90, 72], [4, 4], [0, 20], [0, 0], 0); assert.deepStrictEqual(r.final, [0, 182]);
 r = B.settle([162, 0], [8, 0], [0, 20], [20, 0], 0); assert.deepStrictEqual(r.final, [292, 0]);     // štiglja nosi sve
 r = B.settle([0, 162], [0, 8], [200, 0], [0, 0], 0); assert.deepStrictEqual(r.final, [0, 452]);     // zvanja bez štiha ne spašavaju
+// Štef (3) zove i napravi štiglju, a ja (0) imam kvartu: mojih 50 upisuje se njima
+{
+  const S = B.newGame(1001, 2); Object.assign(S, { phase: "declare", trump: 0, caller: 3, turn: S.first, asked: 0, talon: [[], [], [], []], hands: ["B 7,B 8,B 9,B 10,Z 7,Z 8,Ž 7,Ž 8", "H 8,H Q,B K,Z D,Z Q,Z K,Ž D,Ž Q", "H 7,B D,B Q,Z 9,Z 10,Ž 9,Ž 10,Ž K", "H D,H 9,H A,H 10,H K,B A,Z A,Ž A"].map(cs) });
+  while(S.phase === "declare") B.declare(S, S.turn === 0);      // Štef ima četiri asa, ali ih ne zove
+  assert.strictEqual(S.declW, 0);
+  while(S.phase === "play" || S.phase === "trick") if(S.phase === "trick") B.endTrick(S); else B.play(S, B.legal(S.hands[S.turn], S.trick, S.trump)[0]);
+  assert.deepStrictEqual([S.won, S.result.decl, S.result.final, S.scores], [[0, 8], [50, 0], [0, 302], [0, 302]]);
+}
 // meč: do tri, a od 2:2 na dvije razlike
 for(const [a, b, o] of [[0, 0, 0], [2, 0, 0], [2, 1, 0], [2, 2, 0], [3, 0, 1], [3, 1, 1], [1, 3, 1], [3, 2, 0], [2, 3, 0], [4, 2, 1], [2, 4, 1], [3, 3, 0], [4, 3, 0], [5, 3, 1], [4, 4, 0], [4, 6, 1]]) assert.strictEqual(B.matchOver([a, b]), !!o, `${a}:${b}`);
 let g1 = B.newGame(1001, 3, [2, 2]), g2 = B.nextGame(g1, 701); assert.deepStrictEqual([g2.match, g2.dealer, g2.target, g2.scores], [[2, 2], 0, 701, [0, 0]]); g2.match[0]++; assert.deepStrictEqual(g1.match, [2, 2]);
