@@ -17,6 +17,13 @@ function mreza(n, omjer, odst = .08){
 function rng(s){ return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function mijesaj(a, r = Math.random){ for(let i = a.length - 1; i > 0; i--){ const j = r() * (i + 1) | 0, t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 
+/* Plato: ploha oko okvira w×h na koju stane n razbacanih puzli. [x0, y0, x1, y1] */
+function plato(w, h, n){
+  for(let k = 0, s = 0;; k++){
+    const o = 1.2 + k * STEP, nx = Math.ceil((w + 2 * o) / STEP), ny = Math.ceil((h + 2 * o) / STEP); s += 2 * (nx + ny);
+    if(s >= n) return [-o - 1.2, -o - 1.2, nx * STEP - o + 1.2, ny * STEP - o + 1.2];
+  }
+}
 /* Mjesta za razbacane dijelove: prstenovi oko okvira, najbliži prvi. */
 function mjesta(cols, rows, n){
   const out = [];
@@ -30,14 +37,27 @@ function mjesta(cols, rows, n){
 }
 
 class Slagalica{
-  constructor(cols, rows, seed){
+  constructor(cols, rows, seed, parts = 1){
     const n = this.n = cols * rows; this.cols = cols; this.rows = rows; this.seed = seed;
     this.dx = new Float32Array(n); this.dy = new Float32Array(n); this.grp = Int32Array.from({ length: n }, (_, i) => i);
     this.state = new Uint8Array(n); this.order = Uint32Array.from({ length: n }, (_, i) => i);
-    this.members = new Map(); this.done = 0;
+    this.members = new Map(); this.done = 0; this.podijeli(parts);
   }
+  /* parts = 1: sve odjednom. Inače je odsječak 0 cijeli rub, a 1..parts polja mreže k×k bez rubnih puzli. */
+  podijeli(parts){
+    const k = Math.round(Math.sqrt(parts)), { cols, rows, n } = this, sec = this.sec = new Uint8Array(n); this.parts = parts;
+    const a = this.sections = [{ x0: 0, y0: 0, x1: cols, y1: rows, n: 0 }], gx = i => Math.round(i * cols / k), gy = i => Math.round(i * rows / k);
+    if(parts > 1) for(let r = 0; r < k; r++) for(let c = 0; c < k; c++){
+      a.push({ x0: gx(c), y0: gy(r), x1: gx(c + 1), y1: gy(r + 1), n: 0 });
+      for(let y = gy(r); y < gy(r + 1); y++) for(let x = gx(c); x < gx(c + 1); x++) sec[y * cols + x] = a.length - 1;
+    }
+    for(let i = 0; i < n; i++){ if(this.edge(i)) sec[i] = 0; a[sec[i]].n++; }
+    for(const s of a){ const p = plato(s.x1 - s.x0, s.y1 - s.y0, s.n); s.plato = [p[0] + s.x0, p[1] + s.y0, p[2] + s.x0, p[3] + s.y0]; }
+  }
+  mjesta(s, n){ const q = this.sections[s]; return mjesta(q.x1 - q.x0, q.y1 - q.y0, n).map(p => [p[0] + q.x0, p[1] + q.y0]); }
+  doneIn(s){ let k = 0; for(let i = 0; i < this.n; i++) if(this.sec[i] === s && this.state[i] === LOCKED) k++; return k; }
   static load(s){
-    const g = new Slagalica(s.cols, s.rows, s.seed);
+    const g = new Slagalica(s.cols, s.rows, s.seed, s.parts || 1);
     g.dx.set(s.dx); g.dy.set(s.dy); g.grp.set(s.grp); g.state.set(s.state);
     for(let i = 0; i < g.n; i++){
       if(g.state[i] === LOCKED) g.done++;
@@ -45,7 +65,7 @@ class Slagalica{
     }
     return g;
   }
-  save(){ return { cols: this.cols, rows: this.rows, seed: this.seed, dx: this.dx, dy: this.dy, grp: this.grp, state: this.state }; }
+  save(){ return { cols: this.cols, rows: this.rows, seed: this.seed, parts: this.parts, dx: this.dx, dy: this.dy, grp: this.grp, state: this.state }; }
   x(i){ return i % this.cols + .5 + this.dx[i]; }
   y(i){ return (i / this.cols | 0) + .5 + this.dy[i]; }
   put(i, x, y){ this.dx[i] = x - i % this.cols - .5; this.dy[i] = y - (i / this.cols | 0) - .5; }
@@ -53,13 +73,13 @@ class Slagalica{
   single(i){ return !this.members.has(this.grp[i]); }
   edge(i){ const c = i % this.cols, r = i / this.cols | 0; return !c || !r || c === this.cols - 1 || r === this.rows - 1; }
   scatter(){
-    const m = mjesta(this.cols, this.rows, this.n), a = mijesaj(Uint32Array.from({ length: this.n }, (_, i) => i), rng(this.seed));
-    a.forEach((p, k) => this.put(p, m[k][0], m[k][1]));
+    const r = rng(this.seed), po = this.sections.map(() => []); for(let i = 0; i < this.n; i++) po[this.sec[i]].push(i);
+    po.forEach((a, s) => { const m = this.mjesta(s, a.length); mijesaj(a, r).forEach((p, k) => this.put(p, m[k][0], m[k][1])); });
   }
   /* Slobodne pojedinačne dijelove poreda oko okvira po ključu (boji): slično stoji u istom smjeru. */
-  arrange(key){
-    const a = []; for(let i = 0; i < this.n; i++) if(this.state[i] !== LOCKED && this.single(i)) a.push(i);
-    const cx = this.cols / 2, cy = this.rows / 2, m = mjesta(this.cols, this.rows, a.length).map(p => [p[0], p[1], Math.atan2(p[1] - cy, p[0] - cx)]).sort((p, q) => p[2] - q[2]);
+  arrange(key, s = 0){
+    const a = []; for(let i = 0; i < this.n; i++) if(this.sec[i] === s && this.state[i] !== LOCKED && this.single(i)) a.push(i);
+    const q = this.sections[s], cx = (q.x0 + q.x1) / 2, cy = (q.y0 + q.y1) / 2, m = this.mjesta(s, a.length).map(p => [p[0], p[1], Math.atan2(p[1] - cy, p[0] - cx)]).sort((p, q) => p[2] - q[2]);
     a.sort((p, q) => key[p] - key[q] || p - q).forEach((p, k) => this.put(p, m[k][0], m[k][1]));
   }
   raise(ids){
@@ -77,7 +97,7 @@ class Slagalica{
     for(const p of own.slice()){
       const c = p % this.cols;
       for(const q of [c ? p - 1 : -1, c < this.cols - 1 ? p + 1 : -1, p - this.cols, p + this.cols]){
-        if(q < 0 || q >= this.n || this.state[q] !== LOOSE || this.grp[q] === this.grp[p] || !near(this.dx[p], this.dy[p], q)) continue;
+        if(q < 0 || q >= this.n || this.state[q] !== LOOSE || this.sec[q] !== this.sec[p] || this.grp[q] === this.grp[p] || !near(this.dx[p], this.dy[p], q)) continue;
         const other = this.group(q);
         if(!joined) this.set(own, this.dx[q], this.dy[q]); else this.set(other, this.dx[p], this.dy[p]);
         const a = this.grp[p], b = this.grp[q];
@@ -94,14 +114,14 @@ class Slagalica{
     this.done += ids.length; return "slozeno";
   }
   /* k slobodnih dijelova kojima je mjesto najbliže točki (x, y). */
-  nearest(x, y, k, onlyEdge){
+  nearest(x, y, k, onlyEdge, s = 0){
     const a = [], d = new Float32Array(this.n);
-    for(let i = 0; i < this.n; i++) if(this.state[i] === LOOSE && this.single(i) && (!onlyEdge || this.edge(i))){
+    for(let i = 0; i < this.n; i++) if(this.sec[i] === s && this.state[i] === LOOSE && this.single(i) && (!onlyEdge || this.edge(i))){
       d[i] = (i % this.cols + .5 - x) ** 2 + ((i / this.cols | 0) + .5 - y) ** 2; a.push(i);
     }
     return a.sort((p, q) => d[p] - d[q]).slice(0, k);
   }
 }
-g.Logika = { Slagalica, mreza, mjesta, mijesaj, rng, LOOSE, LOCKED, TRAY, STEP, TOL };
+g.Logika = { Slagalica, mreza, mjesta, plato, mijesaj, rng, LOOSE, LOCKED, TRAY, STEP, TOL };
 if(typeof module !== "undefined") module.exports = g.Logika;
 })(typeof window !== "undefined" ? window : globalThis);

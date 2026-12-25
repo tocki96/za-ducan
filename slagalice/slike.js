@@ -1,15 +1,15 @@
 /* Program za grafički procesor. Oblik dijelova i ugrađene slike računaju se za svaku točku ekrana,
-   pa je slika oštra i kad je 100 000 dijelova; fotografija nema toliko točaka. */
+   pa je slika oštra i kad je 10 000 puzli; fotografija nema toliko točaka. */
 window.Sjencila = (() => {
 const VS = `#version 300 es
 precision highp float; precision highp int;
 layout(location=0) in vec2 aC; layout(location=1) in vec2 aP;
-uniform vec2 uCam, uView, uOff; uniform float uS; uniform vec2 uN; uniform int uMode;
+uniform vec4 uReg; uniform vec2 uCam, uView, uOff; uniform float uS; uniform vec2 uN; uniform int uMode;
 out vec2 l; flat out ivec2 c;
 void main(){
   vec2 q = vec2(float(gl_VertexID & 1), float(gl_VertexID >> 1)), w;
   if(uMode == 2){ gl_Position = vec4(q * 2. - 1., 0, 1); l = q * uN; c = ivec2(0); return; }
-  if(uMode == 1){ l = q * (uN + 1.) - .5; w = l; c = ivec2(0); }
+  if(uMode == 1 || uMode == 3){ l = mix(uReg.xy - .5, uReg.zw + .5, q); w = l; c = ivec2(0); }
   else { l = (q - .5) * 1.56; w = aP + uOff + l; c = ivec2(aC); }
   vec2 s = (w - uCam) * uS / uView * 2.;
   gl_Position = vec4(s.x, -s.y, 0, 1);
@@ -18,7 +18,7 @@ const FS = kind => `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D;
 #define KIND ${kind}
 in vec2 l; flat in ivec2 c; out vec4 o;
-uniform vec2 uN; uniform float uS, uGhost, uShadow; uniform int uMode; uniform uint uSeed; uniform sampler2D uT;
+uniform vec4 uReg; uniform vec2 uN; uniform float uS, uGhost, uShadow; uniform int uMode; uniform uint uSeed; uniform sampler2D uT;
 uint hu(ivec2 p, uint k){ uint h = uint(p.x) * 374761393u + uint(p.y) * 668265263u + k * 2246822519u + uSeed * 3266489917u; h = (h ^ (h >> 13)) * 1274126177u; h ^= h >> 16; h *= 2654435769u; return h ^ (h >> 15); }
 float h1(ivec2 p, uint k){ return float(hu(p, k) >> 8) / 16777216.; }
 float vn(vec2 p, uint k){ vec2 f = fract(p); ivec2 i = ivec2(floor(p)); f = f * f * (3. - 2. * f);
@@ -123,10 +123,15 @@ float shape(vec2 p){
 }
 void main(){
   if(uMode == 2){ o = vec4(image(l, uS), 1); return; }
+  if(uMode == 3){                                 // plato: siva ploča sa zaobljenim rubom
+    vec2 h = (uReg.zw - uReg.xy) * .5; float R = min(1.5, 22. / uS); vec2 q = abs(l - uReg.xy - h) - h + R; float d = (length(max(q, 0.)) - R) * uS;
+    float a = clamp(.5 - d, 0., 1.), e = smoothstep(-4.5, -3.5, d);
+    o = vec4(mix(vec3(.335, .36, .40) + (h1(ivec2(floor(l * 40.)), 7u) - .5) * .02 * smoothstep(20., 60., uS), vec3(.50, .53, .58), e) * a, a); return;
+  }
   if(uMode == 1){
-    bool in_ = all(greaterThan(l, vec2(0))) && all(lessThan(l, uN));
-    if(!in_){ vec2 q = max(-l, l - uN); if(max(q.x, q.y) * uS > 3.) discard; o = vec4(.55, .57, .6, 1); return; }
-    vec3 b = vec3(.215, .225, .245); o = vec4(uGhost > 0. ? mix(b, image(l, uS), uGhost) : b, 1); return;
+    bool in_ = all(greaterThan(l, uReg.xy)) && all(lessThan(l, uReg.zw));
+    if(!in_){ vec2 q = max(uReg.xy - l, l - uReg.zw); if(max(q.x, q.y) * uS > 3.) discard; o = vec4(.72, .75, .8, 1); return; }
+    vec3 b = vec3(.13, .14, .16); o = vec4(uGhost > 0. ? mix(b, image(l, uS), uGhost) : b, 1); return;
   }
   float d = uS < 7. ? max(abs(l.x), abs(l.y)) - .5 : shape(l), a = clamp(.85 - d * uS, 0., 1.);
   if(uShadow > 0.){ o = vec4(0, 0, 0, uShadow * smoothstep(.07, -.05, d)); return; }

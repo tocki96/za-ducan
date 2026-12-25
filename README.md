@@ -14,8 +14,9 @@ Aplikaciju za iPhone `bela/Bela.ipa` (izvor u `bela/ios/`) slaže i isprobava `.
 Igra preko Bluetootha radi samo u Android aplikaciji `bela/Bela.apk` (izvor u `bela/android/`, slaže se s `bela/android/izradi.sh`). Kod svake izmjene igre APK treba ponovno složiti i povećati `versionCode`: aplikacija pri otvaranju pita za novu verziju i iz tog APK-a uzme samo igru. Ako se promijeni i dio pisan u Javi koji igra treba, povećaj `LEVEL` u `MainActivity.java` i `n` u `bela/verzija.json`, pa će tražiti instalaciju cijelog APK-a. Ažuriranje isprobava `.github/workflows/android.yml` u emulatoru. Ključ za potpis nije u repozitoriju.
 
 ## Slagalice
-U mapi `slagalice/` je zasebna aplikacija: slagalice do 100 000 dijelova (adresa stranice + `slagalice/`), sa svojom ikonom i `sw.js`.
-Dijelove i ugrađene slike računa grafički procesor (WebGL 2, `slike.js`), pa su oštri i kod 100 000 dijelova. Vlastita fotografija se smanji na odabranu rezoluciju (najviše 8192 točke po duljoj stranici, nikad se ne povećava) i malo obreže da dijelovi budu kvadratni; kod puno dijelova bude mutna.
+U mapi `slagalice/` je zasebna aplikacija: slagalice do 10 000 puzli (adresa stranice + `slagalice/`), sa svojom ikonom i `sw.js`.
+Dijelove i ugrađene slike računa grafički procesor (WebGL 2, `slike.js`), pa su oštri i kod najvećeg broja. Vlastita fotografija se smanji na odabranu rezoluciju (najviše 8192 točke po duljoj stranici, nikad se ne povećava) i malo obreže da dijelovi budu kvadratni; kod puno dijelova bude mutna.
+Od 250 puzli može se slagati odjednom ili po dijelovima (rub, pa polja mreže); svaki dio ima svoj plato s puzlama.
 Provjera pravila: `node slagalice/test.js`. Kod svake izmjene povećaj broj verzije u `sw.js` i `index.html`. Sprema se jedna započeta slagalica, samo na uređaju.
 
 ## Instalacija na mobitel

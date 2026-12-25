@@ -26,6 +26,15 @@ A.equal(g.done, g.n); A.equal(new Set(g.order).size, g.n);
 // 100 000: vrijeme
 g = new Slagalica(400, 250, 9); const t = (n, f) => { const a = performance.now(); f(); console.log(n.padEnd(12), (performance.now() - a).toFixed(1) + " ms"); };
 t("razbacaj", () => g.scatter()); t("podigni", () => g.raise([5])); t("donesi", () => A.equal(g.nearest(200, 125, 12).length, 12)); t("po boji", () => g.arrange(g.dx.slice()));
+// slaganje po dijelovima: svaka puzla u točno jednom dijelu, na platou tog dijela, ne spaja se s drugim dijelom
+for(const [c, q, k] of [[20, 13, 4], [40, 25, 4], [25, 40, 9], [125, 80, 64]]){
+  const p = new Slagalica(c, q, 4, k); p.scatter(); A.equal(p.sections.length, k + 1); A.equal(p.sections.reduce((a, s) => a + s.n, 0), p.n); A.equal(p.sections[0].n, 2 * (c + q) - 4);
+  for(let i = 0; i < p.n; i++){ const s = p.sections[p.sec[i]], x = p.x(i), y = p.y(i); A(x > s.plato[0] + .5 && x < s.plato[2] - .5 && y > s.plato[1] + .5 && y < s.plato[3] - .5);
+    A(x < s.x0 - .7 || x > s.x1 + .7 || y < s.y0 - .7 || y > s.y1 + .7); if(p.sec[i]) A(!p.edge(i) && i % c >= s.x0 && i % c < s.x1); }
+  p.put(1 + c, 90, 90); p.put(1, 90, 89); A.equal(p.drop(1), ""); p.put(2 + c, 91, 90); A.equal(p.drop(2 + c), "spojeno");
+  A(p.nearest(3, 3, 9, false, 1).every(i => p.sec[i] === 1)); p.arrange(p.dx.slice(), 1); const z = Slagalica.load(structuredClone(p.save())); A.equal(z.parts, k); A.deepEqual(z.sec, p.sec);
+  p.lock(p.group(5)); A.equal(p.doneIn(0), 1); A.equal(p.doneIn(1), 0);
+}
 // ista verzija svugdje
 const f = n => fs.readFileSync(__dirname + "/" + n, "utf8"), v = f("sw.js").match(/V = "([\d.]+)"/)[1]; A.equal(f("index.html").split("?v=" + v).length, 4, "verzija u index.html i sw.js");
 console.log("sve u redu");
