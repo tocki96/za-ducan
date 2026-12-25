@@ -1,6 +1,6 @@
 /* Aplikacija radi i bez interneta. Stranica se uvijek prvo pokuša skinuti nova
    (da se vide popravci), a ako nema signala, otvori se spremljena kopija. */
-const CACHE = "bela-v1";
+const CACHE = "bela-v2";
 const FILES = ["./", "index.html", "engine.js", "cards.js", "game.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png",
   "fonts/a400.woff2", "fonts/a400-ext.woff2", "fonts/a700.woff2", "fonts/a700-ext.woff2"];   // kod svake izmjene povećaj broj u CACHE
 

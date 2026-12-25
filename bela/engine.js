@@ -225,14 +225,14 @@ function rollout(h, trick, turn, t, callerTeam, pts, won, dp, bp, gone, rnd){
   }
   const f = settle(pts, won, dp, bp, callerTeam).final; return f[0] - f[1];
 }
-const LEVEL = { 1: { n: 0 }, 2: { n: 12 }, 3: { n: 400 } };
+/* n = broj zamišljenih podjela po potezu. Sve razine prate odigrane karte i tko čega nema. */
+const LEVEL = { 1: { n: 12 }, 2: { n: 60 }, 3: { n: 400 } };
 const clock = () => typeof performance !== "undefined" ? performance.now() : Date.now();
 
 function chooseCard(V, level = 3, ms = 250, rnd = Math.random){
   const t = V.trump, L = legal(V.hand, V.trick, t); if(L.length === 1) return L[0];
   const D = deduce(V), gone = new Uint8Array(32), ct = team(V.caller), sign = team(V.me) ? -1 : 1;
   for(const tr of V.done.concat([V.trick])) for(const x of tr) gone[x.c] = 1;
-  if(!LEVEL[level].n) return rnd() < .2 ? L[Math.floor(rnd() * L.length)] : quick(V.hand, V.trick, t, V.me, ct, gone);
   const need = [0, 1, 2, 3].map(p => p === V.me ? 0 : 8 - V.done.length - (V.trick.some(x => x.p === p) ? 1 : 0));
   const sum = L.map(() => 0), end = clock() + ms;
   for(let i = 0; i < LEVEL[level].n && (i < 4 || clock() < end); i++){
@@ -252,10 +252,6 @@ function chooseCard(V, level = 3, ms = 250, rnd = Math.random){
 /* Zvanje aduta: za svaku boju odigraj nasumična dijeljenja i vidi isplati li se. Vidi se samo prvih 6 karata. */
 const CALL_AT = 10;
 function chooseBid(hand, me, first, mustCall, level = 3, rnd = Math.random, callAt = CALL_AT){
-  if(level === 1){
-    const val = [0, 1, 2, 3].map(t => hand.reduce((s, c) => s + (suit(c) === t ? 8 + PT_TRUMP[rank(c)] : rank(c) === 7 ? 9 : 0), 0));
-    const t = val.indexOf(Math.max(...val)); return mustCall || val[t] >= 58 ? t : -1;
-  }
   const N = level === 3 ? 90 : 25, V = { me, hand, caller: -1, trump: -1 }, seen = new Uint8Array(32), need = [8, 8, 8, 8], sum = [0, 0, 0, 0]; need[me] = 2;
   for(const c of hand) seen[c] = 1;
   const D = { no: Array.from({ length: 4 }, () => new Uint8Array(32)), seen, known: new Int8Array(32).fill(-1) };
@@ -272,6 +268,6 @@ function chooseBid(hand, me, first, mustCall, level = 3, rnd = Math.random, call
 }
 
 const api = { SUITS, RANKS, suit, rank, team, next, points, power, cardName, best, legal, whyIllegal, findDecl, declWinner, sumDecl, settle,
-  newGame, deal, canPass, bid, declare, play, endTrick, nextDeal, view, deduce, chooseCard, chooseBid };
+  newGame, deal, canPass, bid, declare, play, endTrick, nextDeal, LEVEL, view, deduce, chooseCard, chooseBid };
 if(typeof module !== "undefined") module.exports = api; else root.Bela = api;
 })(typeof self !== "undefined" ? self : this);

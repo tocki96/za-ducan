@@ -4,7 +4,7 @@ const $ = id => document.getElementById(id), B = Bela, KEY = "bela-igra-1", OPT 
 const NAMES = ["Ti", "Joža", "Barica", "Štef"], ROLE = ["", "protivnik", "partner", "protivnik"];
 const load = k => { try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } };
 const store = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
-const O = Object.assign({ level: 2, speed: 2, target: 1001 }, load(OPT));
+const O = Object.assign({ level: 3, speed: 2, target: 1001 }, load(OPT));
 let S, says = {}, timer = 0, fresh = -1, warn = "", showWin = false;
 const wait = () => [0, 1500, 900, 450][O.speed];
 const suitTxt = s => B.SUITS[s] + " " + Cards.icon(s);
