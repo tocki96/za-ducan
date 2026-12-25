@@ -8,10 +8,10 @@ Popis za kupovinu za mobitel, s vrlo velikim slovima i jakim kontrastom.
 
 ## Bela
 U mapi `bela/` je zasebna aplikacija: kartaška igra bela protiv računala (adresa stranice + `bela/`), sa svojom ikonom i `sw.js`.
-Provjera pravila: `node bela/test.js`. Kod svake izmjene igre povećaj broj u `CACHE` u `bela/sw.js`.
+Provjera pravila: `node bela/test.js`. Kod svake izmjene igre povećaj broj verzije na svim mjestima koja ta provjera nabroji.
 Igra s prijateljima preko interneta (`bela/inet.js`) radi u pregledniku i u aplikaciji: šifrirane poruke idu preko javnih MQTT posrednika, bez vlastitog poslužitelja. `bela/Bela.mobileconfig` je iPhone profil koji samo stavlja ikonu igre na početni zaslon.
-Aplikaciju za iPhone `bela/Bela.ipa` (izvor u `bela/ios/`) slaže i isprobava `.github/workflows/iphone.yml` na GitHubovom Macu kad se promijeni `bela/verzija.json` ili `bela/ios/`. Nije potpisana, pa se na iPhone stavlja programom kao što je Sideloadly.
-Igra preko Bluetootha radi samo u Android aplikaciji `bela/Bela.apk` (izvor u `bela/android/`, slaže se s `bela/android/izradi.sh`). Kod svake izmjene igre APK treba ponovno složiti i povećati `versionCode`. Ključ za potpis nije u repozitoriju.
+Aplikaciju za iPhone `bela/Bela.ipa` (izvor u `bela/ios/`) slaže i isprobava `.github/workflows/iphone.yml` na GitHubovom Macu kad se promijeni igra ili `bela/ios/`. Nije potpisana, pa se na iPhone stavlja programom kao što je Sideloadly.
+Igra preko Bluetootha radi samo u Android aplikaciji `bela/Bela.apk` (izvor u `bela/android/`, slaže se s `bela/android/izradi.sh`). Kod svake izmjene igre APK treba ponovno složiti i povećati `versionCode`: aplikacija pri otvaranju pita za novu verziju i iz tog APK-a uzme samo igru. Ako se promijeni i dio pisan u Javi koji igra treba, povećaj `LEVEL` u `MainActivity.java` i `n` u `bela/verzija.json`, pa će tražiti instalaciju cijelog APK-a. Ažuriranje isprobava `.github/workflows/android.yml` u emulatoru. Ključ za potpis nije u repozitoriju.
 
 ## Instalacija na mobitel
 1. Otvori adresu stranice u **Chromeu** (iPhone: Safari).
