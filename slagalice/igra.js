@@ -227,6 +227,16 @@ $("bSlika").onclick = () => { ghost = press("bSlika", !ghost); draw(); };
 $("bRubovi").onclick = () => { edges = press("bRubovi", !edges); rebuild(); say(edges ? "Na platou se vide samo rubne puzle." : "Vide se sve puzle."); };
 $("bPomak").onclick = () => { panOnly = press("bPomak", !panOnly); say(panOnly ? "Prst pomiče plato, puzle miruju." : "Prst pomiče puzle."); };
 $("bCijela").onclick = fit; $("bDijelovi").onclick = otvoriPregled;
+function skupi(poBoji){
+  const s = okvir(); let n = 0; for(let i = 0; i < G.n; i++) if(G.sec[i] === dio && G.state[i] !== LOCKED && G.single(i)) n++;
+  /* širina hrpe: stane na ekran i nije šira od okvira, osim kad bi bila predugačka */
+  const k = Math.max(Math.min(6, n), Math.min(Math.floor((s.x1 - s.x0) / Logika.STEP), Math.floor(W() / (26 * Logika.STEP))), Math.ceil(Math.sqrt(n / 3)));
+  const h = G.skupi(dio, k, poBoji && s.hrpa ? s.hrpa.cx : cam.x, keys, edges ? i => G.edge(i) : null);
+  if(!h) return say("Nema više nespojenih puzli.");
+  cam.x = h.x; cam.s = Math.max(12, Math.min(36, W() / (h.w + 1))); cam.y = h.y + H() * .15 / cam.s; clamp(); rebuild(); save();
+  say(poBoji ? "Hrpa je poredana po boji." : "Nespojene puzle su na jednoj hrpi ispod okvira.");
+}
+$("bSkupi").onclick = () => skupi(false);
 $("bBoje").onclick = () => {
   if(!keys){
     const px = snimi(kind, G.cols, G.rows, G.cols, G.rows, G.seed); keys = new Float32Array(G.n);
@@ -234,6 +244,7 @@ $("bBoje").onclick = () => {
       const h = d < 1 ? 0 : M === r ? ((g - b) / d + 6) % 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4;
       keys[i] = (d < M * .16 ? 0 : 1 + Math.floor(h * 4)) * 256 + M; }
   }
+  if(okvir().hrpa) return skupi(true);
   G.arrange(keys, dio); rebuild(); fit(); cam.s = 0; clamp(); draw(); save(); say("Slobodne puzle poredane su po boji oko okvira.");
 };
 

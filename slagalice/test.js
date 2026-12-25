@@ -35,6 +35,20 @@ for(const [c, q, k] of [[20, 13, 4], [40, 25, 4], [25, 40, 9], [125, 80, 64]]){
   A(p.nearest(3, 3, 9, false, 1).every(i => p.sec[i] === 1)); p.arrange(p.dx.slice(), 1); const z = Slagalica.load(structuredClone(p.save())); A.equal(z.parts, k); A.deepEqual(z.sec, p.sec);
   p.lock(p.group(5)); A.equal(p.doneIn(0), 1); A.equal(p.doneIn(1), 0);
 }
+// hrpa: bez rupa, bez preklapanja, spojene skupine i složene puzle miruju, sprema se
+for(const [parts, s] of [[1, 0], [4, 0], [4, 2]]){
+  const p = new Slagalica(40, 25, 4, parts); p.scatter(); const u = []; for(let i = 0; i < p.n; i++) if(p.sec[i] === s) u.push(i);
+  u.filter((_, i) => i % 3 === 0).forEach(i => p.lock([i])); const q = p.sections[s], [a, b] = u.filter(i => !p.state[i] && p.sec[i + 1] === s && !p.state[i + 1] && i % 40 < 38);
+  p.put(a, (q.x0 + q.x1) / 2, q.y1 + 4); p.put(a + 1, (q.x0 + q.x1) / 2 + 1, q.y1 + 4); A.equal(p.drop(a), "spojeno"); const gx = p.x(a), t = u.find(i => !p.state[i] && p.single(i)); p.state[t] = 2;
+  for(let puta = 0; puta < 2; puta++){
+    const h = p.skupi(s, 9, 3); A(h); const l = u.filter(i => p.state[i] !== 1), sl = l.filter(i => p.single(i)); A.equal(p.x(a), gx); A.equal(p.group(a).length, 2);
+    for(const i of l) for(const j of l) if(i < j && !(p.grp[i] === p.grp[j])) A(Math.max(Math.abs(p.x(i) - p.x(j)), Math.abs(p.y(i) - p.y(j))) > 1.45, "preklop u hrpi");
+    const redovi = new Map(); for(const i of sl){ A(p.y(i) > q.y1 + 1 && p.y(i) < q.plato[3] - 1); const y = p.y(i).toFixed(1); redovi.set(y, (redovi.get(y) || 0) + 1); }
+    const nepuni = [...redovi.values()].filter(v => v < 9).length; A(nepuni <= 4, "rupe " + nepuni); A.equal(Math.max(...sl.map(i => p.y(i) * 1e3 + p.x(i))), p.y(t) * 1e3 + p.x(t));
+    p.lock([sl[5]]); u.splice(u.indexOf(sl[5]), 1);
+  }
+  A.deepEqual(Slagalica.load(structuredClone(p.save())).sections[s], p.sections[s]);
+}
 // ista verzija svugdje
 const f = n => fs.readFileSync(__dirname + "/" + n, "utf8"), v = f("sw.js").match(/V = "([\d.]+)"/)[1]; A.equal(f("index.html").split("?v=" + v).length, 4, "verzija u index.html i sw.js");
 console.log("sve u redu");

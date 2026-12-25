@@ -58,6 +58,7 @@ class Slagalica{
   doneIn(s){ let k = 0; for(let i = 0; i < this.n; i++) if(this.sec[i] === s && this.state[i] === LOCKED) k++; return k; }
   static load(s){
     const g = new Slagalica(s.cols, s.rows, s.seed, s.parts || 1);
+    (s.hrpe || []).forEach((h, i) => { if(h) Object.assign(g.sections[i], h); });
     g.dx.set(s.dx); g.dy.set(s.dy); g.grp.set(s.grp); g.state.set(s.state);
     for(let i = 0; i < g.n; i++){
       if(g.state[i] === LOCKED) g.done++;
@@ -65,7 +66,7 @@ class Slagalica{
     }
     return g;
   }
-  save(){ return { cols: this.cols, rows: this.rows, seed: this.seed, parts: this.parts, dx: this.dx, dy: this.dy, grp: this.grp, state: this.state }; }
+  save(){ return { cols: this.cols, rows: this.rows, seed: this.seed, parts: this.parts, hrpe: this.sections.map(s => s.hrpa ? { hrpa: s.hrpa, plato: s.plato } : null), dx: this.dx, dy: this.dy, grp: this.grp, state: this.state }; }
   x(i){ return i % this.cols + .5 + this.dx[i]; }
   y(i){ return (i / this.cols | 0) + .5 + this.dy[i]; }
   put(i, x, y){ this.dx[i] = x - i % this.cols - .5; this.dy[i] = y - (i / this.cols | 0) - .5; }
@@ -81,6 +82,25 @@ class Slagalica{
     const a = []; for(let i = 0; i < this.n; i++) if(this.sec[i] === s && this.state[i] !== LOCKED && this.single(i)) a.push(i);
     const q = this.sections[s], cx = (q.x0 + q.x1) / 2, cy = (q.y0 + q.y1) / 2, m = this.mjesta(s, a.length).map(p => [p[0], p[1], Math.atan2(p[1] - cy, p[0] - cx)]).sort((p, q) => p[2] - q[2]);
     a.sort((p, q) => key[p] - key[q] || p - q).forEach((p, k) => this.put(p, m[k][0], m[k][1]));
+  }
+  /* Sve nespojene puzle odsječka zbije u jednu hrpu bez rupa ispod okvira, k u redu, oko stupca cx. Spojene skupine ostaju gdje jesu.
+     key: redoslijed (boja), inače ostaje dosadašnji; prve(i): te idu na početak. Puzle iz ladice dobiju mjesta na kraju. */
+  skupi(s, k, cx, key, prve){
+    const q = this.sections[s], a = [], veliki = new Set(), kut = (x, y) => Math.floor(x / 1.5) + "," + Math.floor(y / 1.5), skupine = new Map();
+    const P = [q.x0 - 2.4, q.y0 - 2.4, q.x1 + 2.4, q.y1 + 2.4], siri = (x, y) => { P[0] = Math.min(P[0], x - 1.2); P[1] = Math.min(P[1], y - 1.2); P[2] = Math.max(P[2], x + 1.2); P[3] = Math.max(P[3], y + 1.2); };
+    for(let i = 0; i < this.n; i++) if(this.sec[i] === s && this.state[i] !== LOCKED){
+      if(this.single(i)){ a.push(i); continue; }
+      const x = this.x(i), y = this.y(i), c = kut(x, y); siri(x, y); if(!skupine.has(c)) skupine.set(c, []); skupine.get(c).push([x, y]);
+    }
+    if(!a.length) return null;
+    const zauzeto = (x, y) => { for(let i = -1; i < 2; i++) for(let j = -1; j < 2; j++) for(const p of skupine.get(kut(x + i * 1.5, y + j * 1.5)) || []) if(Math.abs(p[0] - x) < 1.5 && Math.abs(p[1] - y) < 1.5) return true; return false; };
+    const rang = i => (this.state[i] === TRAY ? 2 : 0) + (prve && !prve(i) ? 1 : 0), red = i => Math.round(this.y(i) / STEP * 2);
+    a.sort((i, j) => rang(i) - rang(j) || (key ? key[i] - key[j] : red(i) - red(j) || this.x(i) - this.x(j)) || i - j);
+    const pola = (k - 1) * STEP / 2, x0 = Math.max(q.x0 + .5, Math.min(cx - pola, q.x1 - .5 - 2 * pola)), y0 = q.y1 + 1.6, m = [];
+    const lijevo = 2 * pola > q.x1 - q.x0 - 1 ? (q.x0 + q.x1) / 2 - pola : x0;
+    for(let j = 0; m.length < a.length; j++) for(let i = 0; i < k && m.length < a.length; i++){ const x = lijevo + i * STEP, y = y0 + j * STEP; if(!zauzeto(x, y)) m.push([x, y]); }
+    a.forEach((p, i) => { this.put(p, m[i][0], m[i][1]); siri(m[i][0], m[i][1]); });
+    q.plato = P; q.hrpa = { k, cx }; return { x: lijevo + pola, y: y0, w: k * STEP };
   }
   raise(ids){
     const s = new Set(ids), o = this.order; let k = 0;
