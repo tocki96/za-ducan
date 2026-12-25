@@ -50,7 +50,9 @@ r = B.settle([0, 162], [0, 8], [200, 0], [0, 0], 0); assert.deepStrictEqual(r.fi
 // meč: do tri, a od 2:2 na dvije razlike
 for(const [a, b, o] of [[0, 0, 0], [2, 0, 0], [2, 1, 0], [2, 2, 0], [3, 0, 1], [3, 1, 1], [1, 3, 1], [3, 2, 0], [2, 3, 0], [4, 2, 1], [2, 4, 1], [3, 3, 0], [4, 3, 0], [5, 3, 1], [4, 4, 0], [4, 6, 1]]) assert.strictEqual(B.matchOver([a, b]), !!o, `${a}:${b}`);
 let g1 = B.newGame(1001, 3, [2, 2]), g2 = B.nextGame(g1, 701); assert.deepStrictEqual([g2.match, g2.dealer, g2.target, g2.scores], [[2, 2], 0, 701, [0, 0]]); g2.match[0]++; assert.deepStrictEqual(g1.match, [2, 2]);
-g1.match = [4, 2]; assert.deepStrictEqual(B.nextGame(g1, 1001).match, [0, 0]);
+assert.deepStrictEqual(g2.past, [{ t: 1001, f: [0, 0], h: [] }]); assert.strictEqual(B.nextGame(g2, 501).past.length, 2);   // završene partije istog meča se pamte
+{ const p = { t: 1001, f: [1010, 700], h: [{ f: [100, 62], fell: false, caller: 1, trump: 2 }] }, s = B.newGame(1001, 0, [1, 0]); s.past = [p]; assert.deepStrictEqual(B.seatView(s, 1).past, [{ t: 1001, f: [700, 1010], h: [{ f: [62, 100], fell: false, caller: 0, trump: 2 }] }]); delete s.past; assert.deepStrictEqual(B.seatView(s, 1).past, []); }
+g1.match = [4, 2]; assert.deepStrictEqual(B.nextGame(g1, 1001).past, []); assert.deepStrictEqual(B.nextGame(g1, 1001).match, [0, 0]);
 // bodovi u špilu
 for(let t = 0; t < 4; t++) assert.strictEqual([...Array(32).keys()].reduce((s, c) => s + B.points(c, t), 0), 152);
 
@@ -106,8 +108,8 @@ assert.deepStrictEqual(B.asks(V0({ done: [led, T4(2, "Z 7,B 7,Z 10,B 9")] })), {
 assert.deepStrictEqual(B.asks(V0({ done: [low], shown: [{ p: 0, cards: cs("Z 8,Z 9,Z 10") }] })), { 2: 1 });
 assert.deepStrictEqual(B.asks(V0({ done: [low], shown: [{ p: 1, cards: cs("Z 8,Z 9,Z 10") }] })), {});
 assert.deepStrictEqual(B.asks(V0({ done: [T4(0, "H A,H 8,H 9,H D")] })), {});                                     // adut nije znak
-let ret = 0; for(let i = 0; i < 30; i++) ret += B.suit(B.chooseCard(V0({ done: [gift], pts: [24, 0], won: [1, 0], hand: cs("Z 7,Z 8,B 7,B 8,Ž 7,Ž 8,H 7") }), 2)) === 2;
-assert(ret >= 25, "vraća boju " + ret + "/30");
+let ret = 0; for(let i = 0; i < 60; i++) ret += B.suit(B.chooseCard(V0({ done: [gift], pts: [24, 0], won: [1, 0], hand: cs("Z 7,Z 8,B 7,B 8,Ž 7,Ž 8,H 7") }), 2)) === 2;
+assert(ret >= 30, "vraća boju " + ret + "/60");                                                     // izmjereno 74 %, bez čitanja znakova 8 %
 // zove i bez dečka i devetke: aduti uz asa, zvanje ili par asova
 for(const h of ["H 7,H 8,H 10,H K,B A,Z 7", "H 7,H 8,H 9,H K,B 7,Z 8", "H A,H 8,H 7,B A,Z A,Ž 7", "H 7,H 8,H 10,H Q,H K,Z 7", "H 7,H Q,H K,B 7,B 8,B 9"])
   assert([1, 2, 3].every(l => B.goodHand(cs(h), 0) === (h !== "H 7,H Q,H K,B 7,B 8,B 9") && (!B.goodHand(cs(h), 0) || B.chooseBid(cs(h), 1, 1, false, l) >= 0)), h);
@@ -136,6 +138,20 @@ function match(lv, dealer, at = [10, 10]){
     else if(S.phase === "score") B.nextDeal(S);
     else return S.winner;
   }
+}
+/* Bela: tko ju je zvao, drži i drugu kartu, i to svi za stolom znaju. */
+{
+  const S = B.newGame(1001, 3), all = [...Array(32).keys()], h = [5, 6, 8, 9, 16, 17, 24, 25], o = all.filter(c => !h.includes(c));
+  B.bid(S, 0); while(S.phase === "declare") B.declare(S, false);
+  S.hands = [h, o.slice(0, 8), o.slice(8, 16), o.slice(16)]; B.play(S, 6);
+  for(const p of [1, 2, 3]) assert.strictEqual(B.deduce(B.view(S, p)).known[5], 0);
+  S.bela = -1; assert.strictEqual(B.deduce(B.view(S, 1)).known[5], -1);                // prešućena bela ostaje tajna
+}
+/* Broj verzije mora svugdje biti isti, inače preglednik ili aplikacija ne prepoznaju novu verziju. */
+{
+  const f = n => require("fs").readFileSync(__dirname + "/" + n, "utf8"), v = JSON.parse(f("verzija.json")).v;
+  assert.deepStrictEqual(f("index.html").match(/\?v=[\d.]+/g), Array(4).fill("?v=" + v));
+  assert(f("game.js").includes(`VERSION = "${v}"`) && f("sw.js").includes(`V = "${v}"`) && f("android/AndroidManifest.xml").includes(`versionName="${v}"`));
 }
 module.exports = { match };
 if(require.main === module){

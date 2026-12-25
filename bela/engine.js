@@ -87,9 +87,13 @@ function settle(tricks, won, declPts, belaPts, callerTeam){
 /* Meč je do tri dobivene partije. Kod 2:2 (i 3:3 itd.) treba povesti za dvije: 4:2, 5:3… */
 const matchOver = ([a, b]) => Math.max(a, b) >= 3 && Math.abs(a - b) >= 2;
 /* Sljedeća partija: miješa idući na redu, a stanje u meču ostaje dok netko ne dobije meč. */
-const nextGame = (S, target) => newGame(target, next(S.dealer), matchOver(S.match) ? [0, 0] : S.match);
+function nextGame(S, target){
+  const done = matchOver(S.match), N = newGame(target, next(S.dealer), done ? [0, 0] : S.match);
+  if(!done) N.past = (S.past || []).concat({ t: S.target, f: S.scores.slice(), h: S.history });      // završene partije istog meča, za prikaz kretanja
+  return N;
+}
 function newGame(target = 1001, dealer = Math.floor(Math.random() * 4), match = [0, 0]){
-  const S = { v: 1, target, match: match.slice(), scores: [0, 0], history: [], dealer, phase: "" };
+  const S = { v: 1, target, match: match.slice(), scores: [0, 0], history: [], past: [], dealer, phase: "" };
   deal(S); return S;
 }
 function deal(S, rnd){
@@ -157,11 +161,13 @@ function nextDeal(S){ S.dealer = next(S.dealer); deal(S); }
 const turned = (a, k) => a.map((_, i) => a[(i + k) & 3]), sides = (a, k) => k & 1 ? [a[1], a[0]] : a.slice();
 function seatView(S, k){
   const seat = p => p < 0 ? p : (p - k) & 3, side = t => t < 0 ? t : t ^ (k & 1), cards = tr => tr.map(x => ({ p: seat(x.p), c: x.c })), R = S.result;
+  const log = x => ({ f: sides(x.f, k), fell: x.fell, caller: seat(x.caller), trump: x.trump });
   return { v: 1, target: S.target, phase: S.phase, trump: S.trump, dealer: seat(S.dealer), first: seat(S.first), turn: seat(S.turn), caller: seat(S.caller), declW: seat(S.declW), bela: seat(S.bela), winner: side(S.winner),
     match: sides(S.match, k), scores: sides(S.scores, k), pts: sides(S.pts, k), won: sides(S.won, k), bids: S.bids.map(b => ({ p: seat(b.p), t: b.t })), trick: cards(S.trick), done: S.done.filter(tr => team(best(tr, S.trump).p) === team(k)).map(cards),
     hands: turned(S.hands, k).map((h, i) => i ? h.map(() => -1) : h.slice()), talon: turned(S.talon, k).map(h => h.map(() => -1)),
     declO: S.declO && { p: seat(S.declO.p), same: S.declO.same }, decl: turned(S.decl.map((d, p) => S.declW >= 0 && team(p) === team(S.declW) ? d : []), k),
-    history: S.history.map(x => ({ f: sides(x.f, k), fell: x.fell, caller: seat(x.caller), trump: x.trump })),
+    history: S.history.map(log),
+    past: (S.past || []).map(g => ({ t: g.t, f: sides(g.f, k), h: g.h.map(log) })),
     result: R && { tricks: sides(R.tricks, k), decl: sides(R.decl, k), bela: sides(R.bela, k), sweep: side(R.sweep), raw: sides(R.raw, k), final: sides(R.final, k), fell: R.fell, callerTeam: side(R.callerTeam) } };
 }
 /* Smije li igrač p sada povući potez a? Ono što stigne s drugog mobitela uvijek se provjerava. */
@@ -196,6 +202,7 @@ function deduce(V){
   }
   const known = new Int8Array(32).fill(-1);
   for(const s of V.shown) for(const c of s.cards) if(!seen[c]) known[c] = s.p;
+  if(V.bela >= 0) for(const c of [t * 8 + 5, t * 8 + 6]) if(!seen[c]) known[c] = V.bela;      // tko je zvao belu, drži i drugu kartu
   return { no, seen, known };
 }
 /* Koje boje partner traži. Znakovi: povuče asa; baci asa u drugoj boji na štih koji je naš; iz pokazanog zvanja povuče nižu kartu.

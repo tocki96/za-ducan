@@ -17,7 +17,7 @@ self.Cards = {
     keep[this.set] ||= list.map(n => { const i = new Image(); i.src = `${s.dir}${n}.webp`; i.decode?.().catch(() => {}); return i; });
   },
   face(c){ return img(`${SETS[this.set].dir}${c}.webp`); },
-  back: `<img alt="" draggable="false" src="data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 150" preserveAspectRatio="none"><defs><pattern id="d" width="28" height="44" patternUnits="userSpaceOnUse" x="8" y="9"><rect width="28" height="44" fill="#2b7037"/><path d="M14 0l14 22-14 22L0 22z" fill="#8fb394"/><path d="M0 0l7 11-7 11zM28 0l-7 11 7 11zM0 22l7 11-7 11zM28 22l-7 11 7 11z" fill="#113d1b"/></pattern></defs><rect width="100" height="150" rx="6" fill="#fff"/><rect x="8" y="9" width="84" height="132" fill="url(#d)"/></svg>')}">`,
+  back: `<img alt="" draggable="false" src="data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 150" preserveAspectRatio="none"><defs><pattern id="d" width="14" height="14" patternUnits="userSpaceOnUse" x="1" y="5"><circle cx="7" cy="7" r="2" fill="#f3c9c4"/></pattern></defs><rect width="100" height="150" rx="8" fill="#fff"/><rect x="6" y="6" width="88" height="138" rx="5" fill="#b3262e"/><rect x="6" y="6" width="88" height="138" rx="5" fill="url(#d)"/><circle cx="50" cy="75" r="27" fill="#fff"/><path d="M50 95C36 84 31 78 31 69c0-6 4-10 9-10 5 0 8 3 10 6 2-3 5-6 10-6 5 0 9 4 9 10 0 9-5 15-19 26z" fill="#b3262e"/></svg>')}">`,
   icon: s => Cards.set === "h" ? `<svg class="ic" viewBox="0 0 100 100" aria-hidden="true">${SUIT[s]}</svg>` : `<img class="ic" src="cards/boja${s}.webp" alt="">`
 };
 }

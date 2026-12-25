@@ -38,6 +38,7 @@ import java.util.UUID;
 @SuppressLint({"MissingPermission", "SetJavaScriptEnabled"})
 public class MainActivity extends Activity implements Hub.Events {
   private static final String HOME = "https://bela.local/";
+  private static final String LATEST = "https://tocki96.github.io/za-ducan/bela/verzija.json";
   private static final UUID TABLE = UUID.fromString("6f0c1f0e-7b1d-4b52-9d6a-5b1e5a0be1a1");
   private static final int PERMS = 1, ENABLE = 2, VISIBLE = 3;
   private static final int HOST = 1, SCAN = 2, JOIN = 3;
@@ -64,7 +65,7 @@ public class MainActivity extends Activity implements Hub.Events {
     BluetoothManager m = (BluetoothManager) getSystemService(Context.BLUETOOTH_SERVICE);
     bt = m == null ? null : m.getAdapter();
     web = new WebView(this);
-    web.setBackgroundColor(0xff04300f);
+    web.setBackgroundColor(0xff0f5637);
     web.getSettings().setJavaScriptEnabled(true);
     web.getSettings().setDomStorageEnabled(true);
     web.getSettings().setMediaPlaybackRequiresUserGesture(false);
@@ -82,8 +83,9 @@ public class MainActivity extends Activity implements Hub.Events {
     web.loadUrl(HOME + "index.html");
   }
 
-  /** Datoteke igre iz aplikacije; ništa se ne skida s interneta. */
+  /** Datoteke igre iz aplikacije. S interneta se čita samo broj zadnje verzije. */
   private WebResourceResponse asset(Uri u){
+    if(LATEST.equals(u.toString())) return null;            // null: dohvati s interneta
     String p = u.getPath() == null ? "" : u.getPath().replaceFirst("^/+", "");
     if("bela.local".equals(u.getHost())) try{
       String t = p.endsWith(".html") ? "text/html" : p.endsWith(".js") ? "text/javascript" : p.endsWith(".webp") ? "image/webp" : p.endsWith(".png") ? "image/png"

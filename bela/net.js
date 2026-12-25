@@ -1,10 +1,10 @@
 /* Igra s prijateljima. Vezu drži Android aplikacija (window.BelaBT, vidi android/), a ovdje su mjesta za stolom i poruke.
    Domaćin vodi cijelu igru i svakome šalje samo njegov pogled na stol; gosti šalju poteze.
-   Poruke su JSON: gost → hi, act; domaćin → lobby, s (stanje), no (odbijen). */
+   Poruke su JSON: gost → hi, act; domaćin → lobby, s (stanje), no (odbijen), end (stol je zatvoren). */
 {
 const VER = 2, FREE = [2, 1, 3], WHO = ["Ti", "Desni protivnik", "Partner", "Lijevi protivnik"], APK = "https://tocki96.github.io/za-ducan/bela/Bela.apk";
 const FAIL = { none: "Ovaj mobitel nema Bluetooth.", perm: "Bez dopuštenja za uređaje u blizini ne mogu se spojiti. Uključi ga u postavkama aplikacije.", off: "Bluetooth je isključen.", host: "Stol se nije uspio otvoriti. Isključi i uključi Bluetooth pa probaj opet.", scan: "Traženje nije uspjelo. Isključi i uključi Bluetooth pa probaj opet.", join: "Spajanje nije uspjelo. Provjeri je li stol na tom mobitelu otvoren i jeste li blizu." };
-let G, seen = [], scanning = false, phone = "", sel = 0, view = "", link = 0, addr = "", past = {};
+let G, seen = [], scanning = false, phone = "", sel = 0, view = "", link = 0, addr = "", past = {}, ending = 0;
 const bt = () => window.BelaBT, clean = t => JSON.parse(t, (k, v) => typeof v === "string" ? v.replace(/[<>&"'`]/g, "").slice(0, 40) : v);
 const big = (v, t, x = "", alt) => `<button class="big${alt ? " alt" : ""}" data-net="${v}"${x}>${t}</button>`;
 const nick = () => G.opt.nick || (G.opt.names[0] !== "Ti" ? G.opt.names[0] : "");
@@ -12,15 +12,19 @@ const post = (id, m) => bt().send(id, JSON.stringify(m));
 const each = f => [1, 2, 3].forEach(p => Net.seat[p] && f(Net.seat[p].id, p));
 
 const Net = self.Net = {
-  role: "", seat: [], names: [],
+  role: "", seat: [], names: [], apk: APK,
   init(g){ G = g; if(!G.opt.uid){ G.opt.uid = Math.random().toString(36).slice(2, 12); G.save(); } },
   name: p => Net.role === "guest" ? Net.names[p] || "?" : Net.seat[p] ? Net.seat[p].name : G.opt.names[p],
-  stop(){ if(Net.role || view) bt()?.stop(); Net.role = ""; Net.seat = []; Net.names = []; past = {}; view = ""; link = 0; sel = 0; scanning = false; },
+  stop(){                                          // domaćin prvo javi gostima da je stol zatvoren, pa tek onda prekine veze
+    if(Net.role === "host" && Net.seat.some(Boolean)){ each(id => post(id, { t: "end" })); ending = setTimeout(cut, 500); }
+    else if(Net.role || view) cut();
+    Net.role = ""; Net.seat = []; Net.names = []; past = {}; view = ""; link = 0; sel = 0; scanning = false; },
   act: a => post(link, { t: "act", a }),
   push(S, m){ each((id, k) => post(id, { t: "s", S: Bela.seatView(S, k), says: Bela.turned([0, 1, 2, 3].map(p => m.says[p] || null), k), win: m.win, fresh: m.fresh, snd: m.snd || "", note: m.note || "",
     hold: m.hold && { k: m.hold.k, id: m.hold.id, ok: Bela.turned(m.hold.ok, k) }, names: names(k) })); },
   lobby(){ view = "pick"; draw(); },
   click(v, x){
+    if(ending) cut();
     if(v === "host" || v === "join"){
       const n = document.getElementById("nick").value.replace(/[<>&"'`]/g, "").trim().slice(0, 10); if(!n) return draw("Upiši ime da te ostali prepoznaju.");
       G.opt.nick = n; G.save(); if(v === "host"){ Net.role = "host"; Net.seat = [null, null, null, null]; view = "wait"; bt().host(); } else scan();
@@ -34,6 +38,7 @@ const Net = self.Net = {
     draw();
   }
 };
+function cut(){ clearTimeout(ending); ending = 0; bt()?.stop(); }
 const names = k => Bela.turned([nick(), ...[1, 2, 3].map(Net.name)], k);
 const lobby = () => each((id, k) => post(id, { t: "lobby", host: 4 - k, names: names(k), real: Bela.turned([true, ...[1, 2, 3].map(p => !!Net.seat[p])], k) }));
 function scan(){ view = "scan"; seen = []; scanning = true; bt().scan(); }
@@ -51,7 +56,7 @@ function draw(err){
   else if(view === "scan") h = `<h1>${scanning ? "Tražim mobitele…" : "Odaberi mobitel"}</h1>${e}<p>Odaberi mobitel na kojem je otvoren stol.</p>${seen.map(d => `<button class="big" data-net="to" data-v="${G.esc(d.a)}">${G.esc(d.n)}</button>`).join("")}${scanning ? "" : big("again", "Traži ponovno", "", seen.length)}${big("out", "Odustani", "", 1)}`;
   else if(view === "join") h = `<h1>Spajam se…</h1><p>Ovo zna potrajati desetak sekundi.</p>${big("out", "Odustani", "", 1)}`;
   else if(view === "in") h = `<h1>Za stolom si</h1><p>Čeka se da ${G.esc(Net.names[Net.host] || "domaćin")} počne igru.</p>${seats(p => Net.names[p], p => Net.real[p])}${big("out", "Napusti stol", "", 1)}`;
-  else if(view === "lost") h = `<h1>Veza je prekinuta</h1>${e}<p>Dok te nema, umjesto tebe igra računalo. Kad se vratiš, nastavljaš na svojem mjestu.</p><button class="big" data-net="to" data-v="${G.esc(addr)}">Spoji se ponovno</button>${big("out", "Početni zaslon", "", 1)}`;
+  else if(view === "lost") h = `<h1>Veza je prekinuta</h1>${e}<p>Ako je stol još otvoren, umjesto tebe igra računalo. Kad se vratiš, nastavljaš na svojem mjestu.</p><button class="big" data-net="to" data-v="${G.esc(addr)}">Spoji se ponovno</button>${big("out", "Početni zaslon", "", 1)}`;
   else return;
   G.dialog(h, G.home);
 }
@@ -75,6 +80,7 @@ self.btEvent = (type, id, data) => {
   if(Net.role === "host") return m.t === "hi" ? hello(id, m) : m.t === "act" && m.a ? each((i, p) => i === id && G.act(p, m.a)) : undefined;
   if(id !== link) return;
   if(m.t === "no"){ link = 0; view = "scan"; bt().drop(id); return draw(m.why === "ver" ? "Nemate istu verziju Bele. Svi neka instaliraju najnoviju." : "Stol je pun."); }
+  if(m.t === "end"){ link = 0; G.home(); return G.dialog(`<h1>Stol je zatvoren</h1><p>Domaćin je završio igru za ovim stolom.</p><button class="big" data-close>U redu</button>`); }
   if(m.t === "lobby"){ Net.role = "guest"; Net.names = m.names; Net.real = m.real; Net.host = m.host; view = "in"; return draw(); }
   if(m.t === "s"){ Net.role = "guest"; Net.names = m.names; const back = view !== "play"; view = "play"; G.state(m, back); }
 };
