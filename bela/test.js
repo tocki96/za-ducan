@@ -95,6 +95,19 @@ assert(mus("H 8,H 7,B 7,B 8,Z 7,Z 8,Ž 7,Ž 9", { shown: [{ p: 0, cards: cs("H Q
 assert(mus("H 8,H 9,B A,B 8,Z A,Z 8,Ž 7,Ž 9", { forced: false }).every(c => c === C("H 8")));                // zvao sam od sebe: podigraj, ali ne devetkom
 assert(mus("H D,H 7,B 7,B A,Z 7,Z 8,Ž 7,Ž 9").every(c => c === C("H D")));
 
+// partnerovi znakovi: povučen as, as bačen na naš štih, niža karta iz pokazanog zvanja; vrijede dok mu boju ne vratim
+const T4 = (first, s) => cs(s).map((c, i) => ({ p: (first + i) & 3, c }));
+const V0 = o => Object.assign({ me: 2, hand: cs("Z 7,Z 8,B 7,B 8,Ž 7,Ž 8,H 7"), trump: 0, caller: 1, forced: false, trick: [], done: [], pts: [0, 0], won: [0, 0], bela: -1, shown: [], declPts: [0, 0] }, o);
+const led = T4(0, "Z A,Z D,Z 9,Z Q"), gift = T4(2, "B A,B 9,Z A,B D"), theirs = T4(1, "B A,B 9,B D,Z A"), low = T4(0, "Z 8,Z 9,Z A,Z D");
+assert.deepStrictEqual(B.asks(V0({ done: [led] })), { 2: 2.5 });
+assert.deepStrictEqual(B.asks(V0({ done: [gift] })), { 2: 6 });
+assert.deepStrictEqual(B.asks(V0({ done: [theirs] })), {});                                                   // iznuđeno bacanje nije znak
+assert.deepStrictEqual(B.asks(V0({ done: [led, T4(2, "Z 7,B 7,Z 10,B 9")] })), {});
+assert.deepStrictEqual(B.asks(V0({ done: [low], shown: [{ p: 0, cards: cs("Z 8,Z 9,Z 10") }] })), { 2: 1 });
+assert.deepStrictEqual(B.asks(V0({ done: [low], shown: [{ p: 1, cards: cs("Z 8,Z 9,Z 10") }] })), {});
+assert.deepStrictEqual(B.asks(V0({ done: [T4(0, "H A,H 8,H 9,H D")] })), {});                                     // adut nije znak
+let ret = 0; for(let i = 0; i < 30; i++) ret += B.suit(B.chooseCard(V0({ done: [gift], pts: [24, 0], won: [1, 0], hand: cs("Z 7,Z 8,B 7,B 8,Ž 7,Ž 8,H 7") }), 2)) === 2;
+assert(ret >= 25, "vraća boju " + ret + "/30");
 // zove i bez dečka i devetke: aduti uz asa, zvanje ili par asova
 for(const h of ["H 7,H 8,H 10,H K,B A,Z 7", "H 7,H 8,H 9,H K,B 7,Z 8", "H A,H 8,H 7,B A,Z A,Ž 7", "H 7,H 8,H 10,H Q,H K,Z 7", "H 7,H Q,H K,B 7,B 8,B 9"])
   assert([1, 2, 3].every(l => B.goodHand(cs(h), 0) === (h !== "H 7,H Q,H K,B 7,B 8,B 9") && (!B.goodHand(cs(h), 0) || B.chooseBid(cs(h), 1, 1, false, l) >= 0)), h);
