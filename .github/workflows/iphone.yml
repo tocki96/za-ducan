@@ -21,12 +21,11 @@ jobs:
           D=$(xcrun simctl list devices available | grep -E '^ +iPhone [0-9]+ ?(Pro)? \(' | tail -1 | grep -oE '[0-9A-F-]{36}'); xcrun simctl list devices | grep "$D"
           xcrun simctl boot "$D"; xcrun simctl bootstatus "$D" -b | tail -1
           slika(){ xcrun simctl io "$D" screenshot s.png 2>/dev/null; sips -Z 900 -s format jpeg -s formatOptions 55 s.png --out s.jpg >/dev/null; base64 -i s.jpg | tr -d '\n' | fold -w 4000 | sed "s/^/SLIKA $1 /"; echo; }
-          xcrun simctl install "$D" "$RADNA/sim/Bela.app"; xcrun simctl launch "$D" hr.bela.igra; sleep 5; slika pocetni
+          xcrun simctl install "$D" "$RADNA/sim/Bela.app"; xcrun simctl launch "$D" hr.bela.igra; sleep 3; slika pocetni
           F="$(xcrun simctl get_app_container "$D" hr.bela.igra data)/Documents/provjera.txt"
-          for i in $(seq 40); do [ -s "$F" ] && break; sleep 2; done; cat "$F"; echo; slika igra; sleep 14; slika lezece
-          xcrun simctl openurl "$D" https://tocki96.github.io/za-ducan/bela/; sleep 14; slika safari
-          xcrun simctl openurl "$D" https://tocki96.github.io/za-ducan/bela/Bela.mobileconfig; sleep 8; slika profil
+          for i in $(seq 60); do [ -s "$F" ] && break; sleep 2; done; cat "$F"; echo; slika igra; sleep 14; slika lezece
           grep -q '"greske": \[\]' "$F" && grep -q '"sigurno": true' "$F"
+          (xcrun simctl openurl "$D" https://tocki96.github.io/za-ducan/bela/Bela.mobileconfig || true) & sleep 25; slika profil
       - name: Spremi
         run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

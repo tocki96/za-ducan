@@ -60,9 +60,6 @@ final class Game: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
     web.isOpaque = false; web.backgroundColor = felt; view.backgroundColor = felt
     web.scrollView.contentInsetAdjustmentBehavior = .never; web.scrollView.bounces = false       // rubove oko izreza za kameru uređuje sama igra
     view.addSubview(web); web.load(URLRequest(url: home))
-#if PROVJERA
-    check()
-#endif
   }
 
   /// Poziv za stol: otvori izbor kome ga poslati.
@@ -86,11 +83,11 @@ final class Game: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
   func webViewWebContentProcessDidTerminate(_ v: WKWebView) { v.load(URLRequest(url: home)) }    // iPhone je u pozadini oslobodio memoriju; partija je spremljena
 
 #if PROVJERA
-  /// Samo za simulator: izvrti provjera.js i zapiši rezultat u Documents/provjera.txt.
-  func check() {
+  /// Samo za simulator: kad se igra učita, izvrti provjera.js i zapiši rezultat u Documents/provjera.txt.
+  func webView(_ v: WKWebView, didFinish n: WKNavigation!) {
     let out = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("provjera.txt")
     let js = try! String(contentsOf: Bundle.main.url(forResource: "provjera", withExtension: "js")!)
-    DispatchQueue.main.asyncAfter(deadline: .now() + 6) {
+    DispatchQueue.main.asyncAfter(deadline: .now() + 5) {
       self.web.callAsyncJavaScript(js, arguments: [:], in: nil, in: .page) { r in
         var t = ""; switch r { case .success(let v): t = "\(v)"; case .failure(let e): t = "PAD \(e)" }
         try? t.write(to: out, atomically: true, encoding: .utf8)
