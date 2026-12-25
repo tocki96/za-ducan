@@ -164,6 +164,7 @@ a.allcat{display:flex;align-items:center;justify-content:center;text-align:cente
 </header>
 
 <main>
+<a id="novaVerzija" class="allcat" href="https://tocki96.github.io/za-ducan/za-ducan.apk" hidden>Nova verzija aplikacije. Dodirni za preuzimanje.</a>
  <div id="listsPanel" class="panel" hidden>
   <h3>Moji popisi</h3>
   <p>Svaki popis se sprema sam. Dodirni ime da ga otvoriš. „Kopiraj” napravi isti popis bez kvačica, npr. za tjednu kupovinu.</p>
@@ -420,6 +421,9 @@ const PROMO360 = /Android/i.test(navigator.userAgent)
   ? "market://details?id=com.promo360.promo360"
   : "https://play.google.com/store/apps/details?id=com.promo360.promo360";
 document.querySelectorAll("a.promo360").forEach(a => a.href = PROMO360);
+const APP = window.ZaDucan || null;     // Android aplikacija (za-ducan.apk), inače null
+if(APP && APP.has("com.promo360.promo360"))
+  $("akcije").querySelector("a.promo360 + p").innerHTML = 'Otvorit će se aplikacija 360 Promo. <a href="https://360promo.hr/" target="_blank" rel="noopener" style="color:inherit">360 Promo web stranica</a>';
 
 /* ---------- akcije: službene stranice dućana (katalog je na naslovnoj) ---------- */
 const SHOP_LINKS = [
@@ -589,17 +593,23 @@ $("uredi").addEventListener("click", () => {
   render();
 });
 
-/* čitanje naglas */
-if("speechSynthesis" in window){
+/* čitanje naglas: u aplikaciji preko Androida, inače preko preglednika */
+function listText(){
+  const parts = [...stores, { id: ANY, name: "Bilo koji dućan" }].map(s => {
+    const l = curItems().filter(i => !i.done && validStore(i.store) === s.id);
+    return l.length ? s.name + ": " + l.map(i => (i.qty > 1 ? i.qty + " puta " : "") + i.name).join(", ") : "";
+  }).filter(Boolean);
+  return parts.length ? parts.join(". ") : "Nema ništa za kupiti.";
+}
+if(APP){
+  $("citaj").hidden = false;
+  $("citaj").addEventListener("click", () => { if(!APP.speak(listText())) toast("Na mobitelu nema hrvatskog glasa. Postavke → Pretvaranje teksta u govor."); });
+}else if("speechSynthesis" in window){
   $("citaj").hidden = false;
   $("citaj").addEventListener("click", () => {
     try{
       speechSynthesis.cancel();
-      const parts = [...stores, { id: ANY, name: "Bilo koji dućan" }].map(s => {
-        const l = curItems().filter(i => !i.done && validStore(i.store) === s.id);
-        return l.length ? s.name + ": " + l.map(i => (i.qty > 1 ? i.qty + " puta " : "") + i.name).join(", ") : "";
-      }).filter(Boolean);
-      const u = new SpeechSynthesisUtterance(parts.length ? parts.join(". ") : "Nema ništa za kupiti.");
+      const u = new SpeechSynthesisUtterance(listText());
       u.lang = "hr-HR"; u.rate = .85;
       const v = speechSynthesis.getVoices().find(v => /^(hr|sr|bs)/i.test(v.lang)); if(v) u.voice = v;
       speechSynthesis.speak(u);
@@ -609,7 +619,15 @@ if("speechSynthesis" in window){
 
 /* ekran ostaje upaljen */
 let lock = null;
-if("wakeLock" in navigator){
+if(APP){
+  $("ekran").hidden = false;
+  $("ekran").addEventListener("click", () => {
+    const on = $("ekran").getAttribute("aria-pressed") !== "true";
+    APP.keepOn(on);
+    $("ekran").textContent = on ? "Ekran ostaje upaljen ✓" : "Drži ekran upaljen";
+    $("ekran").setAttribute("aria-pressed", on);
+  });
+}else if("wakeLock" in navigator){
   $("ekran").hidden = false;
   $("ekran").addEventListener("click", async () => {
     try{
@@ -646,6 +664,27 @@ if(SR){
   });
 }
 
+/* u aplikaciji: Androidov prozor za govor (Google), rezultat stiže u zdHeard */
+if(!SR && APP){
+  $("mic").hidden = false;
+  $("mic").addEventListener("click", () => APP.listen());
+  window.zdHeard = t => { if(t) addItem(t); };
+  window.zdHeardFail = () => toast("Na ovom mobitelu nema prepoznavanja govora.");
+}
+
+/* tipka Natrag na Androidu: prvo zatvori otvoreni prozor, tek onda izađi */
+window.onBack = () => {
+  if(!$("listsPanel").hidden){ showLists(false); return true; }
+  if(!$("akcije").hidden){ showAkcije(false); return true; }
+  if(!$("newStore").hidden){ closeStorePanel(); return true; }
+  if(edit){ $("uredi").click(); return true; }
+  return false;
+};
+
+/* aplikacija: ima li novija verzija za preuzeti */
+if(APP) fetch("https://tocki96.github.io/za-ducan/apk.json", { cache: "no-store" })
+  .then(r => r.json()).then(j => { if(j.v > APP.version()) $("novaVerzija").hidden = false; }).catch(() => {});
+
 /* ---------- start ---------- */
 setSize(size);
 stores.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
@@ -656,7 +695,7 @@ render();
 </script>
 <script>
 /* rad bez interneta + traži od preglednika da ne briše spremljeni popis */
-if("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(() => {});
+if(!window.ZaDucan && "serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(() => {});
 try{ navigator.storage?.persist?.(); }catch(e){}
 </script>
 </body>

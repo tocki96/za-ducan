@@ -18,4 +18,10 @@ Igra preko Bluetootha radi samo u Android aplikaciji `bela/Bela.apk` (izvor u `b
 2. ⋮ → **Dodaj na početni zaslon** / **Instaliraj aplikaciju** (iPhone: Dijeli → Dodaj na početni zaslon).
 3. Otvaraj je s ikone.
 
+### Android aplikacija (APK)
+`za-ducan.apk` (izvor u `android/`, slaže se s `android/izradi.sh`, isto kao Bela). Preuzimanje: adresa stranice + `za-ducan.apk`.
+Stranica je spakirana u aplikaciju, pa radi bez interneta. Čitanje naglas, diktiranje i „Drži ekran upaljen” idu preko Androida (`window.ZaDucan`), a 360 Promo se otvara izravno ako je instaliran.
+Izmjene u `index.html` ne stižu u aplikaciju same od sebe: treba ponovno složiti APK, povećati `versionCode` u `android/AndroidManifest.xml` i isti broj upisati u `apk.json`. Tada aplikacija na vrhu pokaže „Nova verzija aplikacije”. Ključ za potpis nije u repozitoriju.
+Popis u aplikaciji i popis u Chromeu su odvojeni.
+
 Popis se ne prenosi između mobitela. Ako se obrišu podaci preglednika, popis nestaje.
