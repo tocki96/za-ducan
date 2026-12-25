@@ -48,7 +48,12 @@ const shot = n => { const b = execFileSync("adb", ["exec-out", "screencap", "-p"
   await open(); await has("pokvarenu više ne nudi sama", `${DLG} + document.getElementById('nav').innerText`, /^(?!Nova verzija)[^]*Nova verzija 9\.2/);
   await tap("Nova verzija"); await tap("Ažuriraj"); await wait(4000); await open(); await has("ugašena usred probe", VER, /^Verzija 9\.1/); is("bez ostataka", files(), files() === "igra.apk");
   latest = { v: "9.4", n: 99 }; await open(); await has("treba cijela aplikacija", `${DLG} + document.querySelector('#dlg a').href`, /otvori skinutu datoteku.*Bela\.apk/); await tap("Kasnije");
-  asks = 0; adb("shell", "input", "keyevent", "3"); await wait(1500); await js("(()=>{const n=Date.now;Date.now=()=>n()+7e5})()").catch(() => 0); adb("shell", "am", "start", "-n", P + "/.MainActivity"); await wait(2500); is("pita i kad se vratiš u otvorenu igru", asks, asks === 1); await has("pitanje je tu", DLG, /9\.4/);
+  await js("window.__pomak = 0; (()=>{ const n = Date.now; Date.now = () => n() + __pomak; })()");      // sat se pomiče prije odlaska: u pozadini Android zaledi aplikaciju
+  for(let i = 1; i <= 3; i++){
+    asks = 0; await js("__pomak += 7e5"); adb("shell", "input", "keyevent", "3"); await wait(2500); adb("shell", "am", "start", "-n", P + "/.MainActivity"); await until(`/9\\.4/.test(${DLG})`, 10);
+    is("pita i kad se vratiš u otvorenu igru, " + i + ". put", asks, asks === 1); await has("pitanje je tu", DLG, /9\.4/); await tap("Kasnije");
+  }
+  asks = 0; adb("shell", "input", "keyevent", "3"); await wait(2500); adb("shell", "am", "start", "-n", P + "/.MainActivity"); await wait(2500); is("ne gnjavi ako si se odmah vratio", asks, asks === 0);
   latest = { v: "9.5", n: 1 }; adb("install", "-r", path.join(D, "cijela.apk")); await open(); await has("ručno instalirana novija ima prednost", VER, /9\.5/); is("stara skinuta obrisana", files(), files() === "");
   adb("reverse", "--remove-all"); await open(); await has("bez interneta radi", `${VER} + ${DLG}`, /^Verzija 9\.5$/);
   console.log(bad ? `PALO: ${bad}` : "Sve provjere prošle."); process.exit(bad ? 1 : 0);
