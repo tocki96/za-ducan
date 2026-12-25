@@ -5,7 +5,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 D = os.path.dirname(os.path.abspath(__file__))
 im = Image.open(D + "/izvor/Karte_Hrvatice_1.jpg").convert("RGB")
-a = np.asarray(im).astype(int).min(2)
+a = np.asarray(im).astype(int).max(2)  # karte su odvojene crnim razmacima
 
 
 def runs(v, least):
@@ -18,12 +18,12 @@ def runs(v, least):
     return out
 
 
-xs = runs((a > 150).mean(0) > .3, 60)
-ys = runs((a > 150).mean(1) > .3, 100)
+xs = runs((a > 90).mean(0) > .5, 60)
+ys = runs((a > 90).mean(1) > .5, 100)
 assert (len(xs), len(ys)) == (6, 6), (xs, ys)
 # skupine 2x2: as, kralj, baba / dečko, 10, 9 / 8, 7, poleđine; u skupini žir, srce / bundeva, zelena
 RANK, SUIT = [[7, 6, 5], [4, 3, 2], [1, 0, None]], [[3, 0], [1, 2]]
-W, H = 288, 441
+W, H = 288, 454
 for r, (y0, y1) in enumerate(ys):
     for c, (x0, x1) in enumerate(xs):
         rank = RANK[r // 2][c // 2]

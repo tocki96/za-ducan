@@ -1,7 +1,7 @@
 /* Dva špila slika: cards/h = Hrvatice, cards = tradicionalni njemački. Porijeklo i licence: cards/IZVOR.txt. */
 {
 const list = [...Array(32).keys()], img = src => `<img src="${src}" alt="" decoding="sync" draggable="false">`, keep = {};
-const SETS = { h: { name: "Hrvatice", dir: "cards/h/", r: 1.53 }, n: { name: "Njemačke", dir: "cards/", r: 1.625 } };
+const SETS = { h: { name: "Hrvatice", dir: "cards/h/", r: 1.576 }, n: { name: "Njemačke", dir: "cards/", r: 1.625 } };
 self.Cards = {
   SETS, set: "h",
   use(k){                                         // učitaj cijeli špil odmah da karte ne trepere
