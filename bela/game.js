@@ -1,6 +1,6 @@
 /* Prikaz i tijek igre. Pravila su u engine.js, slike karata u cards.js. */
 {
-const VERSION = "1.7";                          // isti broj je u index.html, sw.js, verzija.json i AndroidManifest.xml (provjerava test.js)
+const VERSION = "1.8";                          // isti broj je u index.html, sw.js, verzija.json i AndroidManifest.xml (provjerava test.js)
 const $ = id => document.getElementById(id), B = Bela, KEY = "bela-igra-1", NETKEY = "bela-mreza-1", OPT = "bela-postavke-1";
 const load = k => { try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } };
 const store = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
@@ -152,7 +152,7 @@ function agree(p){
   if(guest()){ Net.act({ k: "ok", id: hold.id }); hold.ok[0] = true; return render(); }
   hold.ok[p] = true; if(!hold.ok.every(Boolean)) return show();
   const k = hold.k; hold = null; says = {};
-  if(k === "score"){ if(S.phase === "over") S = B.nextGame(S, O.target); else B.nextDeal(S); }
+  if(k === "score"){ if(S.phase === "over") S = B.nextGame(S, S.target); else B.nextDeal(S); }
   step();
 }
 function ask(a){ Net.act(a); sent = true; warn = ""; askBela = -1; render(); }        // gost ne vuče potez sam, nego ga šalje domaćinu
@@ -198,17 +198,20 @@ function home(){
   S = usable(load(KEY));
   $("fan").innerHTML = [7, 23, 15, 31].map((c, i) => Cards.face(c).replace("<img", `<img style="--a:${i * 12 - 18}deg;--y:${[.16, 0, 0, .16][i]}"`)).join("");
   $("ver").textContent = `Verzija ${VERSION}`;
-  $("nav").innerHTML = (S ? S.counted ? item("resume", "Nastavi meč", `${S.match[0]} : ${S.match[1]}`) : item("resume", "Nastavi igru", `${S.scores[0]} : ${S.scores[1]}`) : "") + item(S ? "new" : "yes", "Nova igra") + item("net", "Igra s prijateljima") + item("set", "Postavke") + item("rules", "Pravila")
+  $("nav").innerHTML = (S ? S.counted ? item("resume", "Nastavi meč", `${S.match[0]} : ${S.match[1]}`) : item("resume", "Nastavi igru", `${S.scores[0]} : ${S.scores[1]}`) : "") + item("new", "Nova igra") + item("net", "Igra s prijateljima") + item("set", "Postavke") + item("rules", "Pravila")
     + (newer ? `<a class="big" href="${Net.apk}">Preuzmi novu verziju ${esc(newer)}</a>` : "");
   if(fresher) location.reload();                 // u međuvremenu je stigla nova verzija igre
 }
 function start(){ playing = true; note = ""; $("toast").hidden = true; askBela = -1; says = {}; warn = ""; showWin = false; hold = null; sent = false; $("home").hidden = $("set").hidden = true; step(); }
 /* Postavke: naziv i ponuđene vrijednosti. */
 const OPTS = {
-  target: ["Nova igra do", [[501, "501"], [701, "701"], [1001, "1001"]]], level: ["Težina", [[1, "Lako"], [2, "Srednje"], [3, "Teško"]]],
+  level: ["Težina", [[1, "Lako"], [2, "Srednje"], [3, "Teško"]]],
   speed: ["Brzina", [[1, "Sporo"], [2, "Srednje"], [3, "Brzo"]]], size: ["Veličina karata", [[1, "Male"], [2, "Srednje"], [3, "Velike"]]],
   deck: ["Karte", Object.entries(Cards.SETS).map(([k, s]) => [k, s.name])], vol: ["Zvuk", [[0, "Bez"], [40, "Tiho"], [70, "Srednje"], [100, "Glasno"]]]
 };
+/* Do koliko se igra bira se kad počinje nova igra, i vrijedi za cijeli meč. Žuto je ono što je birano zadnji put. */
+const goals = x => `<div class="to">${[1001, 701, 501].map(n => `<button class="big${n === O.target ? " on" : ""}" ${x} data-v="${n}">${n}</button>`).join("")}</div>`;
+const goal = n => { O.target = +n; save(); };
 let setBack = home;
 function settings(back){
   setBack = back || setBack; $("set").hidden = false;
@@ -265,18 +268,18 @@ for(const type of ["pointerdown", "pointermove"]) $("dlg").addEventListener(type
 });
 const pages = {
   net: () => Net.lobby(),
-  menu, resume(){ if(S.counted) S = B.nextGame(S, O.target); start(); }, set: () => settings(home), setback: () => { $("set").hidden = true; setBack(); },
+  menu, resume(){ if(S.counted) S = B.nextGame(S, S.target); start(); }, set: () => settings(home), setback: () => { $("set").hidden = true; setBack(); },
   setgame: () => shut(() => settings(() => step())), home: () => shut(home),
   hist: () => moves(again()),
-  new(){ dialog(`<h1>Započeti novu igru?</h1><p>${S.counted ? "Briše" : `Spremljena partija ${S.scores[0]} : ${S.scores[1]} se briše. Briše`} se i meč ${S.match[0]} : ${S.match[1]}, kreće se od 0 : 0.</p><button class="big" data-do="yes">Nova igra do ${O.target}</button><button class="big alt" data-close>Ne</button>`); },
-  yes(){ shut(() => { S = B.newGame(O.target); start(); }); },
+  new(){ dialog(`<h1>Do koliko se igra?</h1>${S ? `<p>${S.counted ? "Briše se" : `Brišu se spremljena partija ${S.scores[0]} : ${S.scores[1]} i`} meč ${S.match[0]} : ${S.match[1]}.</p>` : ""}${goals('data-do="yes"')}<button class="big alt" data-close>Natrag</button>`); },
+  yes(n){ goal(n); shut(() => { S = B.newGame(O.target); start(); }); },
   rules(){ dialog(`<h1>Pravila</h1><p>Ti i ${N(2)} igrate protiv igrača ${N(1)} i ${N(3)}. Igra ide udesno.</p>
 <h2>Adut</h2><ul><li>Vidiš šest karata i biraš adut ili kažeš „Dalje”. Tko dijeli, zadnji je na redu i mora zvati.</li><li>Nakon toga svi dobiju još dvije karte.</li></ul>
 <h2>Obavezno</h2><ul><li>Odgovori na traženu boju, i to jačom kartom ako je imaš.</li><li>Ako boju nemaš, sijeci adutom, jačim od već odigranog ako možeš.</li><li>Ako je štih već sječen, ne moraš baciti jaču kartu tražene boje.</li></ul>
 <h2>Jačina i bodovi</h2><p>Adut: dečko 20, devetka 14, as 11, desetka 10, kralj 4, baba 3, osmica i sedmica 0.</p><p>Ostale boje: as 11, desetka 10, kralj 4, baba 3, dečko 2, devetka, osmica i sedmica 0.</p><p>Zadnji štih nosi još 10.</p>
 <h2>Zvanja</h2><ul><li>Terca 20, kvarta 50, pet i više u nizu 100. Svih osam: odmah pobjeda.</li><li>Četiri dečka 200, devetke 150, asa, kralja, babe ili desetke 100.</li><li>Vrijede samo zvanja strane s najjačim zvanjem. Najprije se gleda vrijednost, zatim duljina niza pa najviša karta. Ako je sve jednako, vrijedi ono igrača koji je prije na redu.</li><li>Bela, kralj i baba u adutu: 20. Kad odigraš prvu od te dvije karte, biraš hoćeš li je zvati; poslije više ne možeš. Računalni igrači je uvijek zovu.</li></ul>
 <h2>Štihovi</h2><p>Gumb Štihovi pokazuje sve karte iz štihova koje je osvojila tvoja strana. Štihovi druge strane se ne vide.</p>
-<h2>Kraj dijeljenja</h2><ul><li>Strana koja je zvala mora imati više od polovice svih bodova. Inače pada i sve ide drugima.</li><li>Štiglja, svih osam štihova: još 90 i sva zvanja, i ona druge strane.</li><li>Partija završava na kraju dijeljenja u kojem netko dođe do cilja. Ako dođu obje strane, dobiva veći zbroj.</li><li>Prozor sa zvanjima i rezultatom sam nestane za nekoliko sekundi, prema odabranoj brzini. Dodir ga zatvara odmah. Dodirni zapis bodova za kretanje partije i rezultate svih dijeljenja.</li></ul>
+<h2>Kraj dijeljenja</h2><ul><li>Strana koja je zvala mora imati više od polovice svih bodova. Inače pada i sve ide drugima.</li><li>Štiglja, svih osam štihova: još 90 i sva zvanja, i ona druge strane.</li><li>Partija završava na kraju dijeljenja u kojem netko dođe do cilja. Cilj je 1001, 701 ili 501, a biraš ga kad počinješ novu igru. Ako dođu obje strane, dobiva veći zbroj.</li><li>Prozor sa zvanjima i rezultatom sam nestane za nekoliko sekundi, prema odabranoj brzini. Dodir ga zatvara odmah. Dodirni zapis bodova za kretanje partije i rezultate svih dijeljenja.</li></ul>
 <h2>Meč</h2><p>Igra se do tri dobivene partije. Kod 2 : 2 treba povesti za dvije partije, dakle 4 : 2. Ako dođe do 3 : 3, igra se do 5 : 3 i tako dalje. Dobivene partije su žute točkice u zapisu, ispod Mi i Vi. U zapisu uz bodove igre u zagradi piše koliko strana ima u zvanjima, zajedno s belom.</p>
 <h2>Znakovi partneru</h2><p>Računalni partner prati kako igraš i vraća ti boju koju tražiš, ako procijeni da se to isplati:</p><ul><li>povučeš asa: traži se ta boja</li><li>baciš asa druge boje na štih koji je već naš: imaš i desetku, traži se ta boja</li><li>pokazao si zvanje pa iz njega povučeš nižu kartu: traže se ostale karte te boje</li></ul><p>Kad zoveš sam od sebe, prvo ti podigra adut ili vrati traženu boju, što se više isplati. Kad si na mus, adut ne dira dok ne pokažeš zvanje s dečkom aduta, osim ako dečka ima on.</p>
 <h2>Igra s prijateljima</h2><p>Do četiri mobitela s aplikacijom Bela za Android, preko Bluetootha i bez interneta. Jedan otvori stol, ostali se pridruže. Prazna mjesta igra računalo. Tko ispadne, njega zamijeni računalo dok se ne vrati.</p>
@@ -286,7 +289,7 @@ document.addEventListener("click", e => {
   const b = e.target.closest("button"); if(!b) { const r = e.target.closest("[data-at]"); if(r){ at = +r.dataset.at; $("dlg").scrollTop = 0; return drawMoves(); } return e.target.closest("dialog.auto") ? $("dlg").close() : undefined; } const d = b.dataset;
   if(d.net) return Net.click(d.net, d.v);
   if("close" in d) return $("dlg").close();
-  if(d.do) return pages[d.do]();
+  if(d.do) return pages[d.do](d.v);
   if(d.game){ game = +d.game; at = 1e9; drawMoves(); return $("dlg").querySelector(`[data-game="${game}"]`)?.focus(); }
   if(b.id === "score"){ halt(); return moves('<button class="big" data-close>Natrag</button>'); }
   if(d.set){ O[d.set] = OPTS[d.set][1][d.v][0]; save(); look(); const y = $("set").scrollTop; settings(); $("set").scrollTop = y; if(d.set === "vol") sound("call"); $("set").querySelector(`[data-set="${d.set}"][data-v="${d.v}"]`).focus(); return; }
@@ -314,8 +317,8 @@ document.addEventListener("click", e => {
 });
 /* Veza s net.js: on brine o vezi i mjestima, a ovdje se vodi igra. */
 Net.init({
-  opt: O, save, dialog, esc, home, saved: () => usable(load(NETKEY)),
-  begin(s){ shut(() => { S = !s ? B.newGame(O.target) : s.counted ? B.nextGame(s, O.target) : s; start(); }); },
+  opt: O, save, dialog, esc, home, goals, goal, saved: () => usable(load(NETKEY)),
+  begin(s){ shut(() => { S = !s ? B.newGame(O.target) : s.counted ? B.nextGame(s, s.target) : s; start(); }); },
   playing: () => playing,
   act(p, a){                                      // potez s drugog mobitela
     if(!playing) return;

@@ -32,7 +32,7 @@ const Net = self.Net = {
     else if(v === "again") scan();
     else if(v === "more") return bt().host();
     else if(v === "seat"){ x = +x; if(!sel) sel = x; else { [Net.seat[sel], Net.seat[x]] = [Net.seat[x], Net.seat[sel]]; sel = 0; lobby(); } }
-    else if(v === "go" || v === "old"){ view = "play"; sel = 0; return G.begin(v === "old" ? G.saved() : null); }
+    else if(v === "go" || v === "old"){ view = "play"; sel = 0; if(v === "go") G.goal(x); return G.begin(v === "old" ? G.saved() : null); }
     else if(v === "to"){ addr = x; view = "join"; scanning = false; bt().join(addr); }
     else if(v === "out") return document.getElementById("dlg").close();
     draw();
@@ -51,7 +51,7 @@ function draw(err){
   else if(view === "wait"){
     const s = G.saved(), n = Net.seat.filter(Boolean).length;
     h = `<h1>${n ? `Za stolom: ${n + 1}` : "Čekam igrače"}</h1>${e}<p>Ostali neka odaberu „Pridruži se stolu” i zatim <b>${G.esc(phone || "ovaj mobitel")}</b>.</p>${seats(Net.name, p => !p || Net.seat[p], true)}
-<p>${n ? "Za zamjenu mjesta dodirni dva mjesta." : "Prazna mjesta igra računalo."}</p>${big("go", `Nova igra do ${G.opt.target}`, n ? "" : " disabled")}${s ? big("old", s.counted ? `Nastavi meč ${s.match[0]} : ${s.match[1]}` : `Nastavi partiju ${s.scores[0]} : ${s.scores[1]}`, n ? "" : " disabled", 1) : ""}${big("more", "Ne vide me: produži vidljivost", "", 1)}${big("out", "Zatvori stol", "", 1)}`;
+<p>${n ? "Za zamjenu mjesta dodirni dva mjesta." : "Prazna mjesta igra računalo."}</p><h2>Nova igra do</h2>${G.goals(`data-net="go"${n ? "" : " disabled"}`)}${s ? big("old", s.counted ? `Nastavi meč ${s.match[0]} : ${s.match[1]}` : `Nastavi partiju ${s.scores[0]} : ${s.scores[1]}`, n ? "" : " disabled", 1) : ""}${big("more", "Ne vide me: produži vidljivost", "", 1)}${big("out", "Zatvori stol", "", 1)}`;
   }
   else if(view === "scan") h = `<h1>${scanning ? "Tražim mobitele…" : "Odaberi mobitel"}</h1>${e}<p>Odaberi mobitel na kojem je otvoren stol.</p>${seen.map(d => `<button class="big" data-net="to" data-v="${G.esc(d.a)}">${G.esc(d.n)}</button>`).join("")}${scanning ? "" : big("again", "Traži ponovno", "", seen.length)}${big("out", "Odustani", "", 1)}`;
   else if(view === "join") h = `<h1>Spajam se…</h1><p>Ovo zna potrajati desetak sekundi.</p>${big("out", "Odustani", "", 1)}`;
