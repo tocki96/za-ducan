@@ -1,0 +1,39 @@
+# Isproba ažuriranje aplikacije u pravom Androidu (emulator) kad se promijeni dio za Android. Ništa ne objavljuje: probne aplikacije imaju privremeni ključ.
+name: Bela za Android, proba
+on:
+  push:
+    branches: ["claude/**"]
+    paths: ["bela/android/**", ".github/workflows/android.yml"]
+permissions:
+  contents: read
+jobs:
+  proba:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [30, 35]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Složi
+        run: |
+          (sudo apt-get update && sudo apt-get install -y --no-install-recommends aapt apksigner zipalign dalvik-exchange imagemagick) >/dev/null
+          bela/android/proba/slozi.sh "$RUNNER_TEMP/p"
+      - name: Pokreni Android ${{ matrix.api }}
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules >/dev/null; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+          I="system-images;android-${{ matrix.api }};google_apis;x86_64"; T="$ANDROID_HOME/cmdline-tools/latest/bin"
+          (yes || true) | "$T/sdkmanager" --install "$I" emulator platform-tools >/dev/null
+          echo no | "$T/avdmanager" create avd -n proba -k "$I" -d pixel_5 >/dev/null
+          nohup "$ANDROID_HOME/emulator/emulator" -avd proba -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 >"$RUNNER_TEMP/emulator.txt" 2>&1 &
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"; export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          timeout 420 bash -c 'adb wait-for-device; until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done' || { tail -20 "$RUNNER_TEMP/emulator.txt"; exit 1; }
+          adb shell settings put global window_animation_scale 0; adb shell input keyevent 82; sleep 10
+      - name: Isprobaj ažuriranje
+        run: timeout 900 node bela/android/proba/proba.js "$RUNNER_TEMP/p"
+      - name: Slike
+        if: always()
+        run: |
+          for f in "$RUNNER_TEMP"/p/*.png; do [ -s "$f" ] || continue; convert "$f" -resize x900 -quality 60 s.jpg; base64 -w 4000 s.jpg | sed "s/^/SLIKA $(basename "$f" .png) /"; echo; done
+          adb logcat -d -s chromium:W AndroidRuntime:E | tail -40
