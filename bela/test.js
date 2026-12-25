@@ -41,6 +41,28 @@ for(const call of [true, false]){
   B.play(S, C("Z 7")); B.play(S, C("B 7")); B.play(S, C("Ž 7")); B.endTrick(S);
   assert(!B.isBela(S, C("H Q"))); assert.strictEqual(B.play(S, C("H Q")), false); assert.strictEqual(S.bela, call ? 0 : -1);
 }
+// mreža: svako mjesto dobiva okrenut stol, bez tuđih karata, i iz njega vidi iste dopuštene poteze
+for(let g = 0; g < 12; g++){
+  const S = B.newGame(301, g & 3);
+  for(let n = 0; n < 4000 && S.phase !== "over"; n++){
+    for(let k = 0; k < 4; k++){
+      const V = B.seatView(S, k), txt = JSON.stringify(V), D = p => (p + k) & 3;
+      assert.deepStrictEqual(V.hands[0], S.hands[k]); assert(V.hands.slice(1).concat(V.talon).every(h => h.every(c => c === -1)));
+      assert.strictEqual(V.hands[1].length, S.hands[D(1)].length); assert.strictEqual(D(V.turn), S.turn); assert.strictEqual(D(V.dealer), S.dealer);
+      assert.strictEqual(V.scores[0], S.scores[k & 1]); assert.strictEqual(V.pts[1], S.pts[1 - (k & 1)]); assert(!("original" in V) && txt.length < 12000);
+      const open = new Set(V.hands[0].concat(V.trick.map(x => x.c), V.done.flat().map(x => x.c), V.decl.flat().flatMap(d => d.cards)));
+      const hid = S.hands.flatMap((h, p) => p === k || (S.declW >= 0 && B.team(p) === B.team(S.declW)) ? [] : h); assert(hid.every(c => !open.has(c)));
+      if(S.phase === "over") assert.strictEqual(V.winner, S.winner ^ (k & 1));
+      if(S.phase === "play" && S.turn === k){ assert.deepStrictEqual(B.legal(V.hands[0], V.trick, V.trump).sort(), B.legal(S.hands[k], S.trick, S.trump).sort());
+        for(let c = -1; c < 33; c++) assert.strictEqual(B.allowed(S, k, { k: "play", c }), B.legal(S.hands[k], S.trick, S.trump).includes(c));
+        assert(!B.allowed(S, D(1), { k: "play", c: S.hands[k][0] })); }
+      if(S.phase === "bid") for(const t of [-2, 4, 1.5, "1", null, undefined]) assert(!B.allowed(S, S.turn, { k: "bid", t }));
+    }
+    if(S.phase === "bid") B.bid(S, B.canPass(S) && Math.random() < .6 ? -1 : n & 3); else if(S.phase === "declare") B.declare(S, Math.random() < .8);
+    else if(S.phase === "play"){ const L = B.legal(S.hands[S.turn], S.trick, S.trump); B.play(S, L[n % L.length], Math.random() < .5); } else if(S.phase === "trick") B.endTrick(S); else if(S.phase === "score") B.nextDeal(S);
+  }
+  assert.strictEqual(S.phase, "over");
+}
 // partner zvao na mus: dečka igra, devetku čuva dok je dečko vani
 const mus = (h, o) => Array.from({ length: 15 }, () => B.chooseCard(Object.assign({ me: 2, hand: cs(h), trump: 0, caller: 0, forced: true, trick: [], done: [], pts: [0, 0], won: [0, 0], bela: -1, shown: [], declPts: [0, 0] }, o), 1));
 assert(mus("H 9,H 7,B 7,B 8,Z 7,Z 8,Ž 7,Ž 9").every(c => c !== C("H 9")));

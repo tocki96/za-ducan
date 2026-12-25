@@ -142,6 +142,27 @@ function endTrick(S){
 }
 function nextDeal(S){ S.dealer = next(S.dealer); deal(S); }
 
+/* ---------- igra preko mreže ----------
+   Stol kakav smije vidjeti igrač na mjestu k, okrenut tako da je on 0, partner 2, a prva strana njegova.
+   Tuđe karte, neotkriveni talon i zvanja koja ne vrijede ne šalju se: na njihovu mjestu je -1 ili ništa. */
+const turned = (a, k) => a.map((_, i) => a[(i + k) & 3]), sides = (a, k) => k & 1 ? [a[1], a[0]] : a.slice();
+function seatView(S, k){
+  const seat = p => p < 0 ? p : (p - k) & 3, side = t => t < 0 ? t : t ^ (k & 1), cards = tr => tr.map(x => ({ p: seat(x.p), c: x.c })), R = S.result;
+  return { v: 1, target: S.target, phase: S.phase, trump: S.trump, dealer: seat(S.dealer), first: seat(S.first), turn: seat(S.turn), caller: seat(S.caller), declW: seat(S.declW), bela: seat(S.bela), winner: side(S.winner),
+    scores: sides(S.scores, k), pts: sides(S.pts, k), won: sides(S.won, k), bids: S.bids.map(b => ({ p: seat(b.p), t: b.t })), trick: cards(S.trick), done: S.done.map(cards),
+    hands: turned(S.hands, k).map((h, i) => i ? h.map(() => -1) : h.slice()), talon: turned(S.talon, k).map(h => h.map(() => -1)),
+    decl: turned(S.decl.map((d, p) => S.declW >= 0 && team(p) === team(S.declW) ? d : []), k),
+    history: S.history.map(x => ({ f: sides(x.f, k), fell: x.fell, caller: seat(x.caller), trump: x.trump })),
+    result: R && { tricks: sides(R.tricks, k), decl: sides(R.decl, k), bela: sides(R.bela, k), sweep: side(R.sweep), raw: sides(R.raw, k), final: sides(R.final, k), fell: R.fell, callerTeam: side(R.callerTeam) } };
+}
+/* Smije li igrač p sada povući potez a? Ono što stigne s drugog mobitela uvijek se provjerava. */
+function allowed(S, p, a){
+  if(!a || S.turn !== p) return false;
+  if(a.k === "bid") return S.phase === "bid" && Number.isInteger(a.t) && a.t >= -1 && a.t < 4 && (a.t >= 0 || canPass(S));
+  if(a.k === "decl") return S.phase === "declare";
+  return a.k === "play" && S.phase === "play" && legal(S.hands[p], S.trick, S.trump).includes(a.c);
+}
+
 /* ---------- računalni igrač ----------
    Smije znati samo ono što zna i čovjek za stolom: svoje karte, odigrane štihove i pokazana zvanja. */
 function view(S, p){
@@ -285,6 +306,6 @@ function chooseBid(hand, me, first, mustCall, level = 3, rnd = Math.random, call
 }
 
 const api = { SUITS, RANKS, suit, rank, team, next, points, power, cardName, best, legal, whyIllegal, findDecl, declWinner, sumDecl, settle,
-  newGame, deal, canPass, bid, declare, isBela, play, endTrick, nextDeal, LEVEL, view, deduce, chooseCard, chooseBid, goodHand };
+  newGame, deal, canPass, bid, declare, isBela, play, endTrick, nextDeal, turned, seatView, allowed, LEVEL, view, deduce, chooseCard, chooseBid, goodHand };
 if(typeof module !== "undefined") module.exports = api; else root.Bela = api;
 })(typeof self !== "undefined" ? self : this);

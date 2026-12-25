@@ -92,6 +92,11 @@ td,th{padding:4px;text-align:right;border-bottom:1px solid #2f6a3a}td:first-chil
 tr.sum td{font-size:25px;font-weight:700;border:0}
 .row{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,82px));gap:8px;text-align:center;font-size:16px}
 
+.seats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.seats button,.seats div{background:#0f4419;min-height:56px;padding:6px 12px;border-radius:4px;text-align:left;font-size:20px;font-weight:700;overflow:hidden;text-overflow:ellipsis}
+.seats small{display:block;font-size:15px;font-weight:500;color:var(--soft)}.seats .sel{outline:3px solid var(--gold)}
+dialog input{font:inherit;font-size:20px;font-weight:700;color:#fff;background:#0f4419;border:0;border-bottom:2px solid #7f9c79;width:100%;min-height:48px;padding:0 12px;user-select:text;-webkit-user-select:text}
+dialog a{color:var(--gold)}
 /* početni zaslon i postavke */
 .scr{position:fixed;inset:0;z-index:20;overflow-y:auto;background:radial-gradient(ellipse 75% 80% at 50% 50%,#2f7a3c 55%,#1c5227 82%,#07380f)}
 [hidden]{display:none!important}
@@ -108,6 +113,7 @@ tr.sum td{font-size:25px;font-weight:700;border:0}
 #set input{font:inherit;color:#fff;background:none;border:0;border-bottom:2px solid #3b7546;width:100%;min-height:44px;letter-spacing:.06em;border-radius:0;user-select:text;-webkit-user-select:text}
 #set label.it:nth-of-type(2){margin-right:44px}
 
+@media(orientation:landscape) and (max-height:520px){#home{flex-direction:row;gap:5vw}#home .logo{width:36vw}}
 @media(orientation:landscape){#act:not(.ask):not(.bad){left:auto;right:8px;bottom:auto;top:60px;transform:none;padding:5px 14px}.n0{bottom:30px}}
 @media(max-width:760px) and (orientation:landscape){#bar>*{padding:0 9px;font-size:16px}#bar{left:196px}#deal i{display:none}#score div{min-width:80px;padding:2px 10px}}
 @media(orientation:portrait){
@@ -142,6 +148,7 @@ tr.sum td{font-size:25px;font-weight:700;border:0}
 <dialog id="dlg"></dialog>
 <script src="engine.js"></script>
 <script src="cards.js"></script>
+<script src="net.js"></script>
 <script src="game.js"></script>
 </body>
 </html>
