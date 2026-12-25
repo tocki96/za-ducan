@@ -1,6 +1,6 @@
 /* Prikaz i tijek igre. Pravila su u engine.js, slike karata u cards.js. */
 {
-const VERSION = "1.8";                          // isti broj je u index.html, sw.js, verzija.json i AndroidManifest.xml (provjerava test.js)
+const VERSION = "1.9";                          // isti broj je u index.html, sw.js, verzija.json i AndroidManifest.xml (provjerava test.js)
 const $ = id => document.getElementById(id), B = Bela, KEY = "bela-igra-1", NETKEY = "bela-mreza-1", OPT = "bela-postavke-1";
 const load = k => { try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } };
 const store = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
@@ -36,7 +36,7 @@ function sound(kind){
 
 const P = {
   menu: '<path d="M4 6h16M4 12h16M4 18h16"/>', last: '<path d="M8 4h11v13H8zM5 7v13h11"/>', decls: '<path d="M4 5h16v11h-9l-4 4v-4H4z"/>',
-  snd: '<path d="M4 9v6h3l5 4V5L7 9zM16 9c1.500 2 1.500 4 0 6M19 6.500c3 3.500 3 7.500 0 11"/>', mute: '<path d="M4 9v6h3l5 4V5L7 9zM16 9.500l5 5M21 9.500l-5 5"/>', line: '<path d="M4 18l5-7 4 3 7-9"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>'
+  snd: '<path d="M4 9v6h3l5 4V5L7 9zM16 9c1.500 2 1.500 4 0 6M19 6.500c3 3.500 3 7.500 0 11"/>', mute: '<path d="M4 9v6h3l5 4V5L7 9zM16 9.500l5 5M21 9.500l-5 5"/>', tab: '<path d="M4 5h16v14H4zM4 10h16M10 5v14"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>'
 };
 const svg = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`;
 const CL = `<button class="cl" data-close aria-label="Zatvori">${svg("x")}</button>`;
@@ -57,7 +57,7 @@ const sayTxt = (p, x) => x.k === "pass" ? (p ? N(p) + ": dalje" : "Dalje") : x.k
 const called = i => (S.declW >= 0 && B.team(S.declW) === i ? B.sumDecl(S.decl, i) : 0) + (S.bela >= 0 && B.team(S.bela) === i ? 20 : 0);
 function render(){
   const live = S.phase === "bid" || S.phase === "declare" || S.phase === "play" || S.phase === "trick";
-  $("score").innerHTML = `<div class="hd"><span>${svg("line")}Ukupno do ${S.target}</span><span>Igra</span></div>` + ["Mi", "Vi"].map((n, i) =>
+  $("score").innerHTML = `<div class="hd"><span>${svg("tab")}Ukupno do ${S.target}</span><span>Igra</span></div>` + ["Mi", "Vi"].map((n, i) =>
     `<div class="tm${i ? "" : " us"}"><b>${n}</b><b class="tot">${S.scores[i]}</b><span>${live ? S.pts[i] : 0}${live && called(i) ? ` <em>(${called(i)})</em>` : ""}</span><i class="pips" role="img" aria-label="Dobivene partije: ${S.match[i]}">${Array.from({ length: Math.max(3, ...S.match) }, (_, k) => `<em${k < S.match[i] ? ' class="w"' : ""}></em>`).join("")}</i>${bar(S.scores[i])}</div>`).join("");
   $("tr").innerHTML = S.trump >= 0 ? `${Cards.icon(S.trump)}<span>${calls(S.caller)} ${acc(S.trump)}</span>` : "";
   $("last").disabled = !ours().length; $("decls").disabled = S.declW < 0;
@@ -231,41 +231,19 @@ const halt = () => { if(Net.role !== "host"){ clearTimeout(timer); showWin = fal
 function menu(){ dialog(`<h1>Stanka</h1><div class="mn"><button class="big" data-close>Nastavi igru</button><button class="big alt" data-do="hist">Kretanje partije</button><button class="big alt" data-do="rules">Pravila</button><button class="big alt" data-do="setgame">Postavke</button><button class="big alt" data-do="home">${Net.role ? "Napusti stol" : "Početni zaslon"}</button></div>`, step); }
 const again = () => playing ? '<button class="big" data-do="menu">Natrag</button>' : '<button class="big" data-close>Natrag</button>';
 const shut = f => { onClose = null; if($("dlg").open) $("dlg").close(); f(); };
-/* Kretanje partije: zbroj obiju strana nakon svakog dijeljenja. Prikazuju se i završene partije istog meča. */
-let game = -1, at = 0, foot = "";
+/* Kretanje partije: tablica svih dijeljenja, ispod nje i završene partije istog meča. */
 const games = () => (S.past || []).concat({ t: S.target, f: S.scores, h: S.history, now: true });
-function moves(f){ foot = f; game = games().length - 1; at = 1e9; dialog("", step); drawMoves(); }
-function drawMoves(){
-  const G = games(), g = G[game = Math.min(game, G.length - 1)], sum = [[0, 0]], hs = g.h.slice(), got = hs.reduce((a, x) => a.map((v, i) => v + x.f[i]), [0, 0]);
+function table(g){
+  const hs = g.h.slice(), got = [0, 0], sum = [0, 0]; for(const x of hs) x.f.forEach((v, i) => { got[i] += v; });
   if(got[0] !== g.f[0] || got[1] !== g.f[1]) hs.push({ f: g.f.map((v, i) => v - got[i]), belot: true });      // belot odmah završava partiju, bez bodovanja
-  for(const x of hs) sum.push(sum[sum.length - 1].map((v, i) => v + x.f[i]));
-  const n = hs.length; at = Math.min(at, n);
-  const d = $("dlg"), y0 = d.scrollTop, W = Math.max(260, d.clientWidth - 40), H = innerHeight < 420 ? 168 : 210, L = 8, R = 76, T = 14, Bt = 24, top = Math.max(g.t, ...g.f) * 1.03;
-  const X = i => L + (W - L - R) * i / Math.max(n, 1), Y = v => T + (H - T - Bt) * (1 - v / top), y = [0, 1].map(k => Y(sum[n][k])), near = 19 - Math.abs(y[0] - y[1]);
-  if(near > 0) for(const k of [0, 1]) y[k] += (y[k] < y[1 - k] || (y[0] === y[1] && !k) ? -near : near) / 2;
-  const each = Math.ceil(n / Math.floor((W - L - R) / 26)), cell = i => hs[i - 1], who = x => x.belot ? "Belot" : `${N(x.caller)} ${Cards.icon(x.trump)}${x.fell ? " pad" : ""}`;
-  d.innerHTML = CL + `<h1>Kretanje partije</h1>`
-    + (G.length > 1 ? `<div class="seg gm">${G.map((x, i) => `<button data-game="${i}" aria-pressed="${i === game}">${x.now ? "Sada" : i + 1 + ". partija"}<small>${x.f[0]} : ${x.f[1]}</small></button>`).join("")}</div>` : "")
-    + (n ? `<p class="now" aria-live="polite"><span class="wh">${at ? `<b>${at}. dijeljenje</b> &nbsp;${who(cell(at))}` : "<b>Početak</b>"}</span><span><i class="k0"></i>Mi <b>${sum[at][0]}</b>${at ? ` (+${cell(at).f[0]})` : ""}</span><span><i class="k1"></i>Vi <b>${sum[at][1]}</b>${at ? ` (+${cell(at).f[1]})` : ""}</span></p>
-<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Mi ${sum[n][0]}, Vi ${sum[n][1]} nakon ${n} dijeljenja, cilj ${g.t}">
-<path class="ax" d="M${L} ${Y(0)}H${W - R}"/><path class="goal" d="M${L} ${Y(g.t)}H${W - R}"/><text x="${L}" y="${Y(g.t) + 16}">Cilj ${g.t}</text>
-${sum.map((_, i) => i && (i % each === 0 || i === n) && (i === n || n - i > each / 2) ? `<text x="${X(i)}" y="${H - 6}" text-anchor="middle">${i}</text>` : "").join("")}<path class="cur" d="M${X(at)} ${T}V${Y(0)}"/>
-${[1, 0].map(k => `<path class="l${k}" d="M${sum.map((v, i) => X(i) + " " + Y(v[k])).join("L")}"/><circle class="d${k}" cx="${X(at)}" cy="${Y(sum[at][k])}" r="5.5"/>`).join("")}
-${["Mi", "Vi"].map((t, k) => `<text class="end" x="${X(n) + 11}" y="${y[k] + 5}">${t} ${sum[n][k]}</text>`).join("")}
-<rect class="hit" data-n="${n}" data-a="${X(0)}" data-b="${X(n)}" width="${W}" height="${H}"/></svg>
-<table><tr><th></th><th class="lt">Zove</th><th>Mi</th><th>Vi</th><th>Ukupno</th></tr>${hs.map((x, i) => `<tr data-at="${i + 1}"${i + 1 === at ? ' class="sel"' : ""}><td>${i + 1}.</td><td class="lt">${who(x)}</td><td>+${x.f[0]}</td><td>+${x.f[1]}</td><td>${sum[i + 1][0]} : ${sum[i + 1][1]}</td></tr>`).join("")}</table>`
-    : `<p>Još nije završeno nijedno dijeljenje.</p>`) + `<p class="mt">Dobivene partije u meču: mi ${S.match[0]}, vi ${S.match[1]}.</p>` + foot;
-  d.scrollTop = y0;
+  if(!hs.length) return "<p>Još nije završeno nijedno dijeljenje.</p>";
+  return `<table class="mv"><thead><tr><th rowspan="2"></th><th rowspan="2" class="lt">Zove</th><th colspan="2">Dijeljenje</th><th colspan="2">Ukupno</th></tr><tr><th>Mi</th><th>Vi</th><th>Mi</th><th>Vi</th></tr></thead><tbody>${hs.map((x, i) =>
+    `<tr><td>${i + 1}.</td><td class="lt">${x.belot ? "Belot" : `${N(x.caller)} ${Cards.icon(x.trump)}${x.fell ? " <small>pad</small>" : ""}`}</td>${x.f.map(v => `<td>${v}</td>`).join("")}${x.f.map((v, k) => `<td>${sum[k] += v}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
 }
-/* Dodir ili prelazak po grafu bira najbliže dijeljenje, dodir na redak tablice isto. */
-let drag = false;
-for(const type of ["pointerup", "pointercancel"]) $("dlg").addEventListener(type, () => { drag = false; });
-for(const type of ["pointerdown", "pointermove"]) $("dlg").addEventListener(type, e => {
-  const over = e.target.closest(".hit"), h = drag ? $("dlg").querySelector(".hit") : over; if(!h) return;
-  if(over && type === "pointerdown"){ drag = true; $("dlg").setPointerCapture(e.pointerId); }      // graf se crta iznova, pa pokret prati prozor
-  const b = h.getBoundingClientRect(), k = h.dataset, x = (e.clientX - b.left) / b.width * h.width.baseVal.value;
-  const i = Math.max(0, Math.min(+k.n, Math.round((x - k.a) / (k.b - k.a) * k.n))); if(i !== at){ at = i; drawMoves(); }
-});
+function moves(foot){
+  const G = games().reverse(), last = S.match[0] + S.match[1] + (S.phase === "over" ? 0 : 1);      // redni broj partije koja se upravo igra
+  dialog(CL + "<h1>Kretanje partije</h1>" + G.map((g, i) => `<h2>${last - i}. partija, ${g.now ? `do ${g.t}` : `${g.f[0] > g.f[1] ? "dobili smo" : "oni su dobili"} ${g.f[0]} : ${g.f[1]}`}</h2>${table(g)}`).join("") + `<p class="mt">Dobivene partije u meču: mi ${S.match[0]}, vi ${S.match[1]}.</p>` + foot, step);
+}
 const pages = {
   net: () => Net.lobby(),
   menu, resume(){ if(S.counted) S = B.nextGame(S, S.target); start(); }, set: () => settings(home), setback: () => { $("set").hidden = true; setBack(); },
@@ -286,11 +264,10 @@ const pages = {
 <h2>Karte</h2><p>Hrvatice: snimka „Karte Hrvatice 1”, autor Art registar, Wikimedia Commons, licenca CC BY-SA 4.0; izrezano, povećano i izoštreno računalom.</p><p>Njemačke i znakovi boja: XSkat German iz KDE-a (G. Gerhardt, P. Coates i drugi), prilagođeno, licenca LGPL 2.</p>` + again(), step); }
 };
 document.addEventListener("click", e => {
-  const b = e.target.closest("button"); if(!b) { const r = e.target.closest("[data-at]"); if(r){ at = +r.dataset.at; $("dlg").scrollTop = 0; return drawMoves(); } return e.target.closest("dialog.auto") ? $("dlg").close() : undefined; } const d = b.dataset;
+  const b = e.target.closest("button"); if(!b) return e.target.closest("dialog.auto") ? $("dlg").close() : undefined; const d = b.dataset;
   if(d.net) return Net.click(d.net, d.v);
   if("close" in d) return $("dlg").close();
   if(d.do) return pages[d.do](d.v);
-  if(d.game){ game = +d.game; at = 1e9; drawMoves(); return $("dlg").querySelector(`[data-game="${game}"]`)?.focus(); }
   if(b.id === "score"){ halt(); return moves('<button class="big" data-close>Natrag</button>'); }
   if(d.set){ O[d.set] = OPTS[d.set][1][d.v][0]; save(); look(); const y = $("set").scrollTop; settings(); $("set").scrollTop = y; if(d.set === "vol") sound("call"); $("set").querySelector(`[data-set="${d.set}"][data-v="${d.v}"]`).focus(); return; }
   if(b.id === "snd"){ if(O.vol){ O.volWas = O.vol; O.vol = 0; } else O.vol = O.volWas || 70; save(); sndBtn(); return sound("call"); }
