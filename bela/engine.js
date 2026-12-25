@@ -3,7 +3,7 @@
    Igrači: 0 = ti, 1 = desni, 2 = partner, 3 = lijevi. Igra se udesno, tj. 0→1→2→3. */
 (function(root){
 "use strict";
-const SUITS = ["Herc", "Bundeva", "Zelena", "Žir"];
+const SUITS = ["Herc", "Bundeva", "Pik", "Žir"], SUITS_ACC = ["herc", "bundevu", "pik", "žir"];   // zove koga ili što
 const RANKS = ["7", "8", "9", "10", "Dečko", "Baba", "Kralj", "As"];
 const PT_SIDE  = [0, 0, 0, 10, 2, 3, 4, 11],  PT_TRUMP  = [0, 0, 14, 10, 20, 3, 4, 11];
 const POW_SIDE = [0, 1, 2, 6, 3, 4, 5, 7],    POW_TRUMP = [0, 1, 6, 4, 7, 2, 3, 5];
@@ -41,7 +41,7 @@ function legal(hand, trick, t){
 }
 function whyIllegal(hand, trick, t, c){
   const led = suit(trick[0].c);
-  if(hand.some(x => suit(x) === led)) return suit(c) !== led ? "Moraš odgovoriti na boju: " + SUITS[led].toLowerCase() + "." : "Moraš übati: imaš jaču kartu te boje.";
+  if(hand.some(x => suit(x) === led)) return suit(c) !== led ? "Moraš odgovoriti na boju: " + SUITS[led].toLowerCase() + "." : "Moraš baciti jaču kartu te boje.";
   return suit(c) !== t ? "Nemaš traženu boju, pa moraš sjeći adutom." : "Moraš sjeći jačim adutom.";
 }
 
@@ -93,7 +93,7 @@ function deal(S, rnd){
   S.hands = [0, 1, 2, 3].map(p => d.slice(p * 6, p * 6 + 6));
   S.talon = [0, 1, 2, 3].map(p => d.slice(24 + p * 2, 26 + p * 2));
   Object.assign(S, { phase: "bid", first: next(S.dealer), turn: next(S.dealer), bids: [], trump: -1, caller: -1, trick: [], done: [],
-    pts: [0, 0], won: [0, 0], decl: [[], [], [], []], declW: -1, bela: -1, original: null, result: null, winner: -1 });
+    pts: [0, 0], won: [0, 0], decl: [[], [], [], []], declW: -1, declO: null, bela: -1, original: null, result: null, winner: -1 });
 }
 const canPass = S => S.turn !== S.dealer;
 function bid(S, t){                            // t = boja ili -1 za "dalje"
@@ -110,7 +110,12 @@ function declare(S, yes){
   S.decl[S.turn] = yes ? findDecl(S.hands[S.turn]) : [];
   S.turn = next(S.turn);
   if(++S.asked < 4) return;
-  S.declW = declWinner(S.decl, S.first); S.turn = S.first; S.phase = "play";
+  const w = S.declW = declWinner(S.decl, S.first);
+  if(w >= 0){                                    // druga strana ima zvanje iste vrijednosti: zapamti tko i zašto nije prošlo
+    const o = declWinner(S.decl.map((d, p) => team(p) === team(w) ? [] : d), S.first);
+    if(o >= 0 && S.decl[o][0].v === S.decl[w][0].v) S.declO = { p: o, same: S.decl[o][0].k === S.decl[w][0].k };
+  }
+  S.turn = S.first; S.phase = "play";
   if(S.declW >= 0 && S.decl[S.declW][0].v === 1001){
     S.phase = "over"; S.winner = team(S.declW); S.scores[S.winner] = Math.max(S.scores[S.winner], S.target);
   }
@@ -144,14 +149,14 @@ function nextDeal(S){ S.dealer = next(S.dealer); deal(S); }
 
 /* ---------- igra preko mreže ----------
    Stol kakav smije vidjeti igrač na mjestu k, okrenut tako da je on 0, partner 2, a prva strana njegova.
-   Tuđe karte, neotkriveni talon i zvanja koja ne vrijede ne šalju se: na njihovu mjestu je -1 ili ništa. */
+   Tuđe karte, štihovi druge strane, neotkriveni talon i zvanja koja ne vrijede ne šalju se: na njihovu mjestu je -1 ili ništa. */
 const turned = (a, k) => a.map((_, i) => a[(i + k) & 3]), sides = (a, k) => k & 1 ? [a[1], a[0]] : a.slice();
 function seatView(S, k){
   const seat = p => p < 0 ? p : (p - k) & 3, side = t => t < 0 ? t : t ^ (k & 1), cards = tr => tr.map(x => ({ p: seat(x.p), c: x.c })), R = S.result;
   return { v: 1, target: S.target, phase: S.phase, trump: S.trump, dealer: seat(S.dealer), first: seat(S.first), turn: seat(S.turn), caller: seat(S.caller), declW: seat(S.declW), bela: seat(S.bela), winner: side(S.winner),
-    scores: sides(S.scores, k), pts: sides(S.pts, k), won: sides(S.won, k), bids: S.bids.map(b => ({ p: seat(b.p), t: b.t })), trick: cards(S.trick), done: S.done.map(cards),
+    scores: sides(S.scores, k), pts: sides(S.pts, k), won: sides(S.won, k), bids: S.bids.map(b => ({ p: seat(b.p), t: b.t })), trick: cards(S.trick), done: S.done.filter(tr => team(best(tr, S.trump).p) === team(k)).map(cards),
     hands: turned(S.hands, k).map((h, i) => i ? h.map(() => -1) : h.slice()), talon: turned(S.talon, k).map(h => h.map(() => -1)),
-    decl: turned(S.decl.map((d, p) => S.declW >= 0 && team(p) === team(S.declW) ? d : []), k),
+    declO: S.declO && { p: seat(S.declO.p), same: S.declO.same }, decl: turned(S.decl.map((d, p) => S.declW >= 0 && team(p) === team(S.declW) ? d : []), k),
     history: S.history.map(x => ({ f: sides(x.f, k), fell: x.fell, caller: seat(x.caller), trump: x.trump })),
     result: R && { tricks: sides(R.tricks, k), decl: sides(R.decl, k), bela: sides(R.bela, k), sweep: side(R.sweep), raw: sides(R.raw, k), final: sides(R.final, k), fell: R.fell, callerTeam: side(R.callerTeam) } };
 }
@@ -251,18 +256,25 @@ function rollout(h, trick, turn, t, callerTeam, pts, won, dp, bp, gone, rnd){
 const LEVEL = { 1: { n: 12 }, 2: { n: 60 }, 3: { n: 400 } };
 const clock = () => typeof performance !== "undefined" ? performance.now() : Date.now();
 
-/* Partner je zvao na mus, dakle možda nema ni dečka ni devetku. Kad ja počinjem štih:
-   imam dečka aduta: igram njega; imam devetku, a dečko je još vani: devetku čuvam (druga boja ili mali adut). */
-function musLead(V, L){
-  const J = V.trump * 8 + 4, N = V.trump * 8 + 2;
-  if(!V.forced || V.trick.length || V.me === V.caller || team(V.me) !== team(V.caller)) return L;
-  if(L.includes(J)) return [J];
-  if(V.done.some(tr => tr.some(x => x.c === J))) return L;
-  const rest = L.filter(c => c !== N); return rest.length ? rest : L;
+/* Moj partner je zvao, ja počinjem štih, a adut još nije podigran:
+   zvao je sam od sebe (ili je pokazao zvanje s dečkom aduta): podigram mu adut;
+   zvao je na mus: adut ne diram, osim ako sam držim dečka. Devetku u oba slučaja čuvam dok ne znam gdje je dečko. */
+function partnerLead(V, L, D){
+  const t = V.trump, J = t * 8 + 4, N = t * 8 + 2, isT = c => suit(c) === t;
+  if(V.trick.length || V.me === V.caller || team(V.me) !== team(V.caller)) return L;
+  const has = V.shown.some(s => s.p === V.caller && s.cards.includes(J)), out = !D.seen[J] && !has;     // out: ne zna se tko drži dečka
+  const keep = a => { const x = out ? a.filter(c => c !== N) : a; return x.length ? x : a; };
+  if(V.forced && !has && L.includes(J)) return [J];
+  if(V.done.some(tr => isT(tr[0].c))) return V.forced ? keep(L) : L;
+  const tr = L.filter(isT), rest = L.filter(c => !isT(c)); if(!tr.length) return L;
+  if(V.forced && !has) return out && rest.length ? rest : keep(L);
+  const foe = [next(V.me), (V.me + 3) & 3].some(p => [0, 1, 2, 3, 4, 5, 6, 7].some(i => { const c = t * 8 + i; return !D.seen[c] && !D.no[p][c] && (D.known[c] < 0 || D.known[c] === p); }));
+  if(!foe || (out && tr.length === 1 && tr[0] === N)) return L;          // protivnici nemaju aduta ili bih morao baciti samu devetku
+  return keep(tr);
 }
 function chooseCard(V, level = 3, ms = 250, rnd = Math.random){
-  const t = V.trump, L = musLead(V, legal(V.hand, V.trick, t)); if(L.length === 1) return L[0];
-  const D = deduce(V), gone = new Uint8Array(32), ct = team(V.caller), sign = team(V.me) ? -1 : 1;
+  const t = V.trump, D = deduce(V), L = partnerLead(V, legal(V.hand, V.trick, t), D); if(L.length === 1) return L[0];
+  const gone = new Uint8Array(32), ct = team(V.caller), sign = team(V.me) ? -1 : 1;
   for(const tr of V.done.concat([V.trick])) for(const x of tr) gone[x.c] = 1;
   const need = [0, 1, 2, 3].map(p => p === V.me ? 0 : 8 - V.done.length - (V.trick.some(x => x.p === p) ? 1 : 0));
   const sum = L.map(() => 0), end = clock() + ms;
@@ -305,7 +317,7 @@ function chooseBid(hand, me, first, mustCall, level = 3, rnd = Math.random, call
   const good = [0, 1, 2, 3].filter(s => goodHand(hand, s)); return good.length ? good.reduce((a, b) => sum[b] > sum[a] ? b : a) : -1;
 }
 
-const api = { SUITS, RANKS, suit, rank, team, next, points, power, cardName, best, legal, whyIllegal, findDecl, declWinner, sumDecl, settle,
+const api = { SUITS, SUITS_ACC, RANKS, suit, rank, team, next, points, power, cardName, best, legal, whyIllegal, findDecl, declWinner, sumDecl, settle,
   newGame, deal, canPass, bid, declare, isBela, play, endTrick, nextDeal, turned, seatView, allowed, LEVEL, view, deduce, chooseCard, chooseBid, goodHand };
 if(typeof module !== "undefined") module.exports = api; else root.Bela = api;
 })(typeof self !== "undefined" ? self : this);

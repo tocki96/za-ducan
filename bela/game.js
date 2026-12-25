@@ -48,16 +48,18 @@ function sorted(h){                               // adut prvi, unutar boje od n
   const o = s => s === S.trump ? -1 : s;
   return h.slice().sort((a, b) => o(B.suit(a)) - o(B.suit(b)) || B.power(b, S.trump) - B.power(a, S.trump));
 }
+/* Naši štihovi. Štihovi druge strane se ne pokazuju, a gostu se ni ne šalju. */
+const ours = () => S.done.filter(t => B.team(B.best(t, S.trump).p) === 0);
 const DECK = `<span class="dk" role="img" aria-label="miješa">${Cards.back.repeat(3)}</span>`;
-const called = () => S.caller ? N(S.caller) : me() ? "ti" : N(0);
+const calls = p => youAre(p) ? "Ti zoveš" : N(p) + " zove", acc = t => B.SUITS_ACC[t];      // „Štef zove bundevu”
 /* Što je tko rekao zapisuje se kao podatak, da ga svaki mobitel ispiše iz svojeg kuta. */
-const sayTxt = (p, x) => x.k === "pass" ? (p ? N(p) + ": dalje" : "Dalje") : x.k === "call" ? (p ? N(p) + " zove " : "Zoveš ") + suitTxt(x.t) : x.k === "decl" ? x.d.map(d => `${d[0]} ${d[1]}`).join("<br>") : "Bela! 20";
+const sayTxt = (p, x) => x.k === "pass" ? (p ? N(p) + ": dalje" : "Dalje") : x.k === "call" ? `${calls(p)} ${acc(x.t)} ${Cards.icon(x.t)}` : x.k === "decl" ? x.d.map(d => `${d[0]} ${d[1]}`).join("<br>") : "Bela! 20";
 function render(){
   const live = S.phase === "bid" || S.phase === "declare" || S.phase === "play" || S.phase === "trick";
   $("score").innerHTML = ["MI", "VI"].map((n, i) => `<div><span>${n}<i style="font-style:normal">(${wins()[i]})</i></span><b>${S.scores[i]}</b><small>igra ${live ? S.pts[i] : 0}</small></div>`).join("");
-  $("tr").innerHTML = S.trump >= 0 ? `${Cards.icon(S.trump)}<span>zove ${called()}</span>` : "";
-  $("deal").innerHTML = `${DECK}<span><i>miješa </i>${S.dealer || !me() ? N(S.dealer) : "ti"}</span>`;
-  $("last").disabled = !S.done.length; $("decls").disabled = S.declW < 0;
+  $("tr").innerHTML = S.trump >= 0 ? `${Cards.icon(S.trump)}<span>${calls(S.caller)}<br>${acc(S.trump)}</span>` : "";
+  $("deal").innerHTML = `${DECK}<span>${youAre(S.dealer) ? "ti<i> miješaš</i>" : N(S.dealer) + "<i> miješa</i>"}</span>`;
+  $("last").disabled = !ours().length; $("decls").disabled = S.declW < 0;
   $("snd").innerHTML = svg(O.vol ? "snd" : "mute");
   const w = showWin && S.trick.length ? B.best(S.trick, S.trump).p : -1, busy = S.phase !== "score" && S.phase !== "over";
   $("plane").innerHTML = `<div id="board">${[1, 0, 3, 2].map(s => `<img class="co" src="cards/boja${s}.webp" alt="">`).join("")}<svg class="mark" viewBox="0 0 400 170" aria-hidden="true"><use href="#mark"/></svg>`
@@ -116,7 +118,12 @@ function doBid(t){
   if(t < 0) return step();
   clearTimeout(timer); show("call"); later(() => { says = {}; step(); }, wait() * 1.5);
 }
-const declHtml = () => { const tm = B.team(S.declW); return `<h1>${tm ? "Vrijedi njihovo" : "Vrijedi naše"} zvanje: ${B.sumDecl(S.decl, tm)}</h1>` + [tm, tm + 2].filter(q => S.decl[q].length).map(q => `<h2>${N(q)}</h2>` + S.decl[q].map(d => `<p>${d.name}, ${d.v} bodova</p><div class="row">${d.cards.map(c => Cards.face(c)).join("")}</div>`).join("")).join(""); };
+const youAre = p => !p && me(), pts = n => n + (n % 10 === 1 && n % 100 !== 11 ? " bod" : n % 10 > 1 && n % 10 < 5 && (n % 100 < 12 || n % 100 > 14) ? " boda" : " bodova");
+function declWhy(){                               // zašto zvanje druge strane iste vrijednosti ne vrijedi
+  const o = S.declO, w = S.declW; if(!o) return "";
+  return `<p>${o.same ? `Jednako zvanje ${youAre(o.p) ? "imaš i ti" : "ima i " + N(o.p)}, ali ${youAre(w) ? "ti si" : N(w) + " je"} prije na redu.` : `Isto toliko vrijedi i zvanje koje ${youAre(o.p) ? "imaš ti" : "ima " + N(o.p)}, ali ovo je jače.`}</p>`;
+}
+const declHtml = () => { const tm = B.team(S.declW); return `<h1>${tm ? "Vrijedi njihovo" : "Vrijedi naše"} zvanje: ${B.sumDecl(S.decl, tm)}</h1>` + declWhy() + [tm, tm + 2].filter(q => S.decl[q].length).map(q => `<h2>${N(q)}</h2>` + S.decl[q].map(d => `<p>${d.name}, ${d.v} bodova</p><div class="row">${d.cards.map(c => Cards.face(c)).join("")}</div>`).join("")).join(""); };
 function tellDecl(yes){
   if(guest()) return ask({ k: "decl", y: yes });
   const p = S.turn; B.declare(S, yes); let snd;
@@ -160,7 +167,7 @@ function result(){
   const us = r && B.team(S.caller) === 0, good = over ? !S.winner : r.final[0] > r.final[1]; sound(good ? "win" : "lose");
   let h;
   if(r) h = `<h1>${over ? S.winner ? "Oni su dobili partiju" : "Dobili smo partiju!" : r.fell ? us ? "Pali smo" : "Oni su pali" : r.sweep === 0 ? "Štiglja! Sve je naše" : r.sweep === 1 ? "Štiglja, sve je njihovo" : us ? "Prošli smo" : "Oni su prošli"}</h1>
-<p>Adut ${suitTxt(S.trump)}, zove ${called()}.${r.fell ? " Tko zove, mora imati više od polovice bodova; inače sve ide drugoj strani." : ""}</p>
+<p>${calls(S.caller)} ${acc(S.trump)} ${Cards.icon(S.trump)}.${r.fell ? " Tko zove, mora imati više od polovice bodova; inače sve ide drugoj strani." : ""}</p>
 <table><tr><th></th><th>Mi</th><th>Vi</th></tr>${row("Štihovi", r.tricks)}${row("Zvanja", r.decl)}${row("Bela", r.bela)}${row("Štiglja", [0, 1].map(i => r.sweep === i ? 90 : 0))}
 <tr class="sum"><td>Upisano</td><td>${r.final[0]}</td><td>${r.final[1]}</td></tr><tr class="sum"><td>Stanje</td><td>${S.scores[0]}</td><td>${S.scores[1]}</td></tr></table>`;
   else h = `<h1>Belot! ${S.winner ? "Oni su dobili partiju" : "Dobili smo partiju!"}</h1><p>Svih osam karata iste boje odmah donosi pobjedu.</p>`;
@@ -206,9 +213,10 @@ const pages = {
   yes(){ shut(() => { S = B.newGame(O.target); start(); }); },
   rules(){ dialog(`<h1>Pravila</h1><p>Ti i ${N(2)} igrate protiv igrača ${N(1)} i ${N(3)}. Igra ide udesno.</p>
 <h2>Adut</h2><ul><li>Vidiš šest karata i biraš adut ili kažeš „Dalje”. Tko dijeli, zadnji je na redu i mora zvati.</li><li>Nakon toga svi dobiju još dvije karte.</li></ul>
-<h2>Obavezno</h2><ul><li>Odgovori na traženu boju i übaj ako imaš jaču kartu.</li><li>Ako boju nemaš, sijeci adutom, jačim od već odigranog ako možeš.</li><li>Ako je štih već sječen, ne moraš übati u traženoj boji.</li></ul>
+<h2>Obavezno</h2><ul><li>Odgovori na traženu boju, i to jačom kartom ako je imaš.</li><li>Ako boju nemaš, sijeci adutom, jačim od već odigranog ako možeš.</li><li>Ako je štih već sječen, ne moraš baciti jaču kartu tražene boje.</li></ul>
 <h2>Jačina i bodovi</h2><p>Adut: dečko 20, devetka 14, as 11, desetka 10, kralj 4, baba 3, osmica i sedmica 0.</p><p>Ostale boje: as 11, desetka 10, kralj 4, baba 3, dečko 2, devetka, osmica i sedmica 0.</p><p>Zadnji štih nosi još 10.</p>
-<h2>Zvanja</h2><ul><li>Terca 20, kvarta 50, pet i više u nizu 100. Svih osam: odmah pobjeda.</li><li>Četiri dečka 200, devetke 150, asa, kralja, babe ili desetke 100.</li><li>Vrijede samo zvanja strane s najjačim zvanjem. Kod istog vrijedi ono igrača koji je prije na redu.</li><li>Bela, kralj i baba u adutu: 20. Kad odigraš prvu od te dvije karte, biraš hoćeš li je zvati; poslije više ne možeš. Računalni igrači je uvijek zovu.</li></ul>
+<h2>Zvanja</h2><ul><li>Terca 20, kvarta 50, pet i više u nizu 100. Svih osam: odmah pobjeda.</li><li>Četiri dečka 200, devetke 150, asa, kralja, babe ili desetke 100.</li><li>Vrijede samo zvanja strane s najjačim zvanjem. Najprije se gleda vrijednost, zatim duljina niza pa najviša karta. Ako je sve jednako, vrijedi ono igrača koji je prije na redu.</li><li>Bela, kralj i baba u adutu: 20. Kad odigraš prvu od te dvije karte, biraš hoćeš li je zvati; poslije više ne možeš. Računalni igrači je uvijek zovu.</li></ul>
+<h2>Štihovi</h2><p>Gumb ŠTIHOVI pokazuje sve karte iz štihova koje je osvojila tvoja strana. Štihovi druge strane se ne vide.</p>
 <h2>Kraj dijeljenja</h2><ul><li>Strana koja je zvala mora imati više od polovice svih bodova. Inače pada i sve ide drugima.</li><li>Štiglja, svih osam štihova: još 90 i sva zvanja.</li><li>Partija završava na kraju dijeljenja u kojem netko dođe do cilja. Ako dođu obje strane, dobiva veći zbroj.</li></ul>
 <h2>Igra s prijateljima</h2><p>Do četiri mobitela s aplikacijom Bela za Android, preko Bluetootha i bez interneta. Jedan otvori stol, ostali se pridruže. Prazna mjesta igra računalo. Tko ispadne, njega zamijeni računalo dok se ne vrati.</p>
 <h2>Karte</h2><p>Hrvatice: snimka „Karte Hrvatice 1”, autor Art registar, Wikimedia Commons, licenca CC BY-SA 4.0; izrezano i povećano.</p><p>Njemačke i znakovi boja: XSkat German iz KDE-a (G. Gerhardt, P. Coates i drugi), prilagođeno, licenca LGPL 2.</p>` + again(), step); }
@@ -222,8 +230,9 @@ document.addEventListener("click", e => {
   if(b.id === "snd"){ if(O.vol){ O.volWas = O.vol; O.vol = 0; } else O.vol = O.volWas || 70; save(); b.innerHTML = svg(O.vol ? "snd" : "mute"); return sound("call"); }
   if(b.id === "menu"){ clearTimeout(timer); showWin = false; return menu(); }
   if(b.id === "last"){
-    clearTimeout(timer); showWin = false; const t = S.done[S.done.length - 1], w = B.best(t, S.trump).p;
-    return dialog(`<h1>Zadnji štih nosi ${w ? N(w) : me() ? "tvoja ruka" : N(0)}</h1><div class="row">${t.map(x => `<div>${Cards.face(x.c)}${N(x.p)}</div>`).join("")}</div><p>Štihovi: mi ${S.won[0]}, vi ${S.won[1]}</p><button class="big" data-close>Natrag</button>`, step);
+    clearTimeout(timer); showWin = false; const all = ours();
+    return dialog(`<h1>Naši štihovi: ${all.length}</h1><div class="tricks">${all.map((t, i) => { const w = B.best(t, S.trump).p, last = i === all.length - 1 && S.won[0] + S.won[1] === 8 && S.turn % 2 === 0 ? 10 : 0;
+      return `<section><h2>${i + 1}. ${youAre(w) ? "nosiš ti" : "nosi " + N(w)}, ${pts(t.reduce((s, x) => s + B.points(x.c, S.trump), last))}</h2><div>${t.map(x => `<figure class="${x.p === w ? "w" : ""}">${Cards.face(x.c)}<figcaption>${N(x.p)}</figcaption></figure>`).join("")}</div></section>`; }).reverse().join("")}</div><button class="big" data-close>Natrag</button>`, step);
   }
   if(b.id === "decls"){ clearTimeout(timer); showWin = false; return dialog(declHtml() + `<button class="big" data-close>Natrag</button>`, step); }
   if(sent) return;
