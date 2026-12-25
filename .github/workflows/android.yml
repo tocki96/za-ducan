@@ -25,7 +25,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules >/dev/null; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
           I="system-images;android-${{ matrix.api }};google_apis;x86_64"; T="$ANDROID_HOME/cmdline-tools/latest/bin"; L="$RUNNER_TEMP/emulator.txt"
           export ANDROID_AVD_HOME="$HOME/.android/avd" PATH="$ANDROID_HOME/platform-tools:$PATH"; mkdir -p "$ANDROID_AVD_HOME"; echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
-          (yes || true) | "$T/sdkmanager" --install "$I" emulator platform-tools | tail -2
+          (yes || true) | "$T/sdkmanager" --install "$I" emulator platform-tools >/dev/null
           echo no | "$T/avdmanager" create avd -n proba -k "$I" -d pixel_5 | tail -2; ls "$ANDROID_AVD_HOME"; ls -l /dev/kvm
           nohup "$ANDROID_HOME/emulator/emulator" -avd proba -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 >"$L" 2>&1 & E=$!
           for i in $(seq 140); do

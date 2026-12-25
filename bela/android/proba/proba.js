@@ -12,9 +12,9 @@ http.createServer(async (q, r) => {
 }).listen(8000);
 /* Izračunaj izraz u stranici aplikacije. */
 async function js(x){
-  const s = adb("shell", "cat /proc/net/unix").match(/webview_devtools_remote_\d+/g); if(!s) throw Error("nema stranice");
+  const s = adb("shell", "cat /proc/net/unix").match(/webview_devtools_remote_\d+/g); if(!s) throw Error("nema utičnice za razvoj");
   adb("forward", "tcp:9333", "localabstract:" + s.pop());
-  const t = (await (await fetch("http://127.0.0.1:9333/json")).json()).find(t => t.url.includes("bela.local")); if(!t) throw Error("nema stranice");
+  const all = await (await fetch("http://127.0.0.1:9333/json")).json(), t = all.find(t => t.url.includes("bela.local")); if(!t) throw Error("nema stranice: " + JSON.stringify(all.map(t => t.url)));
   const w = new WebSocket(t.webSocketDebuggerUrl.replace(/ws:\/\/[^/]*/, "ws://127.0.0.1:9333"));
   try{ return await new Promise((ok, no) => {
     setTimeout(no, 5000, Error("sporo")); w.onerror = () => no(Error("veza")); w.onopen = () => w.send(JSON.stringify({ id: 1, method: "Runtime.evaluate", params: { expression: x, returnByValue: true } }));
@@ -22,7 +22,7 @@ async function js(x){
   }); }finally{ w.close(); }
 }
 const until = async (x, s = 40) => { for(const e = Date.now() + s * 1e3; ; await wait(400)){ try{ const v = await js(x); if(v) return v; }catch(e){ /* još se učitava */ } if(Date.now() > e) return false; } };
-const stop = () => adb("shell", "am", "force-stop", P), open = async () => { stop(); adb("shell", "am", "start", "-W", "-n", P + "/.MainActivity"); await until("!!document.querySelector('#nav button')"); await wait(1500); };
+const stop = () => adb("shell", "am", "force-stop", P), open = async () => { stop(); adb("shell", "am", "start", "-W", "-n", P + "/.MainActivity"); if(!await until("!!document.querySelector('#nav button')")){ shot("ne-otvara"); throw Error("igra se ne otvara: " + await js("document.title").catch(e => e.message + (e.cause ? " " + e.cause : "")) + "\n" + adb("shell", "cat /proc/net/unix | grep -i devtools; dumpsys package com.google.android.webview | grep versionName; ps -A | grep bela; true")); } await wait(1500); };
 const VER = "document.getElementById('ver').textContent", DLG = "(document.getElementById('dlg').open ? document.getElementById('dlg').innerText.replace(/\\s+/g,' ').trim() : '')", tap = t => js(`(()=>{const b=[...document.querySelectorAll('#dlg button,#dlg a,#nav button')].find(b=>b.textContent.startsWith('${t}'));b&&b.click();return !!b})()`);
 const is = (what, v, ok) => { if(!ok) bad++; console.log(ok ? "OK  " : "PALO", what, "|", v); };
 const has = async (what, x, re) => { const v = await js(x).catch(e => e.message); is(what, v, re.test(v)); };

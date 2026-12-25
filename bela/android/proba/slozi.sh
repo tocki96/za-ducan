@@ -8,6 +8,7 @@ V=$(sed -E 's/.*"v": *"([0-9.]+)".*/\1/' "$B/verzija.json"); C=$(grep -oE 'versi
 slozi(){   # ime, verzija, kod, ključ, naredba nad kopijom
   rm -rf "$R/k"; cp -r "$B" "$R/k"; cd "$R/k"
   sed -i "s#https://tocki96.github.io/za-ducan/bela/#http://127.0.0.1:8000/#" android/src/hr/bela/igra/MainActivity.java net.js
+  sed -i 's/    web = new WebView(this);/    WebView.setWebContentsDebuggingEnabled(true); web = new WebView(this);/' android/src/hr/bela/igra/MainActivity.java; grep -q DebuggingEnabled android/src/hr/bela/igra/MainActivity.java
   sed -i "s/versionCode=\"$C\"/versionCode=\"$3\"/; s/versionName=\"$V\"/versionName=\"$2\"/; s/<application /<application android:debuggable=\"true\" android:usesCleartextTraffic=\"true\" /" android/AndroidManifest.xml
   sed -i "s/VERSION = \"$V\"/VERSION = \"$2\"/" game.js; eval "${5:-true}"
   KLJUC="$R/$4.ks" android/izradi.sh | grep ^package; mv Bela.apk "$R/$1.apk"; cd "$B"
