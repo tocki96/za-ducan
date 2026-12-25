@@ -13,13 +13,13 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-:root{color-scheme:dark;--bg:#1d1f23;--panel:#2b2e34;--line:#454a53;--soft:#b9bfc9;--gold:#ffcb3d}
+:root{color-scheme:dark;--bg:#1d1f23;--panel:#2b2e34;--line:#454a53;--soft:#b9bfc9;--ist:#8cc8ff}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
 body{background:var(--bg);color:#fff;font:600 17px/1.35 system-ui,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
 button,input{font:inherit;color:inherit}
 button{background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
-:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+:focus-visible{outline:3px solid var(--ist);outline-offset:2px}
 @media(hover:none){button:focus-visible{outline:none}}
 [hidden]{display:none!important}
 #app{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
@@ -31,7 +31,7 @@ button{background:none;border:0;padding:0;cursor:pointer;touch-action:manipulati
 #prazna{position:absolute;left:0;right:0;bottom:0;height:88px;display:grid;place-items:center;text-align:center;color:var(--soft);font-size:15px;padding:0 16px;pointer-events:none}
 #alati{display:grid;grid-template-columns:repeat(6,1fr);background:var(--panel)}
 #alati button{padding:8px 0 9px;font-size:13px;display:grid;justify-items:center;gap:3px;color:var(--soft)}
-#alati button[aria-pressed=true]{color:var(--gold)}
+#alati button[aria-pressed=true]{color:var(--ist)}
 #alati svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #poruka{position:absolute;top:12px;left:12px;right:12px;margin:auto;width:fit-content;max-width:460px;background:#fff;color:#16181c;border-radius:10px;padding:9px 14px;pointer-events:none}
 #nova{position:fixed;inset:0;background:var(--bg);overflow:auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
@@ -39,16 +39,20 @@ button{background:none;border:0;padding:0;cursor:pointer;touch-action:manipulati
 h1{font-size:30px;margin:0 0 14px}h2{font-size:18px;margin:22px 0 8px}
 #slike{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
 #slike button{border:3px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel);text-align:left}
-#slike button[aria-pressed=true]{border-color:var(--gold)}
+#slike button[aria-pressed=true]{border-color:var(--ist)}
 #slike canvas{width:100%;aspect-ratio:1.6;display:block;background:var(--line)}
+#slike [data-k="0"]{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:12px}
+#slike [data-k="0"] canvas{width:112px;height:70px;flex:none;border-radius:8px}
+#slike [data-k="0"] span{padding:0;font-size:17px}#slike small{display:block;color:var(--soft);font-weight:500;font-size:14px}
 #slike span{display:block;padding:5px 10px 7px;font-size:15px}
-#brojevi{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
-#brojevi button{background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:11px 0;font-variant-numeric:tabular-nums}
-#brojevi button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
-label{display:flex;align-items:center;gap:10px;margin-top:12px}
+#brojevi,#rezovi{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+#brojevi button,#rezovi button{background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:11px 0;font-variant-numeric:tabular-nums}
+#rezovi{grid-template-columns:1fr 1fr}#rezovi button small{display:block;color:var(--soft);font-weight:500;font-size:13px}#rezovi button:disabled{opacity:.4;cursor:default}
+#brojevi button[aria-pressed=true],#rezovi button[aria-pressed=true]{border-color:var(--ist);color:var(--ist)}
+label{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 input[type=number]{width:130px;background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:9px 12px;font-size:17px;user-select:text;-webkit-user-select:text}
-#opis{color:var(--soft);min-height:4.2em;font-weight:500}#opis b{color:var(--gold)}
-.glavni{display:block;width:100%;background:var(--gold);color:#1b1b1b;border-radius:12px;padding:14px;font-size:19px;font-weight:700;margin-bottom:10px}
+#opis{color:var(--soft);min-height:4.2em;font-weight:500}#opis b{color:var(--ist)}
+.glavni{display:block;width:100%;background:var(--ist);color:#1b1b1b;border-radius:12px;padding:14px;font-size:19px;font-weight:700;margin-bottom:10px}
 .drugi{display:block;width:100%;background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
 </style>
 </head>
@@ -69,12 +73,14 @@ input[type=number]{width:130px;background:var(--panel);border:2px solid var(--li
   <h1>Slagalice</h1>
   <button class="glavni" id="bNastavi" hidden></button>
   <h2>Slika</h2><div id="slike"></div>
-  <h2>Broj dijelova</h2><div id="brojevi"></div>
-  <label>Drugi broj <input type="number" id="broj" min="12" max="100000" inputmode="numeric"></label>
+  <div id="rezolucija" hidden><h2>Rezolucija slike</h2><div id="rezovi"></div></div>
+  <h2>Koliko puzli</h2>
+  <label>Upiši broj <input type="number" id="broj" min="12" max="100000" inputmode="numeric" value="1000"></label>
+  <div id="brojevi"></div>
   <p id="opis"></p>
   <button class="glavni" id="bPocni">Počni</button>
   <input type="file" id="datoteka" accept="image/*" hidden>
 </div></div>
-<script src="logika.js?v=1.0"></script><script src="slike.js?v=1.0"></script><script src="igra.js?v=1.0"></script>
+<script src="logika.js?v=1.1"></script><script src="slike.js?v=1.1"></script><script src="igra.js?v=1.1"></script>
 </body>
 </html>

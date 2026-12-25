@@ -15,7 +15,7 @@ Igra preko Bluetootha radi samo u Android aplikaciji `bela/Bela.apk` (izvor u `b
 
 ## Slagalice
 U mapi `slagalice/` je zasebna aplikacija: slagalice do 100 000 dijelova (adresa stranice + `slagalice/`), sa svojom ikonom i `sw.js`.
-Dijelove i ugrađene slike računa grafički procesor (WebGL 2, `slike.js`), pa su oštri i kod 100 000 dijelova. Vlastita fotografija se smanji na najviše 4096 točaka po duljoj stranici, pa kod puno dijelova bude mutna.
+Dijelove i ugrađene slike računa grafički procesor (WebGL 2, `slike.js`), pa su oštri i kod 100 000 dijelova. Vlastita fotografija se smanji na odabranu rezoluciju (najviše 8192 točke po duljoj stranici, nikad se ne povećava) i malo obreže da dijelovi budu kvadratni; kod puno dijelova bude mutna.
 Provjera pravila: `node slagalice/test.js`. Kod svake izmjene povećaj broj verzije u `sw.js` i `index.html`. Sprema se jedna započeta slagalica, samo na uređaju.
 
 ## Instalacija na mobitel

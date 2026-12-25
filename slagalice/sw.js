@@ -1,6 +1,6 @@
 /* Aplikacija radi i bez interneta. Stranica se uvijek prvo pokuša skinuti nova
    (da se vide popravci), a ako nema signala, otvori se spremljena kopija. */
-const V = "1.0", CACHE = "slagalice-" + V;       // kod svake izmjene povećaj broj verzije
+const V = "1.1", CACHE = "slagalice-" + V;       // kod svake izmjene povećaj broj verzije
 const FILES = ["./", "index.html", ...["logika", "slike", "igra"].map(f => `${f}.js?v=${V}`), "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
