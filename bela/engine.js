@@ -115,11 +115,12 @@ function declare(S, yes){
     S.phase = "over"; S.winner = team(S.declW); S.scores[S.winner] = Math.max(S.scores[S.winner], S.target);
   }
 }
-function play(S, c){
+/* Je li to prva karta bele (kralj ili baba aduta, a druga je još u ruci)? */
+const isBela = (S, c) => S.bela < 0 && suit(c) === S.trump && (rank(c) === 5 || rank(c) === 6) && S.hands[S.turn].includes(S.trump * 8 + 11 - rank(c));
+function play(S, c, call = true){                // call = false: igrač ima belu, ali je prešuti
   const p = S.turn, h = S.hands[p];
   if(S.phase !== "play" || !legal(h, S.trick, S.trump).includes(c)) throw Error("nedopuštena karta");
-  let said = false;
-  if(S.bela < 0 && suit(c) === S.trump && (rank(c) === 5 || rank(c) === 6) && h.includes(S.trump * 8 + 11 - rank(c))){ S.bela = p; said = true; }
+  const said = call && isBela(S, c); if(said) S.bela = p;
   h.splice(h.indexOf(c), 1); S.trick.push({ p, c });
   if(S.trick.length === 4) S.phase = "trick"; else S.turn = next(p);
   return said;
@@ -284,6 +285,6 @@ function chooseBid(hand, me, first, mustCall, level = 3, rnd = Math.random, call
 }
 
 const api = { SUITS, RANKS, suit, rank, team, next, points, power, cardName, best, legal, whyIllegal, findDecl, declWinner, sumDecl, settle,
-  newGame, deal, canPass, bid, declare, play, endTrick, nextDeal, LEVEL, view, deduce, chooseCard, chooseBid, goodHand };
+  newGame, deal, canPass, bid, declare, isBela, play, endTrick, nextDeal, LEVEL, view, deduce, chooseCard, chooseBid, goodHand };
 if(typeof module !== "undefined") module.exports = api; else root.Bela = api;
 })(typeof self !== "undefined" ? self : this);

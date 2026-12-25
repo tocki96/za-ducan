@@ -16,7 +16,7 @@
 @font-face{font-family:ZS;font-weight:500;src:url(fonts/z500.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2212}
 @font-face{font-family:ZS;font-weight:700;src:url(fonts/z700-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F}
 @font-face{font-family:ZS;font-weight:700;src:url(fonts/z700.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2212}
-:root{color-scheme:dark;--felt:#2b7037;--dark:#04300f;--line:#fff;--soft:#c9d3c4;--gold:#ffd84a;--r:1.576}
+:root{color-scheme:dark;--felt:#2b7037;--dark:#04300f;--line:#fff;--soft:#c9d3c4;--gold:#ffd84a;--r:1.576;--z:.82;--zh:.88}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;overflow:hidden}
 body{background:var(--felt);color:#fff;font:700 18px/1.25 ZS,"Zilla Slab",Rockwell,serif;font-variant-numeric:lining-nums;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
@@ -25,7 +25,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 img{display:block;width:100%}
 .ic{width:1.3em;height:1.3em;display:inline-block;vertical-align:-.28em}
 svg.i{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round;display:block;width:100%;height:100%}
-#app{position:fixed;inset:0;--cw:min(calc((100vw - 28px)/8),22vh);--bw:min(56vw,112vh);--bh:62vh;--ty:43%;--tw:16.5vh;--tilt:44deg;--hand:calc(var(--cw)*var(--r) + 8px);
+#app{position:fixed;inset:0;--cw:calc(min(calc((100vw - 28px)/8),22vh)*var(--zh));--bw:calc(min(56vw,112vh)*var(--z));--bh:calc(62vh*var(--z));--ty:43%;--tw:calc(16.5vh*var(--z));--tilt:44deg;--hand:calc(var(--cw)*var(--r) + 8px);
  background:radial-gradient(ellipse 75% 80% at 50% 50%,#2f7a3c 55%,#1c5227 82%,#07380f)}
 
 /* zapis gore */
@@ -36,20 +36,21 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round;strok
 #bar{position:absolute;z-index:5;top:0;left:214px;display:flex;gap:4px}
 #bar>*{background:var(--dark);min-height:44px;padding:0 14px;letter-spacing:.1em;display:flex;align-items:center;gap:8px;white-space:nowrap}
 #bar button:disabled{color:#6f8f70}
-#tr{letter-spacing:.02em}#tr:empty{display:none}
+#tr,#deal{letter-spacing:.02em}#deal i{font-style:normal}
+.dk{display:inline-flex;vertical-align:-.2em;margin-left:8px}.dk img{width:15px;height:23px;margin-left:-11px;filter:drop-shadow(-1px 0 0 #04300f)}.dk img:first-child{margin-left:0}#deal .dk{margin-left:0}#tr:empty{display:none}
 #tools{position:absolute;z-index:6;right:8px;top:6px;display:flex;gap:10px}
 .rnd{width:46px;height:46px;padding:9px}.x{border:2px solid var(--soft);border-radius:50%;background:#04300f66}
 
 /* stol */
 #scene{position:absolute;left:50%;top:var(--ty);width:var(--bw);height:var(--bh);transform:translate(-50%,-50%);perspective:calc(var(--bh)*2.3)}
 #plane{position:absolute;inset:0;transform:rotateX(var(--tilt));transform-style:preserve-3d}
-.flat #app{--bh:47vh;--tilt:0deg}
+.flat #app{--bh:calc(47vh*var(--z));--tilt:0deg}
 #board{position:absolute;inset:0;border:4px solid var(--line);border-radius:22px;background:#2b7037;box-shadow:inset 0 0 26px #0b3d17,0 0 26px #0b3d1788}
 #board .mark{position:absolute;left:50%;top:50%;width:58%;transform:translate(-50%,-50%);color:#14491f}
 .co{position:absolute;width:26px;opacity:.55;filter:grayscale(1) brightness(.35)}
 .co:nth-of-type(1){left:12px;top:10px}.co:nth-of-type(2){right:12px;top:10px}.co:nth-of-type(3){left:12px;bottom:10px}.co:nth-of-type(4){right:12px;bottom:10px}
 .nm{position:absolute;white-space:nowrap;letter-spacing:.16em;font-size:21px;padding:0 6px;border-radius:6px}
-.nm.on{color:var(--gold)}.nm small{font-size:14px;letter-spacing:.04em;font-weight:500;margin-left:6px}
+.nm.on{color:var(--gold)}
 .n2{left:50%;top:6px;transform:translateX(-50%)}.n0{left:50%;bottom:10px;transform:translateX(-50%)}
 .n1{right:22px;top:50%;transform:translate(50%,-50%) rotate(90deg)}.n3{left:22px;top:50%;transform:translate(-50%,-50%) rotate(-90deg)}
 .bk{position:absolute;display:flex;justify-content:center;--b:calc(var(--bh)*.17)}
@@ -57,7 +58,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round;strok
 .b2{left:0;right:0;bottom:calc(100% + 6px)}
 .b1{left:calc(100% + 10px + var(--b)*.75);top:50%;transform:translate(-50%,-50%) rotate(90deg)}
 .b3{right:calc(100% + 10px + var(--b)*.75);top:50%;transform:translate(50%,-50%) rotate(-90deg)}
-.card{position:absolute;left:50%;top:50%;width:var(--tw);margin:calc(var(--tw)*var(--r)*-.5) 0 0 calc(var(--tw)*-.5);filter:drop-shadow(0 3px 3px #0007)}
+.card{position:absolute;left:50%;top:57%;width:var(--tw);margin:calc(var(--tw)*var(--r)*-.5) 0 0 calc(var(--tw)*-.5);filter:drop-shadow(0 3px 3px #0007)}
 .t0{transform:translate(6%,34%)}.t2{transform:translate(-6%,-34%)}.t1{transform:translate(96%,-6%) rotate(5deg)}.t3{transform:translate(-96%,6%) rotate(-5deg)}
 @keyframes in0{from{transform:translate(0,190%)}}@keyframes in2{from{transform:translate(0,-190%)}}@keyframes in1{from{transform:translate(330%,0)}}@keyframes in3{from{transform:translate(-330%,0)}}
 .new.t0{animation:in0 .24s ease-out}.new.t1{animation:in1 .24s ease-out}.new.t2{animation:in2 .24s ease-out}.new.t3{animation:in3 .24s ease-out}
@@ -77,7 +78,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round;strok
 #hand img{height:100%}
 #hand .br{display:none}
 #hand button.no{filter:brightness(.5)}
-#hand button.go{transform:translateY(-3px)}
+#hand button.go{transform:translateY(-3px)}#hand button.pick{transform:translateY(-12px);outline:4px solid var(--gold);z-index:2}
 
 /* prozori */
 dialog{border:0;padding:18px 22px;background:var(--dark);color:#fff;width:min(94vw,640px);max-height:94%;overflow-y:auto;font-weight:500;box-shadow:0 0 0 100vmax #0008}
@@ -108,18 +109,18 @@ tr.sum td{font-size:25px;font-weight:700;border:0}
 #set label.it:nth-of-type(2){margin-right:44px}
 
 @media(orientation:landscape){#act:not(.ask):not(.bad){left:auto;right:8px;bottom:auto;top:60px;transform:none;padding:5px 14px}.n0{bottom:30px}}
-@media(max-width:760px) and (orientation:landscape){#bar>*{padding:0 9px;font-size:16px}#bar{left:196px}#score div{min-width:80px;padding:2px 10px}}
+@media(max-width:760px) and (orientation:landscape){#bar>*{padding:0 9px;font-size:16px}#bar{left:196px}#deal i{display:none}#score div{min-width:80px;padding:2px 10px}}
 @media(orientation:portrait){
- #app{--cw:min(calc((100vw - 34px)/4),14vh,118px);--hand:calc(var(--cw)*(var(--r) + .86) + 14px);--bw:min(66vw,46vh);--bh:min(74vw,40vh);--ty:calc((100% - var(--hand))*.52 + 14px);--tw:min(21vw,11.5vh);--tilt:30deg}
- .flat #app{--bh:min(62vw,34vh)}
- #bar{left:0;right:0;top:92px}#bar>*{flex:1;justify-content:center;padding:0 6px;font-size:16px;letter-spacing:.04em}
+ #app{--cw:calc(min(calc((100vw - 34px)/4),14vh,118px)*var(--zh));--hand:calc(var(--cw)*(var(--r) + .86) + 14px);--bw:calc(min(66vw,46vh)*var(--z));--bh:calc(min(74vw,40vh)*var(--z));--ty:calc((100% - var(--hand))*.52 + 14px);--tw:calc(min(21vw,11.5vh)*var(--z));--tilt:30deg}
+ .flat #app{--bh:calc(min(62vw,34vh)*var(--z))}
+ #bar{left:0;right:0;top:92px}#bar #deal{position:absolute;left:188px;top:-88px;padding:3px 4px;min-height:0;flex-direction:column;gap:1px;font-size:14px;letter-spacing:0;max-width:calc(100vw - 306px);overflow:hidden}#deal i{display:none}#bar>*{flex:1;justify-content:center;padding:0 6px;font-size:16px;letter-spacing:.04em}
  #hand{flex-wrap:wrap;align-content:flex-end;gap:0 6px}#hand .br{display:block;flex-basis:100%;height:0}
  #hand .r2{margin-top:calc(var(--cw)*(.86 - var(--r)))}
  #btn{flex-wrap:wrap}#btn button{flex:1 1 40%}#act.ask{width:94vw}
  .s1{right:8px}.s3{left:8px}.s2{top:24%}.say{max-width:46vw}
  #home .logo{width:88vw}#set .grid{grid-template-columns:minmax(0,1fr);align-content:start;gap:8px;padding-top:44px}#set label.it:nth-of-type(2){margin-right:0}
 }
-@media(min-width:1000px) and (min-height:600px){#app{--cw:min(calc((100vw - 28px)/8),17vh)}}
+@media(min-width:1000px) and (min-height:600px){#app{--cw:calc(min(calc((100vw - 28px)/8),17vh)*var(--zh))}}
 @media(prefers-reduced-motion:reduce){.new{animation:none!important}}
 </style>
 </head>
@@ -129,7 +130,7 @@ tr.sum td{font-size:25px;font-weight:700;border:0}
 </defs></svg>
 <div id="app">
   <div id="score" aria-label="Bodovi"></div>
-  <div id="bar"><button id="last">ŠTIHOVI</button><button id="decls">ZVANJA</button><div id="tr"></div></div>
+  <div id="bar"><button id="last">ŠTIHOVI</button><button id="decls">ZVANJA</button><div id="tr"></div><div id="deal"></div></div>
   <div id="tools"><button id="snd" class="rnd" aria-label="Zvuk"></button><button id="menu" class="rnd x" aria-label="Izbornik"><svg class="i" viewBox="0 0 24 24"><path d="M7 3l10 18M17 3L7 21"/></svg></button></div>
   <main id="scene"><div id="plane"></div></main>
   <div id="says"></div>

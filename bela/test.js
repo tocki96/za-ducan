@@ -34,6 +34,13 @@ r = B.settle([0, 162], [0, 8], [200, 0], [0, 0], 0); assert.deepStrictEqual(r.fi
 // bodovi u špilu
 for(let t = 0; t < 4; t++) assert.strictEqual([...Array(32).keys()].reduce((s, c) => s + B.points(c, t), 0), 152);
 
+// bela: zvana ili prešućena; prešućena se ne može naknadno zvati drugom kartom
+for(const call of [true, false]){
+  const S = B.newGame(1001, 3); Object.assign(S, { phase: "play", trump: 0, caller: 0, turn: 0, hands: [cs("H K,H Q"), cs("Z 7,Z 8"), cs("B 7,B 8"), cs("Ž 7,Ž 8")] });
+  assert(B.isBela(S, C("H K"))); assert.strictEqual(B.play(S, C("H K"), call), call); assert.strictEqual(S.bela, call ? 0 : -1);
+  B.play(S, C("Z 7")); B.play(S, C("B 7")); B.play(S, C("Ž 7")); B.endTrick(S);
+  assert(!B.isBela(S, C("H Q"))); assert.strictEqual(B.play(S, C("H Q")), false); assert.strictEqual(S.bela, call ? 0 : -1);
+}
 // partner zvao na mus: dečka igra, devetku čuva dok je dečko vani
 const mus = (h, o) => Array.from({ length: 15 }, () => B.chooseCard(Object.assign({ me: 2, hand: cs(h), trump: 0, caller: 0, forced: true, trick: [], done: [], pts: [0, 0], won: [0, 0], bela: -1, shown: [], declPts: [0, 0] }, o), 1));
 assert(mus("H 9,H 7,B 7,B 8,Z 7,Z 8,Ž 7,Ž 9").every(c => c !== C("H 9")));
