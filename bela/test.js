@@ -1,0 +1,71 @@
+/* Provjera pravila i računalnih igrača: node bela/test.js [broj partija po usporedbi] */
+const assert = require("assert"), B = require("./engine.js");
+const C = s => { const [b, r] = s.split(" "); return "HBZŽ".indexOf(b) * 8 + ["7", "8", "9", "10", "D", "Q", "K", "A"].indexOf(r); };   // Q = baba
+const cs = s => s.split(",").map(x => C(x.trim())), tr = s => cs(s).map((c, p) => ({ p, c }));
+const leg = (h, t, a) => B.legal(cs(h), t ? tr(t) : [], a).sort((x, y) => x - y), eq = (a, s) => assert.deepStrictEqual(a, cs(s).sort((x, y) => x - y));
+
+// poštivanje boje, übanje, sječa
+eq(leg("H 7,H A,B 9", "H K", 1), "H A");
+eq(leg("H 7,H Q,B 9", "H K", 1), "H 7,H Q");
+eq(leg("H 7,H A,B 9", "H K,B 7", 1), "H 7,H A");            // već sječeno: ne mora übati
+eq(leg("B 7,B D,Z A", "H K", 1), "B 7,B D");                 // nema boje: mora sjeći
+eq(leg("B 7,B D,Z A", "H K,B 9", 1), "B D");                 // i to jače
+eq(leg("B 7,B 8,Z A", "H K,B 9", 1), "B 7,B 8");             // ne može jače: svejedno adut
+eq(leg("Z 7,Z A", "H K", 1), "Z 7,Z A");
+eq(leg("B 9,B A", "B 10", 1), "B 9,B A");                    // devetka i as su jači od desetke u adutu
+assert.strictEqual(B.best(tr("H 10,H A,Z A,B 7"), 1).p, 3);
+assert.strictEqual(B.best(tr("H 10,H A,Z A,B 7"), 2).p, 2);
+assert.strictEqual(B.best(tr("H 10,H K,Z A,B 7"), 3).p, 0);
+// zvanja
+const d = s => B.findDecl(cs(s)).map(x => x.v);
+assert.deepStrictEqual(d("H 7,H 8,H 9,Z 7,Z 8,B A,B K,Ž 7"), [20]);
+assert.deepStrictEqual(d("H 7,H 8,H 9,H 10,Z D,Z Q,Z K,Ž 7"), [50, 20]);
+assert.deepStrictEqual(d("H D,B D,Z D,Ž D,H 9,H 10,Z 7,Z 8"), [200, 20]);
+assert.deepStrictEqual(d("H 7,H 8,H 9,H 10,H D,H Q,H K,H A"), [1001]);
+const D = a => a.map(x => x ? B.findDecl(cs(x)) : []);
+assert.strictEqual(B.declWinner(D(["H 7,H 8,H 9", "", "B 7,B 8,B 9", ""]), 2), 2);         // isto: prvi na redu
+assert.strictEqual(B.declWinner(D(["H 7,H 8,H 9", "Z 8,Z 9,Z 10", "", ""]), 0), 1);        // viša terca
+// bodovanje
+let r = B.settle([82, 80], [4, 4], [0, 0], [0, 0], 0); assert.deepStrictEqual(r.final, [82, 80]);
+r = B.settle([81, 81], [4, 4], [0, 0], [0, 0], 0); assert.deepStrictEqual(r.final, [0, 162]);       // jednako = pad
+r = B.settle([90, 72], [4, 4], [0, 20], [0, 0], 0); assert.deepStrictEqual(r.final, [0, 182]);
+r = B.settle([162, 0], [8, 0], [0, 20], [20, 0], 0); assert.deepStrictEqual(r.final, [292, 0]);     // štiglja nosi sve
+r = B.settle([0, 162], [0, 8], [200, 0], [0, 0], 0); assert.deepStrictEqual(r.final, [0, 452]);     // zvanja bez štiha ne spašavaju
+// bodovi u špilu
+for(let t = 0; t < 4; t++) assert.strictEqual([...Array(32).keys()].reduce((s, c) => s + B.points(c, t), 0), 152);
+
+// cijele partije: uvijek 162 boda, a zaključci računala o tuđim kartama nikad nisu krivi
+let maxMs = 0, stats = { deals: 0, fell: 0, forced: 0 };
+function match(lv, dealer, at = [10, 10]){
+  const S = B.newGame(1001, dealer);
+  for(;;){
+    const p = S.turn, l = lv[p & 1];
+    if(S.phase === "bid") B.bid(S, B.chooseBid(S.hands[p], p, S.first, !B.canPass(S), l, Math.random, at[p & 1]));
+    else if(S.phase === "declare") B.declare(S, true);
+    else if(S.phase === "play"){
+      const V = B.view(S, p), k = B.deduce(V);
+      for(let q = 0; q < 4; q++) if(q !== p) for(const c of S.hands[q]) assert(!k.no[q][c] && !k.seen[c] && (k.known[c] < 0 || k.known[c] === q));
+      const t0 = performance.now(); B.play(S, B.chooseCard(V, l, 250)); maxMs = Math.max(maxMs, performance.now() - t0);
+    }
+    else if(S.phase === "trick"){
+      B.endTrick(S);
+      if(S.done.length === 8){
+        assert.strictEqual(S.pts[0] + S.pts[1], 162); assert.strictEqual(new Set(S.done.flat().map(x => x.c)).size, 32);
+        assert.strictEqual(S.result.final[0] + S.result.final[1], S.result.raw[0] + S.result.raw[1]);
+        stats.deals++; stats.fell += S.result.fell; stats.forced += S.bids.length === 4;
+      }
+    }
+    else if(S.phase === "score") B.nextDeal(S);
+    else return S.winner;
+  }
+}
+module.exports = { match };
+if(require.main === module){
+  const n = +process.argv[2] || 30;
+  for(const [a, b] of [[2, 1], [3, 1], [3, 2]]){
+    let w = 0; for(let i = 0; i < n; i++) w += (i & 1 ? match([b, a], i & 3) === 1 : match([a, b], i & 3) === 0);
+    console.log(`razina ${a} protiv ${b}: ${w}/${n} pobjeda`);
+  }
+  console.log(`dijeljenja ${stats.deals}, padova ${(100 * stats.fell / stats.deals).toFixed(0)} %, zvano na mus ${(100 * stats.forced / stats.deals).toFixed(0)} %, najsporiji potez ${maxMs.toFixed(0)} ms`);
+  console.log("Sve provjere prošle.");
+}

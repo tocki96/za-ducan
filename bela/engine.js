@@ -1,0 +1,277 @@
+/* Pravila bele i računalni igrači. Bez ikakvog prikaza, pa se može testirati: node bela/test.js
+   Karta je broj 0–31: boja*8 + jačina (0=7, 1=8, 2=9, 3=10, 4=dečko, 5=baba, 6=kralj, 7=as).
+   Igrači: 0 = ti, 1 = desni, 2 = partner, 3 = lijevi. Igra se udesno, tj. 0→1→2→3. */
+(function(root){
+"use strict";
+const SUITS = ["Herc", "Bundeva", "Zelena", "Žir"];
+const RANKS = ["7", "8", "9", "10", "Dečko", "Baba", "Kralj", "As"];
+const PT_SIDE  = [0, 0, 0, 10, 2, 3, 4, 11],  PT_TRUMP  = [0, 0, 14, 10, 20, 3, 4, 11];
+const POW_SIDE = [0, 1, 2, 6, 3, 4, 5, 7],    POW_TRUMP = [0, 1, 6, 4, 7, 2, 3, 5];
+const suit = c => c >> 3, rank = c => c & 7, team = p => p & 1, next = p => (p + 1) & 3;
+const points = (c, t) => (suit(c) === t ? PT_TRUMP : PT_SIDE)[rank(c)];
+const power  = (c, t) => suit(c) === t ? 100 + POW_TRUMP[rank(c)] : POW_SIDE[rank(c)];
+const cardName = c => SUITS[suit(c)].toLowerCase() + " " + RANKS[rank(c)].toLowerCase();
+
+function shuffle(a, rnd = Math.random){
+  for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+/* ---------- štih ---------- */
+function best(trick, t){                       // zapis koji trenutno nosi štih
+  let b = trick[0]; const led = suit(b.c);
+  for(let i = 1; i < trick.length; i++){
+    const x = trick[i];
+    if((suit(x.c) === led || suit(x.c) === t) && power(x.c, t) > power(b.c, t)) b = x;
+  }
+  return b;
+}
+/* Poštuj boju i übaj; ako nemaš boju, sijeci; ako je već sječeno, sijeci jače ako možeš. */
+function legal(hand, trick, t){
+  if(!trick.length) return hand.slice();
+  const led = suit(trick[0].c), b = best(trick, t).c, over = c => power(c, t) > power(b, t);
+  const same = hand.filter(c => suit(c) === led);
+  if(same.length){
+    if(led !== t && suit(b) === t) return same;
+    const up = same.filter(over); return up.length ? up : same;
+  }
+  const tr = hand.filter(c => suit(c) === t);
+  if(tr.length){ const up = tr.filter(over); return up.length ? up : tr; }
+  return hand.slice();
+}
+function whyIllegal(hand, trick, t, c){
+  const led = suit(trick[0].c);
+  if(hand.some(x => suit(x) === led)) return suit(c) !== led ? "Moraš odgovoriti na boju: " + SUITS[led].toLowerCase() + "." : "Moraš übati: imaš jaču kartu te boje.";
+  return suit(c) !== t ? "Nemaš traženu boju, pa moraš sjeći adutom." : "Moraš sjeći jačim adutom.";
+}
+
+/* ---------- zvanja ---------- */
+const FOUR = { 4: 200, 2: 150, 7: 100, 6: 100, 5: 100, 3: 100 };
+function findDecl(hand){
+  const out = [], has = new Set(hand);
+  for(const r of [4, 2, 7, 6, 5, 3]){
+    const cs = [0, 1, 2, 3].map(s => s * 8 + r);
+    if(cs.every(c => has.has(c))) out.push({ v: FOUR[r], k: 1000 + r, cards: cs, name: "Četiri " + ["", "", "devetke", "desetke", "dečka", "babe", "kralja", "asa"][r] });
+  }
+  for(let s = 0; s < 4; s++) for(let r = 0; r < 8;){
+    let n = 0; while(r + n < 8 && has.has(s * 8 + r + n)) n++;
+    if(n >= 3) out.push({ v: n === 8 ? 1001 : n >= 5 ? 100 : n === 4 ? 50 : 20, k: n * 10 + r + n - 1,
+      cards: Array.from({ length: n }, (_, i) => s * 8 + r + i), name: n === 8 ? "Belot" : n >= 5 ? "Kvinta" : n === 4 ? "Kvarta" : "Terca" });
+    r += n + 1;
+  }
+  return out.sort((a, b) => b.v - a.v || b.k - a.k);
+}
+/* Najjače pojedinačno zvanje odlučuje; kod istog je jači igrač koji je prvi na redu. Vraća igrača ili -1. */
+function declWinner(decl, first){
+  let w = -1;
+  for(let i = 0, p = first; i < 4; i++, p = next(p)){
+    const d = decl[p][0]; if(!d) continue;
+    if(w < 0 || d.v > decl[w][0].v || (d.v === decl[w][0].v && d.k > decl[w][0].k)) w = p;
+  }
+  return w;
+}
+const sumDecl = (decl, tm) => [tm, tm + 2].reduce((s, p) => s + decl[p].reduce((a, d) => a + d.v, 0), 0);
+
+/* ---------- bodovanje dijeljenja ---------- */
+function settle(tricks, won, declPts, belaPts, callerTeam){
+  const sweep = won[0] === 8 ? 0 : won[1] === 8 ? 1 : -1;
+  const raw = [0, 1].map(i => tricks[i] + declPts[i] + belaPts[i] + (sweep === i ? 90 : 0));
+  const all = raw[0] + raw[1], o = 1 - callerTeam;
+  let final = raw.slice(), fell = false;
+  if(raw[callerTeam] <= raw[o] || sweep === o){ fell = true; final[callerTeam] = 0; final[o] = all; }
+  else if(sweep === callerTeam){ final[callerTeam] = all; final[o] = 0; }
+  return { tricks: tricks.slice(), decl: declPts.slice(), bela: belaPts.slice(), sweep, raw, final, fell, callerTeam };
+}
+
+/* ---------- tijek igre ---------- */
+function newGame(target = 1001, dealer = Math.floor(Math.random() * 4)){
+  const S = { v: 1, target, scores: [0, 0], history: [], dealer, phase: "" };
+  deal(S); return S;
+}
+function deal(S, rnd){
+  const d = shuffle(Array.from({ length: 32 }, (_, i) => i), rnd);
+  S.hands = [0, 1, 2, 3].map(p => d.slice(p * 6, p * 6 + 6));
+  S.talon = [0, 1, 2, 3].map(p => d.slice(24 + p * 2, 26 + p * 2));
+  Object.assign(S, { phase: "bid", first: next(S.dealer), turn: next(S.dealer), bids: [], trump: -1, caller: -1, trick: [], done: [],
+    pts: [0, 0], won: [0, 0], decl: [[], [], [], []], declW: -1, bela: -1, original: null, result: null, winner: -1 });
+}
+const canPass = S => S.turn !== S.dealer;
+function bid(S, t){                            // t = boja ili -1 za "dalje"
+  if(S.phase !== "bid" || (t < 0 && !canPass(S))) throw Error("nedopušteno zvanje aduta");
+  S.bids.push({ p: S.turn, t });
+  if(t < 0){ S.turn = next(S.turn); return; }
+  S.trump = t; S.caller = S.turn;
+  S.hands = S.hands.map((h, p) => h.concat(S.talon[p])); S.talon = [[], [], [], []];
+  S.original = S.hands.map(h => h.slice());
+  S.phase = "declare"; S.turn = S.first; S.asked = 0;
+}
+function declare(S, yes){
+  if(S.phase !== "declare") throw Error("nije vrijeme za zvanja");
+  S.decl[S.turn] = yes ? findDecl(S.hands[S.turn]) : [];
+  S.turn = next(S.turn);
+  if(++S.asked < 4) return;
+  S.declW = declWinner(S.decl, S.first); S.turn = S.first; S.phase = "play";
+  if(S.declW >= 0 && S.decl[S.declW][0].v === 1001){
+    S.phase = "over"; S.winner = team(S.declW); S.scores[S.winner] = Math.max(S.scores[S.winner], S.target);
+  }
+}
+function play(S, c){
+  const p = S.turn, h = S.hands[p];
+  if(S.phase !== "play" || !legal(h, S.trick, S.trump).includes(c)) throw Error("nedopuštena karta");
+  let said = false;
+  if(S.bela < 0 && suit(c) === S.trump && (rank(c) === 5 || rank(c) === 6) && h.includes(S.trump * 8 + 11 - rank(c))){ S.bela = p; said = true; }
+  h.splice(h.indexOf(c), 1); S.trick.push({ p, c });
+  if(S.trick.length === 4) S.phase = "trick"; else S.turn = next(p);
+  return said;
+}
+function endTrick(S){
+  const w = best(S.trick, S.trump).p, tm = team(w);
+  S.pts[tm] += S.trick.reduce((s, x) => s + points(x.c, S.trump), 0); S.won[tm]++;
+  S.done.push(S.trick); S.trick = []; S.turn = w; S.phase = "play";
+  if(S.done.length < 8) return w;
+  S.pts[tm] += 10;
+  const dp = [0, 0]; if(S.declW >= 0) dp[team(S.declW)] = sumDecl(S.decl, team(S.declW));
+  const bp = [0, 0]; if(S.bela >= 0) bp[team(S.bela)] = 20;
+  S.result = settle(S.pts, S.won, dp, bp, team(S.caller));
+  S.scores = S.scores.map((s, i) => s + S.result.final[i]);
+  S.history.push({ f: S.result.final, fell: S.result.fell, caller: S.caller, trump: S.trump });
+  const [a, b] = S.scores;
+  if(Math.max(a, b) >= S.target && a !== b){ S.phase = "over"; S.winner = a > b ? 0 : 1; } else S.phase = "score";
+  return w;
+}
+function nextDeal(S){ S.dealer = next(S.dealer); deal(S); }
+
+/* ---------- računalni igrač ----------
+   Smije znati samo ono što zna i čovjek za stolom: svoje karte, odigrane štihove i pokazana zvanja. */
+function view(S, p){
+  return { me: p, hand: S.hands[p].slice(), trump: S.trump, caller: S.caller, trick: S.trick.slice(), done: S.done, pts: S.pts.slice(), won: S.won.slice(),
+    bela: S.bela, shown: S.declW < 0 ? [] : [0, 1, 2, 3].filter(q => team(q) === team(S.declW)).map(q => ({ p: q, cards: S.decl[q].flatMap(d => d.cards) })),
+    declPts: S.declW < 0 ? [0, 0] : [0, 1].map(i => i === team(S.declW) ? sumDecl(S.decl, i) : 0) };
+}
+/* Tko što sigurno nema: tko nije odgovorio na boju, übao ili sjekao, nije ni mogao. */
+function deduce(V){
+  const no = Array.from({ length: 4 }, () => new Uint8Array(32)), t = V.trump, seen = new Uint8Array(32);
+  for(const c of V.hand) seen[c] = 1;
+  for(const tr of V.done.concat([V.trick])) for(let i = 0; i < tr.length; i++){
+    const { p, c } = tr[i]; seen[c] = 1; if(!i) continue;
+    const led = suit(tr[0].c), b = best(tr.slice(0, i), t).c;
+    const ban = f => { for(let x = 0; x < 32; x++) if(f(x)) no[p][x] = 1; };
+    const higher = s => x => suit(x) === s && power(x, t) > power(b, t);
+    if(suit(c) === led){ if((led === t || suit(b) !== t) && power(c, t) < power(b, t)) ban(higher(led)); }
+    else {
+      ban(x => suit(x) === led);
+      if(suit(c) !== t) ban(x => suit(x) === t); else if(suit(b) === t && power(c, t) < power(b, t)) ban(higher(t));
+    }
+  }
+  const known = new Int8Array(32).fill(-1);
+  for(const s of V.shown) for(const c of s.cards) if(!seen[c]) known[c] = s.p;
+  return { no, seen, known };
+}
+function sample(V, D, need, rnd){             // nasumična, ali moguća podjela nevidljivih karata
+  const free = [];
+  for(let c = 0; c < 32; c++) if(!D.seen[c]) free.push(c);
+  for(let tries = 0; tries < 60; tries++){
+    const strict = tries < 50, h = [[], [], [], []], left = need.slice(); let ok = true;
+    h[V.me] = V.hand.slice();
+    const opts = c => D.known[c] >= 0 ? [D.known[c]] : [0, 1, 2, 3].filter(p => need[p] && !(strict && D.no[p][c]));
+    const order = shuffle(free.slice(), rnd).map(c => [c, opts(c)]).sort((a, b) => a[1].length - b[1].length);
+    for(const [c, o] of order){
+      let sum = 0; const w = o.map(p => { const x = left[p] * (p === V.caller && suit(c) === V.trump ? 2 : 1); sum += x; return x; });
+      if(!sum){ ok = false; break; }
+      let r = rnd() * sum, i = 0; while(i < w.length - 1 && (r -= w[i]) >= 0) i++;
+      if(!left[o[i]]){ ok = false; break; }
+      h[o[i]].push(c); left[o[i]]--;
+    }
+    if(ok) return h;
+  }
+  return null;
+}
+/* Brzo pravilo za jedan potez; "gone" označava odigrane karte. */
+function quick(hand, trick, t, me, callerTeam, gone){
+  const L = legal(hand, trick, t); if(L.length === 1) return L[0];
+  const master = c => { const s = suit(c), pw = power(c, t); for(let x = s * 8; x < s * 8 + 8; x++) if(!gone[x] && power(x, t) > pw) return false; return true; };
+  const cost = c => points(c, t) * 4 + (suit(c) === t ? 30 : 0) + power(c, t) % 100 / 10;
+  const low = a => a.reduce((b, c) => cost(c) < cost(b) ? c : b), fat = a => a.reduce((b, c) => points(c, t) - (suit(c) === t ? 15 : 0) > points(b, t) - (suit(b) === t ? 15 : 0) ? c : b);
+  if(!trick.length){
+    const mine = L.filter(c => suit(c) === t).length; let out = 0;
+    for(let x = t * 8; x < t * 8 + 8; x++) if(!gone[x]) out++;
+    out -= mine;
+    if(out && team(me) === callerTeam){ const m = L.find(c => suit(c) === t && master(c)); if(m !== undefined) return m; }
+    const m = L.filter(c => suit(c) !== t && master(c)); if(m.length) return fat(m);
+    if(out && team(me) === callerTeam && mine >= 3) return low(L.filter(c => suit(c) === t));
+    return low(L);
+  }
+  const b = best(trick, t), last = trick.length === 3;
+  if(team(b.p) === team(me) && (last || master(b.c))) return fat(L);
+  const win = L.filter(c => (suit(c) === suit(trick[0].c) || suit(c) === t) && power(c, t) > power(b.c, t));
+  if(win.length){
+    if(last) return fat(win);
+    const m = win.filter(master); return m.length ? low(m) : low(win);
+  }
+  return low(L);
+}
+function rollout(h, trick, turn, t, callerTeam, pts, won, dp, bp, gone, rnd){
+  let n = won[0] + won[1];
+  while(n < 8){
+    while(trick.length < 4){
+      let c;
+      if(rnd() < .06){ const L = legal(h[turn], trick, t); c = L[Math.floor(rnd() * L.length)]; }
+      else c = quick(h[turn], trick, t, turn, callerTeam, gone);
+      h[turn].splice(h[turn].indexOf(c), 1); gone[c] = 1; trick.push({ p: turn, c }); turn = next(turn);
+    }
+    turn = best(trick, t).p; const tm = team(turn);
+    for(const x of trick) pts[tm] += points(x.c, t);
+    won[tm]++; n++; trick = []; if(n === 8) pts[tm] += 10;
+  }
+  const f = settle(pts, won, dp, bp, callerTeam).final; return f[0] - f[1];
+}
+const LEVEL = { 1: { n: 0 }, 2: { n: 12 }, 3: { n: 400 } };
+const clock = () => typeof performance !== "undefined" ? performance.now() : Date.now();
+
+function chooseCard(V, level = 3, ms = 250, rnd = Math.random){
+  const t = V.trump, L = legal(V.hand, V.trick, t); if(L.length === 1) return L[0];
+  const D = deduce(V), gone = new Uint8Array(32), ct = team(V.caller), sign = team(V.me) ? -1 : 1;
+  for(const tr of V.done.concat([V.trick])) for(const x of tr) gone[x.c] = 1;
+  if(!LEVEL[level].n) return rnd() < .2 ? L[Math.floor(rnd() * L.length)] : quick(V.hand, V.trick, t, V.me, ct, gone);
+  const need = [0, 1, 2, 3].map(p => p === V.me ? 0 : 8 - V.done.length - (V.trick.some(x => x.p === p) ? 1 : 0));
+  const sum = L.map(() => 0), end = clock() + ms;
+  for(let i = 0; i < LEVEL[level].n && (i < 4 || clock() < end); i++){
+    const h = sample(V, D, need, rnd); if(!h) break;
+    const bp = [0, 0];
+    if(V.bela >= 0) bp[team(V.bela)] = 20;
+    else for(let p = 0; p < 4; p++) if(h[p].includes(t * 8 + 5) && h[p].includes(t * 8 + 6)) bp[team(p)] = 20;
+    L.forEach((c, k) => {
+      const hh = h.map(x => x.slice()), g = gone.slice();
+      hh[V.me].splice(hh[V.me].indexOf(c), 1); g[c] = 1;
+      sum[k] += sign * rollout(hh, V.trick.concat([{ p: V.me, c }]), next(V.me), t, ct, V.pts.slice(), V.won.slice(), V.declPts, bp, g, rnd);
+    });
+  }
+  let k = 0; const val = i => sum[i] - points(L[i], t) * 1e-3; for(let i = 1; i < L.length; i++) if(val(i) > val(k)) k = i;
+  return L[k];
+}
+/* Zvanje aduta: za svaku boju odigraj nasumična dijeljenja i vidi isplati li se. Vidi se samo prvih 6 karata. */
+const CALL_AT = 10;
+function chooseBid(hand, me, first, mustCall, level = 3, rnd = Math.random, callAt = CALL_AT){
+  if(level === 1){
+    const val = [0, 1, 2, 3].map(t => hand.reduce((s, c) => s + (suit(c) === t ? 8 + PT_TRUMP[rank(c)] : rank(c) === 7 ? 9 : 0), 0));
+    const t = val.indexOf(Math.max(...val)); return mustCall || val[t] >= 58 ? t : -1;
+  }
+  const N = level === 3 ? 90 : 25, V = { me, hand, caller: -1, trump: -1 }, seen = new Uint8Array(32), need = [8, 8, 8, 8], sum = [0, 0, 0, 0]; need[me] = 2;
+  for(const c of hand) seen[c] = 1;
+  const D = { no: Array.from({ length: 4 }, () => new Uint8Array(32)), seen, known: new Int8Array(32).fill(-1) };
+  for(let i = 0; i < N; i++){
+    const h = sample(V, D, need, rnd), decl = h.map(findDecl), w = declWinner(decl, first), dp = [0, 0];
+    if(w >= 0) dp[team(w)] = Math.min(300, sumDecl(decl, team(w)));
+    for(let t = 0; t < 4; t++){
+      if(!hand.some(c => suit(c) === t)){ sum[t] = -1e9; continue; }
+      const bp = [0, 0]; for(let p = 0; p < 4; p++) if(h[p].includes(t * 8 + 5) && h[p].includes(t * 8 + 6)) bp[team(p)] = 20;
+      sum[t] += (team(me) ? -1 : 1) * rollout(h.map(x => x.slice()), [], first, t, team(me), [0, 0], [0, 0], dp, bp, new Uint8Array(32), rnd);
+    }
+  }
+  const t = sum.indexOf(Math.max(...sum)); return mustCall || sum[t] / N > callAt ? t : -1;
+}
+
+const api = { SUITS, RANKS, suit, rank, team, next, points, power, cardName, best, legal, whyIllegal, findDecl, declWinner, sumDecl, settle,
+  newGame, deal, canPass, bid, declare, play, endTrick, nextDeal, view, deduce, chooseCard, chooseBid };
+if(typeof module !== "undefined") module.exports = api; else root.Bela = api;
+})(typeof self !== "undefined" ? self : this);
