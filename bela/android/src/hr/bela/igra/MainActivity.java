@@ -143,7 +143,7 @@ public class MainActivity extends Activity implements Hub.Events {
   @SuppressLint("PackageManagerGetSignatures")
   private boolean mine(File f, String v) throws PackageManager.NameNotFoundException {
     PackageInfo a = getPackageManager().getPackageArchiveInfo(f.getPath(), PackageManager.GET_SIGNATURES), me = getPackageManager().getPackageInfo(getPackageName(), PackageManager.GET_SIGNATURES);
-    return a != null && getPackageName().equals(a.packageName) && v.equals(a.versionName) && a.signatures != null && a.signatures.length > 0 && Arrays.equals(a.signatures, me.signatures);
+    return a != null && getPackageName().equals(a.packageName) && v.equals(a.versionName) && a.versionCode > me.versionCode && a.signatures != null && a.signatures.length > 0 && Arrays.equals(a.signatures, me.signatures);
   }
   /** Napredak za igru: 0–99 posto, 100 skinuto i provjereno, -1 nije uspjelo. */
   private void tell(final int run, final int n){

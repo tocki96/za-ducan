@@ -1,10 +1,11 @@
 /* Prikaz i tijek igre. Pravila su u engine.js, slike karata u cards.js. */
 {
-const VERSION = "2.3";                          // isti broj je u index.html, sw.js, verzija.json i AndroidManifest.xml (provjerava test.js)
+const VERSION = "2.4";                          // isti broj je u index.html, sw.js, verzija.json i AndroidManifest.xml (provjerava test.js)
 const $ = id => document.getElementById(id), B = Bela, KEY = "bela-igra-1", NETKEY = "bela-mreza-1", OPT = "bela-postavke-1";
 const load = k => { try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } };
 const store = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
 const O = Object.assign({ level: 3, speed: 2, target: 1001, deck: "h", size: 2, vol: 70, names: ["Ti", "Joža", "Barica", "Štef"] }, load(OPT));
+if(!B.LEVEL[O.level]) O.level = 3;               // težina iz neke druge verzije igre
 const save = () => store(OPT, O), esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const guest = () => Net.role === "guest", human = p => !p || (Net.role === "host" && !!Net.seat[p]);
 const raw = p => String(p && Net.role ? Net.name(p) : O.names[p]), N = p => esc(raw(p)), me = () => O.names[0] === "Ti";
