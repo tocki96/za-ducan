@@ -1,6 +1,6 @@
 /* Aplikacija radi i bez interneta. Stranica se uvijek prvo pokuša skinuti nova
    (da se vide popravci), a ako nema signala, otvori se spremljena kopija. */
-const CACHE = "bela-v11";
+const CACHE = "bela-v12";
 const FILES = ["./", "index.html", "engine.js", "cards.js", "net.js", "game.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png",
   "fonts/z500.woff2", "fonts/z500-ext.woff2", "fonts/z700.woff2", "fonts/z700-ext.woff2",
   ...[0, 1, 2, 3].map(n => `cards/boja${n}.webp`), ...[...Array(32).keys()].flatMap(n => [`cards/${n}.webp`, `cards/h/${n}.webp`])];   // kod svake izmjene povećaj broj u CACHE

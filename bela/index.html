@@ -66,6 +66,8 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round;strok
 .say{position:absolute;z-index:4;background:#04300fee;padding:6px 14px;font-size:21px;letter-spacing:.05em;width:max-content;max-width:230px;text-align:center}
 .s2{left:50%;top:15%;transform:translateX(-50%)}.s1{right:9%;top:40%}.s3{left:9%;top:40%}.s0{left:50%;bottom:calc(var(--hand) + 54px);transform:translateX(-50%)}
 
+#toast{position:absolute;z-index:6;left:214px;top:50px;background:var(--gold);color:var(--dark);padding:6px 16px;font-size:20px;border-radius:4px}
+
 /* poruka, gumbi, ruka */
 #act{position:absolute;z-index:5;left:50%;bottom:calc(var(--hand) + 4px);transform:translateX(-50%);background:#04300fe0;padding:5px 20px;text-align:center;width:max-content;max-width:96vw}
 #act.ask{padding:10px 16px 12px;background:#04300ff5}
@@ -117,11 +119,11 @@ dialog a{color:var(--gold)}
 
 @media(orientation:landscape) and (max-height:520px){#home{flex-direction:row;gap:5vw}#home .logo{width:36vw}}
 @media(orientation:landscape){#act:not(.ask):not(.bad){left:auto;right:8px;bottom:auto;top:60px;transform:none;padding:5px 14px}.n0{bottom:30px}}
-@media(max-width:760px) and (orientation:landscape){#bar>*{padding:0 9px;font-size:16px}#bar{left:196px}#deal i{display:none}#score div{min-width:80px;padding:2px 10px}}
+@media(max-width:760px) and (orientation:landscape){#bar>*{padding:0 9px;font-size:16px}#bar,#toast{left:196px}#deal i{display:none}#score div{min-width:80px;padding:2px 10px}}
 @media(orientation:portrait){
  #app{--cw:calc(min(calc((100vw - 34px)/4),14vh,118px)*var(--zh));--hand:calc(var(--cw)*(var(--r) + .86) + 14px);--bw:calc(min(66vw,46vh)*var(--z));--bh:calc(min(74vw,40vh)*var(--z));--ty:calc((100% - var(--hand))*.52 + 14px);--tw:calc(min(21vw,11.5vh)*var(--z));--tilt:30deg}
  .flat #app{--bh:calc(min(62vw,34vh)*var(--z))}
- #bar{left:0;right:0;top:92px}#bar #deal{position:absolute;left:188px;top:-88px;padding:3px 4px;min-height:0;flex-direction:column;gap:1px;font-size:14px;letter-spacing:0;max-width:calc(100vw - 306px);overflow:hidden}#deal i{display:none}#bar>*{flex:1;justify-content:center;padding:0 6px;font-size:16px;letter-spacing:.04em}
+ #toast{left:50%;top:142px;transform:translateX(-50%)}#bar{left:0;right:0;top:92px}#bar #deal{position:absolute;left:188px;top:-88px;padding:3px 4px;min-height:0;flex-direction:column;gap:1px;font-size:14px;letter-spacing:0;max-width:calc(100vw - 306px);overflow:hidden}#deal i{display:none}#bar>*{flex:1;justify-content:center;padding:0 6px;font-size:16px;letter-spacing:.04em}
  #hand{flex-wrap:wrap;align-content:flex-end;gap:0 6px}#hand .br{display:block;flex-basis:100%;height:0}
  #hand .r2{margin-top:calc(var(--cw)*(.86 - var(--r)))}
  #btn{flex-wrap:wrap}#btn button{flex:1 1 40%}#act.ask{width:94vw}
@@ -141,6 +143,7 @@ dialog a{color:var(--gold)}
   <div id="bar"><button id="last">ŠTIHOVI</button><button id="decls">ZVANJA</button><div id="tr"></div><div id="deal"></div></div>
   <div id="tools"><button id="snd" class="rnd" aria-label="Zvuk"></button><button id="menu" class="rnd x" aria-label="Izbornik"><svg class="i" viewBox="0 0 24 24"><path d="M7 3l10 18M17 3L7 21"/></svg></button></div>
   <main id="scene"><div id="plane"></div></main>
+  <div id="toast" role="status" hidden></div>
   <div id="says"></div>
   <section id="act"><p id="msg" aria-live="polite"></p><div id="btn"></div></section>
   <section id="hand" aria-label="Tvoje karte"></section>

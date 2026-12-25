@@ -92,9 +92,13 @@ function render(){
   else if(S.phase === "trick") m = w ? w > 0 ? N(w) + " nosi štih." : "…" : "Nosiš štih.";
   $("msg").innerHTML = m; $("msg").className = warn ? "bad" : ""; $("btn").innerHTML = b; $("act").className = b ? "ask" : warn ? "bad" : ""; $("act").hidden = !m;
 }
+/* Kratka obavijest koja ne zaustavlja igru. */
+let note = "", noteT = 0;
+function toast(){ $("toast").textContent = "Nema zvanja"; $("toast").hidden = false; clearTimeout(noteT); noteT = setTimeout(() => { $("toast").hidden = true; }, 6000); }
 function show(snd){                               // prikaži ovdje i javi svima za stolom
   const f = fresh; if(snd) sound(snd); keep(); render();
-  if(Net.role === "host") Net.push(S, { says, win: showWin, fresh: f, hold, snd });
+  if(Net.role === "host") Net.push(S, { says, win: showWin, fresh: f, hold, snd, note });
+  if(note){ note = ""; toast(); }
 }
 function step(snd){
   clearTimeout(timer); if(!playing) return;
@@ -128,6 +132,7 @@ function tellDecl(yes){
   if(guest()) return ask({ k: "decl", y: yes });
   const p = S.turn; B.declare(S, yes); let snd;
   if(S.decl[p].length){ says[p] = { k: "decl", d: S.decl[p].map(d => [d.name, d.v]) }; snd = "call"; }
+  if(S.phase === "play" && S.declW < 0) note = "none";
   if(S.phase !== "play" || S.declW < 0) return step(snd);
   pause("decl", 0, snd);
 }
@@ -180,7 +185,7 @@ function home(){
   S = usable(load(KEY));
   $("nav").innerHTML = (S ? item("resume", svg("go"), S.counted ? `NASTAVI MEČ <small>${S.match[0]} : ${S.match[1]}</small>` : `NASTAVI IGRU <small>${S.scores[0]} : ${S.scores[1]}</small>`) : "") + item(S ? "new" : "yes", svg("club"), "NOVA IGRA") + item("net", svg("ppl"), "IGRA S PRIJATELJIMA") + item("set", svg("gear"), "POSTAVKE") + item("rules", svg("book"), "PRAVILA");
 }
-function start(){ playing = true; askBela = -1; says = {}; warn = ""; showWin = false; hold = null; sent = false; $("home").hidden = $("set").hidden = true; step(); }
+function start(){ playing = true; note = ""; $("toast").hidden = true; askBela = -1; says = {}; warn = ""; showWin = false; hold = null; sent = false; $("home").hidden = $("set").hidden = true; step(); }
 /* Postavke: dodir na redak mijenja vrijednost. */
 const CYC = {
   deck: ["KARTE", () => `<img src="${Cards.SETS[O.deck].dir}20.webp" alt="">`, Object.entries(Cards.SETS).map(([k, s]) => [k, s.name.toUpperCase()])],
@@ -266,7 +271,7 @@ Net.init({
   state(m, back){                                       // gost: novo stanje stola
     S = m.S; says = m.says; showWin = m.win; fresh = m.fresh; hold = m.hold; sent = false; askBela = -1;
     if(back){ playing = true; onClose = null; if($("dlg").open) $("dlg").close(); $("home").hidden = $("set").hidden = true; }
-    if(m.snd) sound(m.snd); step();
+    if(m.snd) sound(m.snd); if(m.note) toast(); step();
   }
 });
 look(); home();
