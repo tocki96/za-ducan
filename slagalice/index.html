@@ -48,12 +48,17 @@ button{background:none;border:0;padding:0;cursor:pointer;touch-action:manipulati
 #nova>div{max-width:620px;margin:auto}
 h1{font-size:30px;margin:0 0 14px}h2{font-size:18px;margin:22px 0 8px}
 #slike{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
-#slike button{border:3px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel);text-align:left}
-#slike button[aria-pressed=true]{border-color:var(--ist)}
+#slike button,#moja button{border:3px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel);text-align:left}
+#slike button[aria-pressed=true],#moja button[aria-pressed=true]{border-color:var(--ist)}
 #slike canvas{width:100%;aspect-ratio:1.6;display:block;background:var(--line)}
-#slike [data-k="0"]{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:12px}
-#slike [data-k="0"] canvas{width:112px;height:70px;flex:none;border-radius:8px}
-#slike [data-k="0"] span{padding:0;font-size:17px}#slike small{display:block;color:var(--soft);font-weight:500;font-size:14px}
+#moja [data-k="0"]{width:100%;display:flex;align-items:center;gap:14px;padding:12px}
+#moja [data-k="0"] canvas{width:112px;height:70px;flex:none;border-radius:8px}
+#moja [data-k="0"] span{padding:0;font-size:17px}#moja small{display:block;color:var(--soft);font-weight:500;font-size:14px}
+#motivi{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 10px}
+#motivi button{background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:8px 13px;font-size:15px}
+#motivi button[aria-pressed=true]{border-color:var(--ist);color:var(--ist)}
+#slike img{width:100%;aspect-ratio:1.6;object-fit:cover;display:block;background:var(--line)}
+#slike small.autor{display:block;color:var(--soft);font-weight:500;font-size:12.5px;line-height:1.25}
 #slike span{display:block;padding:5px 10px 7px;font-size:15px}
 #brojevi,#rezovi,#nacini{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
 #brojevi button,#rezovi button,#nacini button{background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:11px 0;font-variant-numeric:tabular-nums}
@@ -62,6 +67,7 @@ h1{font-size:30px;margin:0 0 14px}h2{font-size:18px;margin:22px 0 8px}
 label{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 input[type=number]{width:130px;background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:9px 12px;font-size:17px;user-select:text;-webkit-user-select:text}
 #opis{color:var(--soft);min-height:4.2em;font-weight:500}#opis b{color:var(--ist)}
+#nova a{color:var(--ist)}
 .glavni{display:block;width:100%;background:var(--ist);color:#1b1b1b;border-radius:12px;padding:14px;font-size:19px;font-weight:700;margin-bottom:10px}
 .drugi{display:block;width:100%;background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
 </style>
@@ -84,7 +90,7 @@ input[type=number]{width:130px;background:var(--panel);border:2px solid var(--li
 <div id="nova"><div>
   <h1>Slagalice</h1>
   <button class="glavni" id="bNastavi" hidden></button>
-  <h2>Slika</h2><div id="slike"></div>
+  <h2>Slika</h2><div id="moja"></div><div id="motivi"></div><div id="slike"></div>
   <div id="rezolucija" hidden><h2>Rezolucija slike</h2><div id="rezovi"></div></div>
   <h2>Koliko puzli</h2>
   <label>Upiši broj <input type="number" id="broj" min="12" max="10000" inputmode="numeric" value="500"></label>
@@ -92,8 +98,9 @@ input[type=number]{width:130px;background:var(--panel);border:2px solid var(--li
   <div id="nacin" hidden><h2>Kako slažeš</h2><div id="nacini"></div></div>
   <p id="opis"></p>
   <button class="glavni" id="bPocni">Počni</button>
+  <p><a href="slike/IZVORI.txt">Autori i licence slika</a></p>
   <input type="file" id="datoteka" accept="image/*" hidden>
 </div></div>
-<script src="logika.js?v=1.3"></script><script src="slike.js?v=1.3"></script><script src="igra.js?v=1.3"></script>
+<script src="logika.js?v=1.4"></script><script src="slike.js?v=1.4"></script><script src="galerija.js?v=1.4"></script><script src="igra.js?v=1.4"></script>
 </body>
 </html>

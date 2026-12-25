@@ -17,6 +17,7 @@ Igra preko Bluetootha radi samo u Android aplikaciji `bela/Bela.apk` (izvor u `b
 U mapi `slagalice/` je zasebna aplikacija: slagalice do 10 000 puzli (adresa stranice + `slagalice/`), sa svojom ikonom i `sw.js`.
 Dijelove i ugrađene slike računa grafički procesor (WebGL 2, `slike.js`), pa su oštri i kod najvećeg broja. Vlastita fotografija se smanji na odabranu rezoluciju (najviše 8192 točke po duljoj stranici, nikad se ne povećava) i malo obreže da dijelovi budu kvadratni; kod puno dijelova bude mutna.
 Od 250 puzli može se slagati odjednom ili po dijelovima (rub, pa polja mreže); svaki dio ima svoj plato s puzlama. Gumb Skupi zbije nespojene puzle u jednu hrpu ispod okvira.
+Slike po motivima su u `slagalice/slike/` (popis u `galerija.js`, autori i licence u `slike/IZVORI.txt`); skidaju se tek kad se odaberu, pa se započeta sprema na uređaj.
 Provjera pravila: `node slagalice/test.js`. Kod svake izmjene povećaj broj verzije u `sw.js` i `index.html`. Sprema se jedna započeta slagalica, samo na uređaju.
 
 ## Instalacija na mobitel

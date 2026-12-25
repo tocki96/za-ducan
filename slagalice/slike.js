@@ -98,6 +98,61 @@ vec3 pic(vec2 p, float w){                       // mramor: iskrivljene pruge bo
   col = mix(col, vec3(.05, .16, .30), smoothstep(.45, .75, r.x) * .75); col = mix(col, vec3(.97, .90, .74), smoothstep(.57, .74, r.y) * .8);
   float v = abs(fract(f * 14.) - .5) * 2.; return col * (.72 + .5 * mix(.5, v, smoothstep(.02, .004, w)));
 }
+#elif KIND == 5
+vec3 zvij(vec2 p, float w, float sc, float gust, uint u){ vec2 q = p * sc; ivec2 b = ivec2(floor(q - .5)); vec3 s = vec3(0); float pw = w * sc;
+  for(int j = 0; j < 4; j++){ ivec2 i = b + ivec2(j & 1, j >> 1); if(h1(i, u) > gust) continue; vec2 d = q - vec2(i) - .25 - .5 * vec2(h1(i, u + 1u), h1(i, u + 2u)); float r = length(d), R = .025 + .09 * pow(h1(i, u + 3u), 3.);
+    float t = h1(i, u + 4u); vec3 c = t < .3 ? vec3(1., .78, .55) : t < .6 ? vec3(.68, .82, 1.) : vec3(1.);
+    s += c * (smoothstep(R + pw, R * .4, r) + .5 * R * R / (r * r + R * .1) * smoothstep(.5, .1, r) + .7 * R * smoothstep(.4, 0., r) * (exp(-abs(d.x) * 60.) + exp(-abs(d.y) * 60.))) * smoothstep(2., .4, pw); }
+  return s; }
+vec3 pic(vec2 p, float w){                       // svemir: maglica i zvijezde
+  vec2 q = p * 2.6 + vec2(fbm(p * 3., w * 3., 7, 1u), fbm(p * 3. + 9., w * 3., 7, 2u)) * 1.9;
+  float a = fbm(q, w * 8., 9, 3u), b = fbm(q * 1.7 + 4., w * 14., 9, 4u), c = fbm(q * 3.1 + 8., w * 25., 8, 5u), e = fbm(p * 90., w * 90., 5, 6u);
+  vec3 col = vec3(.03, .035, .09) + vec3(.10, .20, .52) * smoothstep(.35, .75, a) * 1.3;
+  col += vec3(.85, .16, .42) * smoothstep(.45, .8, b) * 1.4 + vec3(.05, .62, .62) * smoothstep(.52, .8, c) * smoothstep(.65, .35, b) * 1.3 + vec3(1., .62, .25) * pow(smoothstep(.42, .85, a * .6 + b * .5), 2.) * 1.5;
+  col *= 1. - .75 * smoothstep(.5, .68, fbm(q * 2.3 + 20., w * 20., 9, 7u)); col *= .72 + .56 * e;
+  return 1. - exp(-1.5 * (col + zvij(p, w, 9., .5, 20u) + zvij(p, w, 32., .6, 30u) + zvij(p, w, 110., .55, 40u) * .8));
+}
+#elif KIND == 6
+vec3 pic(vec2 p, float w){                       // mandala: prstenovi latica, svaki drugih boja
+  vec2 d = p - vec2(.8, .5); float r = length(d), a = atan(d.y, d.x), sir = .052, k = floor(r / sir), f = fract(r / sir), aa = w / sir * 1.2; int ki = int(k);
+  float n = floor(4. + k * 3.) * 2., x = a / 6.2832 * n + .5 * mod(k, 2.); int id = int(mod(floor(x), n)); float g = fract(x) - .5, tip = h1(ivec2(ki, 0), 1u), h = fract(h1(ivec2(ki, 1), 1u) * .35 + k * .19);
+  vec3 A = pal(h, vec3(.52, .40, .42), vec3(.42, .34, .36), vec3(0., .33, .62)), B = pal(h + .42, vec3(.62, .52, .48), vec3(.36, .32, .34), vec3(0., .30, .58)), C = pal(h + .2, vec3(.35, .28, .36), vec3(.28, .22, .28), vec3(.1, .4, .7));
+  float ga = n * w / 6.2832 / max(r, .01) + .004, ob = tip < .4 ? .47 * sqrt(max(0., 1. - pow(abs(f * 2. - 1.), 2.4))) : tip < .7 ? .48 * (1. - f) + .01 : .47 * sqrt(max(0., f * (2. - f)) * (1. - pow(f, 6.)));
+  float s = ob - abs(g); vec3 col = mix(C * (.7 + .5 * f), A * (.75 + .5 * f), smoothstep(-ga, ga, s));
+  col = mix(col, B, smoothstep(-ga, ga, s - .09) * .9); col = mix(col, A * .55, smoothstep(-ga, ga, s - .17)); 
+  vec2 tk = vec2(g / n * 6.2832 * r / sir, f - .5); float td = length(tk) - .10; col = mix(col, vec3(.98, .90, .72), smoothstep(aa, -aa, td)); col = mix(col, B * .5, smoothstep(aa, -aa, td + .05));
+  float zr = abs(fract(x * 2.) - .5) * sir / n * 3.14 * r / sir; float rub = min(f, 1. - f); col = mix(vec3(.97, .86, .60) * (.8 + .3 * sin(x * 25.)), col, smoothstep(.035, .035 + aa, rub));
+  col *= .84 + .32 * fbm(p * 130., w * 130., 6, 9u); col *= 1. + .14 * sin(f * 60. + g * 20.) * smoothstep(.12, .02, aa);
+  return col * (1.08 - .35 * r);
+}
+#elif KIND == 7
+vec3 pic(vec2 p, float w){                       // pokrivač od krpica: svaki kvadrat drugi uzorak i tkanina
+  vec2 q = p * 10.; ivec2 i = ivec2(floor(q)); vec2 f = fract(q) - .5; float pw = w * 10., tip = h1(i, 1u) * 6., b = h1(i, 2u);
+  vec3 A = pal(b, vec3(.55, .42, .42), vec3(.38, .30, .32), vec3(0., .30, .60)), B = mix(vec3(.96, .92, .84), pal(b + .35 + .3 * h1(i, 3u), vec3(.50, .45, .45), vec3(.36, .32, .34), vec3(0., .30, .60)), .55 + .45 * step(.4, h1(i, 4u))), D = A * .45;
+  float s, n = 3. + floor(h1(i, 5u) * 4.); if(h1(i, 6u) < .5) f = f.yx; vec2 g = fract(f * n) - .5; float gp = pw * n; vec3 col = B;
+  if(tip < 1.){ s = abs(f.x) + abs(f.y) - .5; float t = max(abs(f.x), abs(f.y)) - .25; col = mix(A, B, smoothstep(-pw, pw, s)); col = mix(D, col, smoothstep(-pw, pw, t)); col = mix(B, col, smoothstep(-pw, pw, abs(f.x) + abs(f.y) - .22)); }
+  else if(tip < 2.){ col = mix(A, B, smoothstep(-gp, gp, length(g) - .3)); col = mix(D, col, smoothstep(-gp, gp, length(g) - .13)); }
+  else if(tip < 3.){ float a = atan(f.y, f.x), r = length(f), e = .28 + .15 * cos(a * 8.); col = mix(A, B, smoothstep(-pw, pw, r - e)); col = mix(D, col, smoothstep(-pw, pw, r - e * .55)); col = mix(B, col, smoothstep(-pw, pw, r - .08)); }
+  else if(tip < 4.){ float t = abs(fract((f.x + f.y) * n) - .5) - .25; col = mix(A, B, smoothstep(-gp, gp, t)); col = mix(D, col, smoothstep(-gp, gp, abs(t + .18) - .03)); }
+  else if(tip < 5.){ vec2 v = abs(g); col = mix(A, B, smoothstep(-gp, gp, v.x + v.y - .42)); col = mix(D, col, smoothstep(-gp, gp, min(v.x, v.y) + .0 - .06 + step(.42, v.x + v.y))); }
+  else { float t = max(abs(f.x), abs(f.y)) * 2. * n; col = mix(mix(A, D, step(.6, h1(ivec2(int(t), i.x), 7u))), B, smoothstep(.5 - gp * 2., .5 + gp * 2., abs(fract(t) - .5) * 2.)); }
+  float tk = smoothstep(.02, .006, w * 6.); vec2 z = p * 700.; col *= mix(1., .86 + .14 * (sin(z.x * 2.) * sin(z.y * 2.)) + .1, smoothstep(.9, .3, w * 700. * .7));
+  vec2 e = .5 - abs(fract(q) - .5); float ru = min(e.x, e.y), uz = e.x < e.y ? q.y : q.x; col *= .62 + .38 * smoothstep(0., .07, ru);
+  col = mix(col, vec3(.98, .96, .90), smoothstep(pw, -pw, abs(ru - .075) - .009) * smoothstep(.25, .35, abs(fract(uz * 14.) - .5) + .02));
+  return col * (.80 + .4 * fbm(p * 24., w * 24., 7, 8u));
+}
+#elif KIND == 8
+vec3 pic(vec2 p, float w){                       // valovi: japanske ljuske koje mijenjaju boju preko slike
+  float sc = 15.; vec2 q = p * vec2(sc, sc * 2.); float pw = w * sc; vec3 col = vec3(0); float reg = fbm(p * 2.6, w * 3., 5, 1u);
+  for(int k = 0; k < 4; k++){                    // ljuske odozdo prekrivaju gornje
+    float red = floor(q.y) + 2. - float(k), pom = .5 * mod(red, 2.), cx = floor(q.x + pom) + .5 - pom; vec2 d = vec2(q.x - cx, (q.y - red - 0.) * .5); float r = length(d); if(r > .5 + pw) continue;
+    ivec2 id = ivec2(int(floor(cx * 2.)), int(red)); float h = reg * 1.7 + h1(id, 2u) * .22 + p.y * .35; vec3 A = pal(h, vec3(.48, .46, .52), vec3(.42, .32, .34), vec3(.02, .22, .42)), B = mix(vec3(.97, .94, .86), A, .12), D = A * .35;
+    float n = 4. + floor(h1(id, 3u) * 3.), t = r * 2. * n; vec3 c = mix(mod(floor(t), 2.) < 1. ? A : B, .5 * (A + B), smoothstep(.3, 1., pw * n)); if(h1(id, 4u) < .3 && floor(t) == n - 2.) c = D;
+    float an = atan(d.x, -d.y); if(h1(id, 5u) < .4 && floor(t) == n - 1.) c = mix(c, D, smoothstep(.1, -.1, cos(an * 26.)) * smoothstep(.3, .1, pw * 4.));
+    c = mix(c, D, smoothstep(.04, .0, abs(fract(t + .5) - .5) / n) * .6); c *= .8 + .45 * fbm(vec2(an * 9., r * 60.) + vec2(id), pw * 60., 5, 6u); c *= 1. - .3 * smoothstep(.3, .5, r);
+    return c * (.86 + .25 * fbm(p * 90., w * 90., 5, 7u)); }
+  return col;
+}
 #endif
 vec3 image(vec2 g, float ppu){                   // g: mjesto na slici u dijelovima, ppu: točaka ekrana po dijelu
 #if KIND == 0

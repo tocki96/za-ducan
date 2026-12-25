@@ -1,7 +1,7 @@
 /* Aplikacija radi i bez interneta. Stranica se uvijek prvo pokuša skinuti nova
    (da se vide popravci), a ako nema signala, otvori se spremljena kopija. */
-const V = "1.3", CACHE = "slagalice-" + V;       // kod svake izmjene povećaj broj verzije
-const FILES = ["./", "index.html", ...["logika", "slike", "igra"].map(f => `${f}.js?v=${V}`), "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
+const V = "1.4", CACHE = "slagalice-" + V;       // kod svake izmjene povećaj broj verzije
+const FILES = ["./", "index.html", ...["logika", "slike", "galerija", "igra"].map(f => `${f}.js?v=${V}`), "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting()));
@@ -24,5 +24,9 @@ self.addEventListener("fetch", e => {
     })());
     return;
   }
-  e.respondWith(caches.match(req).then(hit => hit || fetch(req)));
+  e.respondWith(caches.match(req).then(async hit => {
+    if(hit) return hit; const res = await fetch(req);
+    if(res.ok && req.url.includes("/slike/m/")){ const c = await caches.open(CACHE); c.put(req, res.clone()).catch(() => {}); }      // sličice ostaju i bez interneta
+    return res;
+  }));
 });

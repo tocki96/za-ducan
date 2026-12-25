@@ -50,5 +50,9 @@ for(const [parts, s] of [[1, 0], [4, 0], [4, 2]]){
   A.deepEqual(Slagalica.load(structuredClone(p.save())).sections[s], p.sections[s]);
 }
 // ista verzija svugdje
-const f = n => fs.readFileSync(__dirname + "/" + n, "utf8"), v = f("sw.js").match(/V = "([\d.]+)"/)[1]; A.equal(f("index.html").split("?v=" + v).length, 4, "verzija u index.html i sw.js");
+const f = n => fs.readFileSync(__dirname + "/" + n, "utf8"), v = f("sw.js").match(/V = "([\d.]+)"/)[1]; A.equal(f("index.html").split("?v=" + v).length, 5, "verzija u index.html i sw.js");
+// svaka slika iz galerije ima datoteku, sličicu i navedenu licencu
+global.window = {}; require("./galerija.js"); const iz = f("slike/IZVORI.txt"); A(window.GALERIJA.length > 20);
+for(const g of window.GALERIJA){ for(const d of ["", "m/"]) A(fs.existsSync(`${__dirname}/slike/${d}${g.id}.webp`), g.id); A(iz.includes(g.id + ".webp"), g.id); }
+A.equal(new Set(window.GALERIJA.map(g => g.id)).size, window.GALERIJA.length);
 console.log("sve u redu");
