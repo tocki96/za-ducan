@@ -7,7 +7,7 @@ const leg = (h, t, a) => B.legal(cs(h), t ? tr(t) : [], a).sort((x, y) => x - y)
 // poštivanje boje, übanje, sječa
 eq(leg("H 7,H A,B 9", "H K", 1), "H A");
 eq(leg("H 7,H Q,B 9", "H K", 1), "H 7,H Q");
-eq(leg("H 7,H A,B 9", "H K,B 7", 1), "H 7,H A");            // već sječeno: ne mora übati
+eq(leg("H 7,H A,B 9", "H K,B 7", 1), "H 7,H A");            // već sječeno: ne mora jačom
 eq(leg("B 7,B D,Z A", "H K", 1), "B 7,B D");                 // nema boje: mora sjeći
 eq(leg("B 7,B D,Z A", "H K,B 9", 1), "B D");                 // i to jače
 eq(leg("B 7,B 8,Z A", "H K,B 9", 1), "B 7,B 8");             // ne može jače: svejedno adut
@@ -25,12 +25,24 @@ assert.deepStrictEqual(d("H 7,H 8,H 9,H 10,H D,H Q,H K,H A"), [1001]);
 const D = a => a.map(x => x ? B.findDecl(cs(x)) : []);
 assert.strictEqual(B.declWinner(D(["H 7,H 8,H 9", "", "B 7,B 8,B 9", ""]), 2), 2);         // isto: prvi na redu
 assert.strictEqual(B.declWinner(D(["H 7,H 8,H 9", "Z 8,Z 9,Z 10", "", ""]), 0), 1);        // viša terca
+// Štef (3) i ja (0) imamo 7-8-9: vrijedi onaj koji je prije na redu; viša terca pobjeđuje bez obzira na red
+const decls = (dealer, h) => { const S = B.newGame(1001, dealer); Object.assign(S, { phase: "declare", trump: 3, turn: S.first, asked: 0, hands: h.map(cs) }); for(let i = 0; i < 4; i++) B.declare(S, true); return S; };
+const same = ["H 7,H 8,H 9", "Ž 7", "Ž 8", "B 7,B 8,B 9"];
+let q = decls(1, same); assert.strictEqual(q.declW, 3); assert.deepStrictEqual(q.declO, { p: 0, same: true });      // miješa Joža: red je Barica, Štef, ja
+q = decls(3, same); assert.strictEqual(q.declW, 0); assert.deepStrictEqual(q.declO, { p: 3, same: true });          // miješa Štef: ja sam prvi
+q = decls(1, ["H 8,H 9,H 10", "Ž 7", "Ž 8", "B 7,B 8,B 9"]); assert.strictEqual(q.declW, 0); assert.deepStrictEqual(q.declO, { p: 3, same: false });
+q = decls(1, ["H 7,H 8,H 9,H 10", "Ž 7", "Ž 8", "B D,B Q,B K"]); assert.strictEqual(q.declW, 0); assert.strictEqual(q.declO, null);
+q = decls(1, ["H 7,H 8,H 9", "Ž 7", "B Q,B K,B A", "Z 8,Z 9,Z 10"]); assert.strictEqual(q.declW, 2); assert.strictEqual(B.sumDecl(q.decl, 0), 40);   // partnerovo najjače nosi i moje
 // bodovanje
 let r = B.settle([82, 80], [4, 4], [0, 0], [0, 0], 0); assert.deepStrictEqual(r.final, [82, 80]);
 r = B.settle([81, 81], [4, 4], [0, 0], [0, 0], 0); assert.deepStrictEqual(r.final, [0, 162]);       // jednako = pad
 r = B.settle([90, 72], [4, 4], [0, 20], [0, 0], 0); assert.deepStrictEqual(r.final, [0, 182]);
 r = B.settle([162, 0], [8, 0], [0, 20], [20, 0], 0); assert.deepStrictEqual(r.final, [292, 0]);     // štiglja nosi sve
 r = B.settle([0, 162], [0, 8], [200, 0], [0, 0], 0); assert.deepStrictEqual(r.final, [0, 452]);     // zvanja bez štiha ne spašavaju
+// meč: do tri, a od 2:2 na dvije razlike
+for(const [a, b, o] of [[0, 0, 0], [2, 0, 0], [2, 1, 0], [2, 2, 0], [3, 0, 1], [3, 1, 1], [1, 3, 1], [3, 2, 0], [2, 3, 0], [4, 2, 1], [2, 4, 1], [3, 3, 0], [4, 3, 0], [5, 3, 1], [4, 4, 0], [4, 6, 1]]) assert.strictEqual(B.matchOver([a, b]), !!o, `${a}:${b}`);
+let g1 = B.newGame(1001, 3, [2, 2]), g2 = B.nextGame(g1, 701); assert.deepStrictEqual([g2.match, g2.dealer, g2.target, g2.scores], [[2, 2], 0, 701, [0, 0]]); g2.match[0]++; assert.deepStrictEqual(g1.match, [2, 2]);
+g1.match = [4, 2]; assert.deepStrictEqual(B.nextGame(g1, 1001).match, [0, 0]);
 // bodovi u špilu
 for(let t = 0; t < 4; t++) assert.strictEqual([...Array(32).keys()].reduce((s, c) => s + B.points(c, t), 0), 152);
 
@@ -43,14 +55,15 @@ for(const call of [true, false]){
 }
 // mreža: svako mjesto dobiva okrenut stol, bez tuđih karata, i iz njega vidi iste dopuštene poteze
 for(let g = 0; g < 12; g++){
-  const S = B.newGame(301, g & 3);
+  const S = B.newGame(301, g & 3, [2, 1]);
   for(let n = 0; n < 4000 && S.phase !== "over"; n++){
     for(let k = 0; k < 4; k++){
       const V = B.seatView(S, k), txt = JSON.stringify(V), D = p => (p + k) & 3;
       assert.deepStrictEqual(V.hands[0], S.hands[k]); assert(V.hands.slice(1).concat(V.talon).every(h => h.every(c => c === -1)));
       assert.strictEqual(V.hands[1].length, S.hands[D(1)].length); assert.strictEqual(D(V.turn), S.turn); assert.strictEqual(D(V.dealer), S.dealer);
-      assert.strictEqual(V.scores[0], S.scores[k & 1]); assert.strictEqual(V.pts[1], S.pts[1 - (k & 1)]); assert(!("original" in V) && txt.length < 12000);
+      assert.strictEqual(V.scores[0], S.scores[k & 1]); assert.strictEqual(V.match[0], S.match[k & 1]); assert.strictEqual(V.pts[1], S.pts[1 - (k & 1)]); assert(!("original" in V) && txt.length < 12000);
       const open = new Set(V.hands[0].concat(V.trick.map(x => x.c), V.done.flat().map(x => x.c), V.decl.flat().flatMap(d => d.cards)));
+      const own = S.done.filter(t => B.team(B.best(t, S.trump).p) === B.team(k)); assert.deepStrictEqual(V.done.map(t => t.map(x => x.c)), own.map(t => t.map(x => x.c)));   // samo svoji štihovi
       const hid = S.hands.flatMap((h, p) => p === k || (S.declW >= 0 && B.team(p) === B.team(S.declW)) ? [] : h); assert(hid.every(c => !open.has(c)));
       if(S.phase === "over") assert.strictEqual(V.winner, S.winner ^ (k & 1));
       if(S.phase === "play" && S.turn === k){ assert.deepStrictEqual(B.legal(V.hands[0], V.trick, V.trump).sort(), B.legal(S.hands[k], S.trick, S.trump).sort());
@@ -67,6 +80,11 @@ for(let g = 0; g < 12; g++){
 const mus = (h, o) => Array.from({ length: 15 }, () => B.chooseCard(Object.assign({ me: 2, hand: cs(h), trump: 0, caller: 0, forced: true, trick: [], done: [], pts: [0, 0], won: [0, 0], bela: -1, shown: [], declPts: [0, 0] }, o), 1));
 assert(mus("H 9,H 7,B 7,B 8,Z 7,Z 8,Ž 7,Ž 9").every(c => c !== C("H 9")));
 assert(mus("H 9,H 7,H 8,H 10,H Q,H K,H A,Ž 9").every(c => c !== C("H 9")));
+assert(mus("H 8,H 7,B 7,B 8,Z 7,Z 8,Ž 7,Ž 9").every(c => c >> 3));                                          // na mus ne podigrava ni mali adut
+const jack = { shown: [{ p: 0, cards: cs("H 10,H D,H Q") }, { p: 2, cards: [] }], declPts: [20, 0] };
+assert(mus("H 8,H 7,B 7,B 8,Z 7,Z 8,Ž 7,Ž 9", jack).every(c => c >> 3 === 0));                               // osim ako je partner pokazao zvanje s dečkom aduta
+assert(mus("H 8,H 7,B 7,B 8,Z 7,Z 8,Ž 7,Ž 9", { shown: [{ p: 0, cards: cs("H Q,H K,H A") }] }).every(c => c >> 3));   // zvanje bez dečka nije dovoljno
+assert(mus("H 8,H 9,B A,B 8,Z A,Z 8,Ž 7,Ž 9", { forced: false }).every(c => c === C("H 8")));                // zvao sam od sebe: podigraj, ali ne devetkom
 assert(mus("H D,H 7,B 7,B A,Z 7,Z 8,Ž 7,Ž 9").every(c => c === C("H D")));
 
 // zove i bez dečka i devetke: aduti uz asa, zvanje ili par asova
