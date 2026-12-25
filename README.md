@@ -9,6 +9,7 @@ Popis za kupovinu za mobitel, s vrlo velikim slovima i jakim kontrastom.
 ## Bela
 U mapi `bela/` je zasebna aplikacija: kartaška igra bela protiv računala (adresa stranice + `bela/`), sa svojom ikonom i `sw.js`.
 Provjera pravila: `node bela/test.js`. Kod svake izmjene igre povećaj broj u `CACHE` u `bela/sw.js`.
+Igra s prijateljima preko interneta (`bela/inet.js`) radi u pregledniku i u aplikaciji: šifrirane poruke idu preko javnih MQTT posrednika, bez vlastitog poslužitelja. `bela/Bela.mobileconfig` je iPhone profil koji samo stavlja ikonu igre na početni zaslon.
 Igra preko Bluetootha radi samo u Android aplikaciji `bela/Bela.apk` (izvor u `bela/android/`, slaže se s `bela/android/izradi.sh`). Kod svake izmjene igre APK treba ponovno složiti i povećati `versionCode`. Ključ za potpis nije u repozitoriju.
 
 ## Instalacija na mobitel

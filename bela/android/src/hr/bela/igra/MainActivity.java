@@ -120,6 +120,10 @@ public class MainActivity extends Activity implements Hub.Events {
     @JavascriptInterface public void stop(){ ui(new Runnable(){ @Override public void run(){ stopAll(); } }); }
     @JavascriptInterface public void send(int id, String text){ hub.send(id, text); }
     @JavascriptInterface public void drop(int id){ hub.drop(id); }
+    /** Poziv za stol preko interneta: otvori izbor kome ga poslati. */
+    @JavascriptInterface public void share(final String t){ ui(new Runnable(){ @Override public void run(){
+      startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t), null));
+    } }); }
   }
   private void ui(Runnable r){ runOnUiThread(r); }
 

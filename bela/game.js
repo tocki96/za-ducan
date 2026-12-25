@@ -1,6 +1,6 @@
 /* Prikaz i tijek igre. Pravila su u engine.js, slike karata u cards.js. */
 {
-const VERSION = "2.0";                          // isti broj je u index.html, sw.js, verzija.json i AndroidManifest.xml (provjerava test.js)
+const VERSION = "2.1";                          // isti broj je u index.html, sw.js, verzija.json i AndroidManifest.xml (provjerava test.js)
 const $ = id => document.getElementById(id), B = Bela, KEY = "bela-igra-1", NETKEY = "bela-mreza-1", OPT = "bela-postavke-1";
 const load = k => { try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } };
 const store = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
@@ -94,11 +94,11 @@ function render(){
 }
 /* Kratka obavijest koja ne zaustavlja igru. */
 let note = "", noteT = 0;
-function toast(){ $("toast").textContent = "Nema zvanja"; $("toast").hidden = false; clearTimeout(noteT); noteT = setTimeout(() => { $("toast").hidden = true; }, 6000); }
+function toast(t){ $("toast").textContent = t; $("toast").hidden = false; clearTimeout(noteT); noteT = setTimeout(() => { $("toast").hidden = true; }, 6000); }
 function show(snd){                               // prikaži ovdje i javi svima za stolom
   const f = fresh; if(snd) sound(snd); keep(); render();
   if(Net.role === "host") Net.push(S, { says, win: showWin, fresh: f, hold, snd, note });
-  if(note){ note = ""; toast(); }
+  if(note){ note = ""; toast("Nema zvanja"); }
 }
 function step(snd){
   clearTimeout(timer); if(!playing) return;
@@ -201,7 +201,7 @@ function home(){
   S = usable(load(KEY));
   $("fan").innerHTML = [7, 23, 15, 31].map((c, i) => Cards.face(c).replace("<img", `<img style="--a:${i * 12 - 18}deg;--y:${[.16, 0, 0, .16][i]}"`)).join("");
   $("ver").textContent = `Verzija ${VERSION}`;
-  $("nav").innerHTML = (S ? S.counted ? item("resume", "Nastavi meč", `${S.match[0]} : ${S.match[1]}`) : item("resume", "Nastavi igru", `${S.scores[0]} : ${S.scores[1]}`) : "") + item("new", "Nova igra") + item("net", "Igra s prijateljima") + item("set", "Postavke") + item("rules", "Pravila") + (ios && onWeb && !added ? item("ios", "Dodaj na iPhone") : "")
+  $("nav").innerHTML = (S ? S.counted ? item("resume", "Nastavi meč", `${S.match[0]} : ${S.match[1]}`) : item("resume", "Nastavi igru", `${S.scores[0]} : ${S.scores[1]}`) : "") + item("new", "Nova igra") + item("net", "Igra s prijateljima") + item("set", "Postavke") + item("rules", "Pravila") + (ios && onWeb && !added ? item("ios", "Instaliraj na iPhone") : "")
     + (newer ? `<a class="big" href="${Net.apk}">Preuzmi novu verziju ${esc(newer)}</a>` : "");
   if(fresher) location.reload();                 // u međuvremenu je stigla nova verzija igre
 }
@@ -252,7 +252,10 @@ const pages = {
   menu, resume(){ if(S.counted) S = B.nextGame(S, S.target); start(); }, set: () => settings(home), setback: () => { $("set").hidden = true; setBack(); },
   setgame: () => shut(() => settings(() => step())), home: () => shut(home),
   hist: () => moves(again()),
-  ios(){ dialog(`<h1>Bela na iPhoneu</h1><p>Dodaj igru na početni zaslon. Otvara se preko cijelog zaslona i radi bez interneta.</p><ol class="steps"><li>Otvori ovu stranicu u Safariju.</li><li>Dodirni <b>Dijeli</b> (kvadrat sa strelicom prema gore). Ako ga ne vidiš, prvo dodirni <b>tri točkice</b>.</li><li>Pomakni popis prema dolje i odaberi <b>Dodaj na početni zaslon</b>, pa <b>Dodaj</b>.</li><li>Od sada igru otvaraj preko te ikone. Igra započeta u Safariju ne prenosi se u nju.</li></ol><button class="big" data-close>U redu</button>`); },
+  ios(){ dialog(`<h1>Bela na iPhoneu</h1><p>Dobiješ ikonu na početnom zaslonu. Igra se otvara preko cijelog zaslona i radi bez interneta.</p>
+<h2>Bez skidanja, najbrže</h2><ol class="steps"><li>U Safariju ili Chromeu dodirni <b>Dijeli</b> (kvadrat sa strelicom prema gore). Ako ga ne vidiš, prvo dodirni <b>tri točkice</b>.</li><li>Odaberi <b>Dodaj na početni zaslon</b>, pa <b>Dodaj</b>.</li></ol>
+<h2>Skidanjem datoteke</h2><ol class="steps"><li>Dodirni gumb ispod, pa <b>Dopusti</b> ili <b>Preuzmi</b>. Ako se datoteka samo spremi, otvori je u aplikaciji <b>Datoteke</b>, mapa <b>Preuzimanja</b>.</li><li>Otvori <b>Postavke</b> i na vrhu dodirni <b>Profil preuzet</b>.</li><li>Dodirni <b>Instaliraj</b> i upiši šifru mobitela. iPhone će upozoriti da profil nije potpisan. U njemu su samo ikona i adresa igre.</li></ol>
+<a class="big alt" href="Bela.mobileconfig">Skini za iPhone</a><button class="big" data-close>U redu</button>`); },
   new(){ dialog(`<h1>Do koliko se igra?</h1>${S ? `<p>${S.counted ? "Briše se" : `Brišu se spremljena partija ${S.scores[0]} : ${S.scores[1]} i`} meč ${S.match[0]} : ${S.match[1]}.</p>` : ""}${goals('data-do="yes"')}<button class="big alt" data-close>Natrag</button>`); },
   yes(n){ goal(n); shut(() => { S = B.newGame(O.target); start(); }); },
   rules(){ dialog(`<h1>Pravila</h1><p>Ti i ${N(2)} igrate protiv igrača ${N(1)} i ${N(3)}. Igra ide udesno.</p>
@@ -264,7 +267,7 @@ const pages = {
 <h2>Kraj dijeljenja</h2><ul><li>Strana koja je zvala mora imati više od polovice svih bodova. Inače pada i sve ide drugima.</li><li>Štiglja, svih osam štihova: još 90 i sva zvanja, i ona druge strane.</li><li>Partija završava na kraju dijeljenja u kojem netko dođe do cilja. Cilj je 1001, 701 ili 501, a biraš ga kad počinješ novu igru. Ako dođu obje strane, dobiva veći zbroj.</li><li>Prozor sa zvanjima i rezultatom sam nestane za nekoliko sekundi, prema odabranoj brzini. Dodir ga zatvara odmah. Dodirni zapis bodova za kretanje partije i rezultate svih dijeljenja.</li></ul>
 <h2>Meč</h2><p>Igra se do tri dobivene partije. Kod 2 : 2 treba povesti za dvije partije, dakle 4 : 2. Ako dođe do 3 : 3, igra se do 5 : 3 i tako dalje. Dobivene partije su žute točkice u zapisu, ispod Mi i Vi. U zapisu uz bodove igre u zagradi piše koliko strana ima u zvanjima, zajedno s belom.</p>
 <h2>Znakovi partneru</h2><p>Računalni partner prati kako igraš i vraća ti boju koju tražiš, ako procijeni da se to isplati:</p><ul><li>povučeš asa: traži se ta boja</li><li>baciš asa druge boje na štih koji je već naš: imaš i desetku, traži se ta boja</li><li>pokazao si zvanje pa iz njega povučeš nižu kartu: traže se ostale karte te boje</li></ul><p>Kad zoveš sam od sebe, prvo ti podigra adut ili vrati traženu boju, što se više isplati. Kad si na mus, adut ne dira dok ne pokažeš zvanje s dečkom aduta, osim ako dečka ima on.</p>
-<h2>Igra s prijateljima</h2><p>Do četiri mobitela s aplikacijom Bela za Android, preko Bluetootha i bez interneta. Jedan otvori stol, ostali se pridruže. Prazna mjesta igra računalo. Tko ispadne, njega zamijeni računalo dok se ne vrati.</p>
+<h2>Igra s prijateljima</h2><ul><li>Preko interneta igraju zajedno iPhone, Android i računalo. Jedan otvori stol i ostalima pošalje poveznicu ili šifru. Poruke su šifrirane.</li><li>Preko Bluetootha igraju samo Android aplikacije koje su blizu, ali internet ne treba.</li><li>Prazna mjesta igra računalo. Tko ispadne, njega zamijeni računalo dok se ne vrati. Kad domaćin izađe iz igre, ostali ga čekaju.</li></ul>
 <h2>Karte</h2><p>Hrvatice: snimka „Karte Hrvatice 1”, autor Art registar, Wikimedia Commons, licenca CC BY-SA 4.0; izrezano, povećano i izoštreno računalom.</p><p>Njemačke i znakovi boja: XSkat German iz KDE-a (G. Gerhardt, P. Coates i drugi), prilagođeno, licenca LGPL 2.</p>` + again(), step); }
 };
 document.addEventListener("click", e => {
@@ -298,7 +301,7 @@ document.addEventListener("click", e => {
 });
 /* Veza s net.js: on brine o vezi i mjestima, a ovdje se vodi igra. */
 Net.init({
-  opt: O, ios, save, dialog, esc, home, goals, goal, saved: () => usable(load(NETKEY)),
+  opt: O, save, dialog, esc, home, goals, goal, saved: () => usable(load(NETKEY)),
   begin(s){ shut(() => { S = !s ? B.newGame(O.target) : s.counted ? B.nextGame(s, s.target) : s; start(); }); },
   playing: () => playing,
   act(p, a){                                      // potez s drugog mobitela
@@ -311,10 +314,12 @@ Net.init({
   state(m, back){                                       // gost: novo stanje stola
     S = m.S; says = m.says; showWin = m.win; fresh = m.fresh; hold = m.hold; sent = false; askBela = -1;
     if(back){ playing = true; onClose = null; if($("dlg").open) $("dlg").close(); $("home").hidden = $("set").hidden = true; }
-    if(m.snd) sound(m.snd); if(m.note) toast(); step();
-  }
+    if(m.snd) sound(m.snd); if(m.note) toast("Nema zvanja"); step();
+  },
+  toast, web: onWeb,
+  resume(){ onClose = null; if($("dlg").open) $("dlg").close(); step(); }      // gost: veza se vratila, a stanje je isto
 });
-look(); home();
+look(); home(); Net.invited();
 /* Tipka „natrag” u Android aplikaciji: zatvori prozor ili otvori izbornik; na početnom zaslonu izlazi. */
 self.onBack = () => {
   if($("dlg").open) $("dlg").close(); else if(!$("set").hidden) pages.setback(); else if(playing) $("menu").click(); else return false;
