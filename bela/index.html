@@ -7,6 +7,8 @@
 <meta name="claude:search" content="Bela (Belot), hrvatska kartaška igra za jednog igrača s računalnim partnerom protiv dva računalna igrača. Zove se adut, prijavljuju se zvanja i igra do 1001. Ovalni zeleni stol, pločice igrača sa strane, zapis s napretkom do cilja, dva špila s bojama mađarica, tri težine, zvuk, radi bez interneta. Croatian Belote card game.">
 <meta name="theme-color" content="#0b3f29">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Bela">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -17,18 +19,22 @@
 @font-face{font-family:Nunito;font-weight:800;src:url(fonts/n800-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F}
 @font-face{font-family:Nunito;font-weight:800;src:url(fonts/n800.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2212}
 :root{color-scheme:dark;--bg:#0f5637;--felt:#1f8552;--panel:#0b3f29;--deep:#072c1c;--soft:#c4e3cf;--gold:#ffcb3d;--red:#b3262e;--r:1.576;--z:.82;--zh:.88}
+/* Rubovi zaslona bez izreza za kameru i donje crte (iPhone); --vw i --vh su postoci onoga što ostane. */
+:root{--st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--vw:calc((100vw - var(--sl) - var(--sr))/100);--vh:calc((100vh - var(--st) - var(--sb))/100)}
+@supports(height:1dvh){:root{--vh:calc((100dvh - var(--st) - var(--sb))/100)}}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%;margin:0;overflow:hidden}
-body{background:var(--bg);color:#fff;font:800 17px/1.25 Nunito,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--bg);color:#fff;font:800 17px/1.25 Nunito,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media(hover:none){button:focus-visible{outline:none}}      /* na dodir okvir oko gumba samo smeta */
 img{display:block;width:100%}
 [hidden]{display:none!important}
 .ic{width:1.3em;height:1.3em;display:inline-block;vertical-align:-.28em}
 svg.i{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round;display:block;width:24px;height:24px}
 
 /* raspored: lijevo zapis, u sredini stol, desno gumbi, dolje ruka */
-#app{position:fixed;inset:0;--cw:calc(min(calc((100vw - 28px)/8),22vh)*var(--zh));--hand:calc(var(--cw)*var(--r) + 10px);--tw:calc(24vh*var(--z));
+#app{position:fixed;inset:var(--st) var(--sr) var(--sb) var(--sl);--cw:calc(min(calc((calc(100*var(--vw)) - 28px)/8),calc(22*var(--vh)))*var(--zh));--hand:calc(var(--cw)*var(--r) + 10px);--tw:calc(calc(24*var(--vh))*var(--z));
  display:grid;grid-template-columns:222px minmax(0,1fr) 84px;grid-template-rows:minmax(0,1fr) var(--hand)}
 #side{grid-area:1/1;padding:8px 0 0 8px;display:flex;flex-direction:column;gap:6px}
 #score,#tr,#act{background:var(--panel);border-radius:14px}
@@ -70,9 +76,9 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linejoin:round;strok
 /* poruka, gumbi, ruka */
 #act{padding:8px 12px}#msg{margin:0;font-size:16px;line-height:1.2}
 #act.bad{background:var(--gold);color:var(--deep)}
-#act.ask{position:absolute;z-index:5;left:50%;bottom:calc(var(--hand) + 6px);transform:translateX(-50%);padding:10px 14px 14px;text-align:center;width:max-content;max-width:calc(100vw - 16px);border-radius:20px;box-shadow:0 0 0 3px #ffffff2e,0 10px 30px #0008}
+#act.ask{position:absolute;z-index:5;left:50%;bottom:calc(var(--hand) + 6px);transform:translateX(-50%);padding:10px 14px 14px;text-align:center;width:max-content;max-width:calc(calc(100*var(--vw)) - 16px);border-radius:20px;box-shadow:0 0 0 3px #ffffff2e,0 10px 30px #0008}
 .ask #msg{font-size:19px}
-@media(orientation:landscape){#act.ask:not(.bid){left:calc(50% + 66px)}}      /* iznad stola, da ne prekrije tko zove */
+@media(orientation:landscape){#act.ask:not(.bid){left:calc(50% + 66px)}#act.bid #btn button{padding:4px clamp(10px,calc((100*var(--vw) - 680px)/6),18px)}}      /* iznad stola, da ne prekrije tko zove */
 #btn{display:flex;gap:8px;justify-content:center;margin-top:8px}#btn:empty{display:none}
 #btn button,.big{background:#fff;color:var(--deep);min-height:52px;padding:4px 18px;font-size:18px;border-radius:14px;box-shadow:0 3px 0 #a9c9b6}
 #btn .main{background:var(--gold);box-shadow:0 3px 0 #b98a0e}
@@ -83,7 +89,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linejoin:round;strok
 #hand button.go{transform:translateY(-3px)}#hand button.pick{transform:translateY(-12px);outline:4px solid var(--gold);border-radius:8px;z-index:2}
 
 /* prozori */
-dialog{border:0;padding:18px 20px 20px;background:var(--panel);color:#fff;width:min(calc(100vw - 20px),620px);max-height:calc(100% - 12px);overflow-y:auto;font-weight:600;border-radius:24px;box-shadow:0 0 0 3px #ffffff2e,0 0 0 100vmax #0007}
+dialog{border:0;inset:var(--st) var(--sr) var(--sb) var(--sl);margin:auto;padding:18px 20px 20px;background:var(--panel);color:#fff;width:min(calc(calc(100*var(--vw)) - 20px),620px);max-height:calc(100% - 12px - var(--st) - var(--sb));overflow-y:auto;font-weight:600;border-radius:24px;box-shadow:0 0 0 3px #ffffff2e,0 0 0 100vmax #0007}
 dialog::backdrop{background:none}
 dialog h1{font-size:27px;line-height:1.1;margin:2px 52px 6px 0}dialog h2{font-size:19px;margin:16px 0 4px;color:var(--gold)}dialog p{margin:0 0 8px}dialog li{margin-bottom:5px}dialog ul{padding-left:22px;margin:0}
 .cl{position:absolute;right:12px;top:12px;width:44px;height:44px;display:grid;place-items:center;background:#ffffff1f;border-radius:14px;z-index:2}
@@ -91,7 +97,7 @@ dialog h1{font-size:27px;line-height:1.1;margin:2px 52px 6px 0}dialog h2{font-si
 .big.alt{background:#1b6a45;color:#fff;box-shadow:0 3px 0 var(--deep)}.big:disabled{opacity:.45}
 a.big{display:grid;place-items:center}
 .to{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 4px}.to .big{margin:0;font-size:22px}.to .on{background:var(--gold);box-shadow:0 3px 0 #b98a0e}
-.mn{display:grid;gap:12px}.mn .big{margin:0}.stick{position:sticky;bottom:-8px}
+.mn{display:grid;gap:12px}.mn .big{margin:0}.steps{margin:0;padding-left:24px}.steps li{margin-bottom:8px}.stick{position:sticky;bottom:-8px}
 /* rezultat i zvanja sami nestaju; gumb pokazuje koliko je još ostalo */
 @keyframes tick{from{transform:scaleX(0)}}
 .tick{overflow:hidden;isolation:isolate;min-height:44px}.tick::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--gold);transform-origin:0 0;animation:tick var(--t) linear}
@@ -116,41 +122,41 @@ input{font:inherit;font-size:18px;color:#fff;background:var(--deep);border:0;bor
 dialog p a{color:var(--gold)}
 
 /* početni zaslon i postavke */
-.scr{position:fixed;inset:0;z-index:20;overflow-y:auto;background:radial-gradient(circle at 26% 55%,#2a9a62 0,var(--felt) 24%,var(--bg) 60%)}
-#home{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:4vw;padding:12px max(5vw,16px)}
-.hero{text-align:center;--h:min(17vh,9vw)}
+.scr{position:fixed;inset:0;z-index:20;overflow-y:auto;border:0 solid transparent;border-width:var(--st) var(--sr) var(--sb) var(--sl);background:radial-gradient(circle at 26% 55%,#2a9a62 0,var(--felt) 24%,var(--bg) 60%) border-box}
+#home{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:calc(4*var(--vw));padding:12px max(calc(5*var(--vw)),16px)}
+.hero{text-align:center;--h:min(calc(17*var(--vh)),calc(9*var(--vw)))}
 #fan{display:flex;justify-content:center;height:calc(var(--h)*1.95)}#fan img{width:calc(var(--h)*1.15);height:auto;align-self:flex-start;margin:0 calc(var(--h)*-.22);transform:translateY(calc(var(--y)*var(--h))) rotate(var(--a));filter:drop-shadow(0 3px 3px #0006)}
-.hero h1{font-size:min(20vh,84px);line-height:1;margin:0}.hero p{margin:4px 0 0;font-size:15px;font-weight:600;color:var(--soft)}
+.hero h1{font-size:min(calc(20*var(--vh)),84px);line-height:1;margin:0}.hero p{margin:4px 0 0;font-size:15px;font-weight:600;color:var(--soft)}
 #nav{display:grid;gap:9px;width:100%;max-width:360px;justify-self:center}
-#nav .big{margin:0;min-height:min(15vh,52px);display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;font-size:19px}#nav .big:first-child{background:var(--gold);color:var(--deep);box-shadow:0 3px 0 #b98a0e}
+#nav .big{margin:0;min-height:min(calc(15*var(--vh)),52px);display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;font-size:19px}#nav .big:first-child{background:var(--gold);color:var(--deep);box-shadow:0 3px 0 #b98a0e}
 #nav small{font-size:16px;font-weight:800}
-#set{padding:14px max(4vw,14px) 20px}#set h1{font-size:26px;margin:4px 0 12px}#set .cl{position:fixed}
+#set{padding:14px max(calc(4*var(--vw)),14px) 20px}#set h1{font-size:26px;margin:4px 0 12px}#set .cl{position:fixed;top:calc(12px + var(--st));right:calc(12px + var(--sr))}
 #set .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 26px;max-width:940px}
 #set label,#set .opt>span{display:block;font-size:15px;margin-bottom:4px;color:var(--soft)}#set label input{margin-top:4px;color:#fff}
 .seg{display:flex;background:var(--deep);border-radius:12px;padding:3px}.seg button{flex:1 1 auto;min-height:42px;padding:0 8px;border-radius:10px;font-size:16px}.seg [aria-pressed=true]{background:var(--gold);color:var(--deep)}
 
 @media(max-width:760px) and (orientation:landscape){#app{grid-template-columns:198px minmax(0,1fr) 72px}#side{padding-left:6px}#dock{padding-right:6px}.p1 .av,.p3 .av{display:none}.p1,.p3{padding:6px 12px;border-radius:14px}.nt{font-size:15px;max-width:84px}#score{padding:4px 10px 8px}
- .p1,.p3{top:30%}.s1,.s3{top:calc(30% + 34px)}.p3 .dl{right:auto;left:12px}#act.ask{padding:8px 10px 12px}#act.ask:not(.bid){max-width:calc(100vw - 286px)}#btn{gap:6px}#btn button{padding:4px 10px;font-size:16px;min-height:48px}}
+ .p1,.p3{top:30%}.s1,.s3{top:calc(30% + 34px)}.p3 .dl{right:auto;left:12px}#act.ask{padding:8px 10px 12px}#act.ask:not(.bid){max-width:calc(calc(100*var(--vw)) - 286px)}#btn{gap:6px}#btn button{padding:4px 10px;font-size:16px;min-height:48px}}
 @media(max-height:520px) and (orientation:landscape){.mn{grid-template-columns:1fr 1fr}.mn .big:first-child{grid-column:1/3}.rc dl{line-height:1.25}.rc dl div{line-height:1.25}}
 @media(max-height:400px) and (orientation:landscape){dialog.auto{padding:10px 18px}.auto h1{font-size:23px;margin:0}.auto h1+p{font-size:15px;line-height:1.25;margin:2px 0 6px}.auto .rc{padding:5px 12px 7px}.auto .rc h2 b{font-size:24px;line-height:1.1}.auto .rc dl{margin:0;font-size:15px;line-height:1.2}.auto .rc dl div{line-height:1.2}.auto .rc .sum{margin:2px 0 0}.auto .stick{min-height:42px;margin-top:8px}}
 @media(max-width:340px){dialog{padding:14px 12px}.rc{padding:7px 8px 9px}.rc dl,.rc .sum{font-size:14px}.mv{font-size:14px}}
 @media(max-height:350px) and (orientation:landscape){.hd{display:none}#tr,#act:not(.ask){padding:5px 10px}#tr,#msg{font-size:15px}}
 @media(orientation:portrait){
- #app{--cw:calc(min(calc((100vw - 34px)/4),14vh,118px)*var(--zh));--hand:calc(var(--cw)*(var(--r) + .86) + 14px);--tw:calc(min(27vw,14vh)*var(--z));grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) var(--hand)}
+ #app{--cw:calc(min(calc((calc(100*var(--vw)) - 34px)/4),calc(14*var(--vh)),118px)*var(--zh));--hand:calc(var(--cw)*(var(--r) + .86) + 14px);--tw:calc(min(calc(27*var(--vw)),calc(14*var(--vh)))*var(--z));grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) var(--hand)}
  #side{grid-area:1/1;padding:8px 8px 0;display:grid;grid-template-columns:212px minmax(0,1fr);grid-template-rows:auto 1fr;align-items:start}#score{grid-row:1/3}
  #dock{grid-area:2/1;flex-direction:row;padding:8px 8px 0}#dock button{flex:1;min-height:50px}
  #scene{grid-area:3/1;margin:8px 8px 4px}#hand{grid-area:4/1}
  #plane::before{inset:26px 12px 8px;border-radius:120px}
- .p1,.p3{top:max(23%,76px)}.s1,.s3{top:calc(max(23%,76px) + 34px)}.card,.sign{top:62%}.say{max-width:46vw}
+ .p1,.p3{top:max(23%,76px)}.s1,.s3{top:calc(max(23%,76px) + 34px)}.card,.sign{top:62%}.say{max-width:calc(46*var(--vw))}
  #hand{flex-wrap:wrap;align-content:flex-end;gap:0 6px}#hand .br{display:block;flex-basis:100%;height:0}#hand .r2{margin-top:calc(var(--cw)*(.86 - var(--r)))}
- #btn{flex-wrap:wrap}#btn button{flex:1 1 40%}#act.ask{width:calc(100vw - 16px)}
- #home{grid-template-columns:minmax(0,1fr);align-content:center;gap:26px}.hero{--h:20vw}#set .grid{grid-template-columns:minmax(0,1fr)}
+ #btn{flex-wrap:wrap}#btn button{flex:1 1 40%}#act.ask{width:calc(calc(100*var(--vw)) - 16px)}
+ #home{grid-template-columns:minmax(0,1fr);align-content:center;gap:26px}.hero{--h:calc(20*var(--vw))}#set .grid{grid-template-columns:minmax(0,1fr)}
  .mv{font-size:16px}.mv td,.mv th{padding-left:4px;padding-right:4px}
- .rc{padding:8px 11px 11px}.rc h2 b{font-size:27px}.scr{background:radial-gradient(circle at 50% 28%,#2a9a62 0,var(--felt) 24%,var(--bg) 60%)}
+ .rc{padding:8px 11px 11px}.rc h2 b{font-size:27px}.scr{background:radial-gradient(circle at 50% 28%,#2a9a62 0,var(--felt) 24%,var(--bg) 60%) border-box}
 }
 @media(max-width:380px) and (orientation:portrait){#side{grid-template-columns:206px minmax(0,1fr)}#score{padding:6px 10px 10px}#tr{padding:6px 9px;gap:7px;font-size:15px}#tr .ic{width:22px;height:22px}#act:not(.ask){padding:7px 9px}#msg{font-size:15px}}
-@media(max-height:700px) and (orientation:portrait){#app{--tw:calc(min(25vw,12vh)*var(--z))}.p1 .av,.p3 .av{display:none}.p1,.p3{padding:5px 12px;border-radius:14px}.card,.sign{top:66%}}
-@media(min-width:1000px) and (min-height:600px){#app{--cw:calc(min(calc((100vw - 28px)/8),17vh)*var(--zh));grid-template-columns:230px minmax(0,1fr) 100px}#plane::before{inset:30px 90px 14px}}
+@media(max-height:700px) and (orientation:portrait){#app{--tw:calc(min(calc(25*var(--vw)),calc(12*var(--vh)))*var(--z))}.p1 .av,.p3 .av{display:none}.p1,.p3{padding:5px 12px;border-radius:14px}.card,.sign{top:66%}}
+@media(min-width:1000px) and (min-height:600px){#app{--cw:calc(min(calc((calc(100*var(--vw)) - 28px)/8),calc(17*var(--vh)))*var(--zh));grid-template-columns:230px minmax(0,1fr) 100px}#plane::before{inset:30px 90px 14px}}
 @media(prefers-reduced-motion:reduce){.new,.tick::before{animation:none!important}}
 </style>
 </head>
@@ -165,9 +171,9 @@ dialog p a{color:var(--gold)}
 <div id="set" class="scr" hidden></div>
 <dialog id="dlg"></dialog>
 <!-- ?v= je broj verzije: stara spremljena kopija igre tako nikad ne podmetne stari kod novoj stranici -->
-<script src="engine.js?v=1.9"></script>
-<script src="cards.js?v=1.9"></script>
-<script src="net.js?v=1.9"></script>
-<script src="game.js?v=1.9"></script>
+<script src="engine.js?v=2.0"></script>
+<script src="cards.js?v=2.0"></script>
+<script src="net.js?v=2.0"></script>
+<script src="game.js?v=2.0"></script>
 </body>
 </html>

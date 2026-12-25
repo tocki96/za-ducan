@@ -46,7 +46,8 @@ const seats = (nm, real, btn) => `<div class="seats">${[2, 0, 3, 1].map(p => { c
 
 function draw(err){
   const e = err ? `<p style="color:var(--gold)">${G.esc(err)}</p>` : ""; let h;
-  if(!bt()) h = `<h1>Igra s prijateljima</h1><p>Za igru preko Bluetootha svatko treba Android aplikaciju Bela. Preglednik ne može spojiti dva mobitela Bluetoothom, a iPhone nije podržan.</p><p>Aplikacija: <a href="${APK}">${APK.slice(8)}</a></p><button class="big" data-close>Natrag</button>`;
+  if(!bt() && G.ios) h = `<h1>Igra s prijateljima</h1><p>Na iPhoneu to ne radi. Mobiteli se spajaju Bluetoothom kroz Android aplikaciju, a iPhone takvu vezu ne dopušta.</p><p>Protiv računala igra radi normalno, i bez interneta.</p><button class="big" data-close>Natrag</button>`;
+  else if(!bt()) h = `<h1>Igra s prijateljima</h1><p>Za igru preko Bluetootha svatko treba Android aplikaciju Bela. Preglednik ne može spojiti dva mobitela Bluetoothom, a iPhone nije podržan.</p><p>Aplikacija: <a href="${APK}">${APK.slice(8)}</a></p><button class="big" data-close>Natrag</button>`;
   else if(view === "pick") h = `<h1>Igra s prijateljima</h1>${e}<p><label for="nick">Tvoje ime</label></p><input id="nick" maxlength="10" autocomplete="off" value="${G.esc(nick())}">${big("host", "Otvori stol")}${big("join", "Pridruži se stolu")}<p style="margin-top:12px">Jedan otvori stol, ostali se pridruže. Internet ne treba.${bt().sdk() < 31 ? " Na ovom mobitelu za traženje uključi i lokaciju." : ""}</p>`;
   else if(view === "wait"){
     const s = G.saved(), n = Net.seat.filter(Boolean).length;
