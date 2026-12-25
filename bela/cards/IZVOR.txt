@@ -9,4 +9,4 @@ bela/cards/izvor/german.svgz, a slike slaže bela/cards/izradi.js.
 Mapa h/ (Hrvatice): snimka "Karte Hrvatice 1", autor Art registar, 2017.,
 https://commons.wikimedia.org/wiki/File:Karte_Hrvatice_1.jpg
 Licenca: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
-Izmjene: izrezane 32 karte, povećane, izoštrene, zaobljeni i obrubljeni rubovi. Izmijenjene slike u mapi h/ dijele se pod istom licencom.
+Izvor je umanjena slika širine 500 točaka. Izmjene: izrezane 32 karte, povećane, izoštrene, zaobljeni i obrubljeni rubovi. Izmijenjene slike u mapi h/ dijele se pod istom licencom.
