@@ -276,7 +276,7 @@ function rollout(h, trick, turn, t, callerTeam, pts, won, dp, bp, gone, rnd){
   const f = settle(pts, won, dp, bp, callerTeam).final; return f[0] - f[1];
 }
 /* n = broj zamišljenih podjela po potezu. Sve razine prate odigrane karte i tko čega nema. */
-const LEVEL = { 1: { n: 12 }, 2: { n: 60 }, 3: { n: 400 } };
+const LEVEL = { 1: { n: 12, b: 25 }, 2: { n: 60, b: 25 }, 2.5: { n: 110, b: 40 }, 3: { n: 400, b: 90 } };   // koliko podjela proba prije poteza (n) i zvanja aduta (b); 2.5 je izmjerena sredina između 2 i 3
 const ASK = 8;                                     // toliko bodova po dijeljenju smije stajati poslušati partnera
 const clock = () => typeof performance !== "undefined" ? performance.now() : Date.now();
 
@@ -330,7 +330,7 @@ function goodHand(hand, t){
   return n >= 5 || (n === 4 && (aces > 0 || decl || top)) || (n === 3 && (aces >= 2 || (decl && (aces > 0 || top))));
 }
 function chooseBid(hand, me, first, mustCall, level = 3, rnd = Math.random, callAt = CALL_AT){
-  const N = level === 3 ? 90 : 25, V = { me, hand, caller: -1, trump: -1 }, seen = new Uint8Array(32), need = [8, 8, 8, 8], sum = [0, 0, 0, 0]; need[me] = 2;
+  const N = LEVEL[level].b, V = { me, hand, caller: -1, trump: -1 }, seen = new Uint8Array(32), need = [8, 8, 8, 8], sum = [0, 0, 0, 0]; need[me] = 2;
   for(const c of hand) seen[c] = 1;
   const D = { no: Array.from({ length: 4 }, () => new Uint8Array(32)), seen, known: new Int8Array(32).fill(-1) };
   for(let i = 0; i < N; i++){

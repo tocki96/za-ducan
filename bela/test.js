@@ -153,10 +153,16 @@ function match(lv, dealer, at = [10, 10]){
   assert.deepStrictEqual(f("index.html").match(/\?v=[\d.]+/g), Array(5).fill("?v=" + v));
   assert(f("game.js").includes(`VERSION = "${v}"`) && f("sw.js").includes(`V = "${v}"`) && f("android/AndroidManifest.xml").includes(`versionName="${v}"`));
 }
+/* Svaka težina iz postavki mora postojati, a teža mora više razmišljati. */
+{
+  const m = require("fs").readFileSync(__dirname + "/game.js", "utf8").match(/level: \["Težina", (\[\[.*?\]\])\]/), k = JSON.parse(m[1]).map(x => x[0]);
+  assert.deepStrictEqual(k, Object.keys(B.LEVEL).map(Number).sort((a, b) => a - b));
+  k.forEach((x, i) => assert(!i || (B.LEVEL[x].n > B.LEVEL[k[i - 1]].n && B.LEVEL[x].b >= B.LEVEL[k[i - 1]].b)));
+}
 module.exports = { match };
 if(require.main === module){
   const n = +process.argv[2] || 30;
-  for(const [a, b] of [[2, 1], [3, 1], [3, 2]]){
+  for(const [a, b] of [[2, 1], [2.5, 2], [3, 2.5], [3, 1]]){
     let w = 0; for(let i = 0; i < n; i++) w += (i & 1 ? match([b, a], i & 3) === 1 : match([a, b], i & 3) === 0);
     console.log(`razina ${a} protiv ${b}: ${w}/${n} pobjeda`);
   }
