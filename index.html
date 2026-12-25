@@ -8,6 +8,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Za dućan">
+<script>/* Aplikacija obuhvaća samo ovu stranicu (scope u manifestu), da se Slagalice i Bela ne otvaraju kroz nju. */
+if(/\/za-ducan\/$/.test(location.pathname)) history.replaceState(null, "", "index.html" + location.search + location.hash);</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
