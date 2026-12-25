@@ -1,6 +1,6 @@
 /* Prikaz i tijek igre. Pravila su u engine.js, slike karata u cards.js. */
 {
-const VERSION = "1.6";                          // isti broj je u index.html, sw.js, verzija.json i AndroidManifest.xml (provjerava test.js)
+const VERSION = "1.7";                          // isti broj je u index.html, sw.js, verzija.json i AndroidManifest.xml (provjerava test.js)
 const $ = id => document.getElementById(id), B = Bela, KEY = "bela-igra-1", NETKEY = "bela-mreza-1", OPT = "bela-postavke-1";
 const load = k => { try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } };
 const store = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
@@ -90,7 +90,7 @@ function render(){
   } else if(askBela >= 0){ m = "Imaš belu. Zoveš li je?"; b = '<button class="main" data-bela="1">Zovi belu (20)</button><button data-bela="0">Prešuti</button>'; }
   else if(S.phase === "play") m = warn || (S.turn ? N(S.turn) + " igra…" : S.trick.length ? "Ti si na redu." : "Ti počinješ štih.");
   else if(S.phase === "trick") m = w ? w > 0 ? N(w) + " nosi štih." : "…" : "Nosiš štih.";
-  $("msg").innerHTML = m; $("msg").className = warn ? "bad" : ""; $("btn").innerHTML = b; $("act").className = b ? "ask" : warn ? "bad" : ""; $("act").hidden = !m;
+  $("msg").innerHTML = m; $("msg").className = warn ? "bad" : ""; $("btn").innerHTML = b; $("act").className = b ? S.phase === "bid" ? "ask bid" : "ask" : warn ? "bad" : ""; $("act").hidden = !m;
 }
 /* Kratka obavijest koja ne zaustavlja igru. */
 let note = "", noteT = 0;
@@ -127,7 +127,7 @@ function declWhy(){                               // zašto zvanje druge strane 
   const o = S.declO, w = S.declW; if(!o) return "";
   return `<p>${o.same ? `Jednako zvanje ${youAre(o.p) ? "imaš i ti" : "ima i " + N(o.p)}, ali ${youAre(w) ? "ti si" : N(w) + " je"} prije na redu.` : `Isto toliko vrijedi i zvanje koje ${youAre(o.p) ? "imaš ti" : "ima " + N(o.p)}, ali ovo je jače.`}</p>`;
 }
-const declHtml = () => { const tm = B.team(S.declW); return `<h1>${tm ? "Vrijedi njihovo" : "Vrijedi naše"} zvanje: ${B.sumDecl(S.decl, tm)}</h1>` + declWhy() + [tm, tm + 2].filter(q => S.decl[q].length).map(q => `<h2>${N(q)}</h2>` + S.decl[q].map(d => `<p>${d.name}, ${d.v} bodova</p><div class="row">${d.cards.map(c => Cards.face(c)).join("")}</div>`).join("")).join(""); };
+const declHtml = () => { const tm = B.team(S.declW); return `<h1>${tm ? "Vrijedi njihovo" : "Vrijedi naše"} zvanje: ${B.sumDecl(S.decl, tm)}</h1>` + declWhy() + `<div class="dcs n${Math.min(3, S.decl[tm].length + S.decl[tm + 2].length)}">` + [tm, tm + 2].map(q => S.decl[q].map(d => `<section><h2>${N(q)}</h2><p>${d.name}, ${d.v} bodova</p><div class="row">${d.cards.map(c => Cards.face(c)).join("")}</div></section>`).join("")).join("") + "</div>"; };
 function tellDecl(yes){
   if(guest()) return ask({ k: "decl", y: yes });
   const p = S.turn; B.declare(S, yes); let snd;
@@ -217,7 +217,7 @@ function settings(back){
     + Object.entries(OPTS).map(([k, [t, v]]) => `<div class="opt" role="group" aria-label="${t}"><span>${t}</span><div class="seg">${v.map(([x, n], i) => `<button data-set="${k}" data-v="${i}" aria-pressed="${x === O[k]}">${n}</button>`).join("")}</div></div>`).join("") + `</div>`;
 }
 function look(){
-  const st = document.documentElement.style, [z, zh] = { 1: [.7, .78], 2: [.82, .88], 3: [.88, 1] }[O.size] || [.82, .88]; st.setProperty("--z", z); st.setProperty("--zh", zh);
+  const st = document.documentElement.style, [z, zh] = { 1: [.7, .78], 2: [.82, .88], 3: [.82, 1] }[O.size] || [.82, .88]; st.setProperty("--z", z); st.setProperty("--zh", zh);
   Cards.use(O.deck);
 }
 const DEF = ["Ti", "Joža", "Barica", "Štef"];
