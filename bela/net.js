@@ -14,7 +14,7 @@ const post = (id, m) => bt().send(id, JSON.stringify(m));
 const each = f => [1, 2, 3].forEach(p => Net.seat[p] && f(Net.seat[p].id, p));
 
 const Net = self.Net = {
-  role: "", seat: [], names: [], apk: APK,
+  role: "", seat: [], names: [], apk: APK, site: SITE,
   init(g){ G = g; if(!G.opt.uid){ G.opt.uid = Math.random().toString(36).slice(2, 12); G.save(); } via = window.BelaBT && G.opt.via === "bt" ? "bt" : "net"; },
   invited(){ const m = /^#stol=(.+)/.exec(location.hash); if(m && !view && !G.playing()){ typed = self.Inet.tidy(decodeURIComponent(m[1])); via = "net"; view = "code"; asks = true; draw(); } },
   name: p => Net.role === "guest" ? Net.names[p] || "?" : Net.seat[p] ? Net.seat[p].name : G.opt.names[p],

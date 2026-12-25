@@ -1,6 +1,6 @@
 /* Prikaz i tijek igre. Pravila su u engine.js, slike karata u cards.js. */
 {
-const VERSION = "2.1";                          // isti broj je u index.html, sw.js, verzija.json i AndroidManifest.xml (provjerava test.js)
+const VERSION = "2.2";                          // isti broj je u index.html, sw.js, verzija.json i AndroidManifest.xml (provjerava test.js)
 const $ = id => document.getElementById(id), B = Bela, KEY = "bela-igra-1", NETKEY = "bela-mreza-1", OPT = "bela-postavke-1";
 const load = k => { try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } };
 const store = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
@@ -191,9 +191,10 @@ ${tally(r, lost)}`;
   return h + go(done ? "Novi meč" : over ? "Sljedeća partija" : "Dalje", ms);
 }
 const item = (k, t, x = "") => `<button class="big alt" data-do="${k}">${t}${x && `<small>${x}</small>`}</button>`;
-/* iPhone i iPad: APK ne radi, nego se web-stranica doda na početni zaslon i dalje radi kao aplikacija, i bez interneta. */
+/* Web nudi obje instalacije: APK za Android, a na iPhoneu ikonu na početnom zaslonu. Aplikacije (BelaBT je Android, BelaIOS iPhone) to ne trebaju. */
 const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const onWeb = location.hostname.endsWith("github.io") || location.hostname === "localhost", added = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+const app = window.BelaBT || window.BelaIOS;
 let newer = "";                                  // broj novije verzije, ako postoji
 let fresher = false;
 function home(){
@@ -201,8 +202,8 @@ function home(){
   S = usable(load(KEY));
   $("fan").innerHTML = [7, 23, 15, 31].map((c, i) => Cards.face(c).replace("<img", `<img style="--a:${i * 12 - 18}deg;--y:${[.16, 0, 0, .16][i]}"`)).join("");
   $("ver").textContent = `Verzija ${VERSION}`;
-  $("nav").innerHTML = (S ? S.counted ? item("resume", "Nastavi meč", `${S.match[0]} : ${S.match[1]}`) : item("resume", "Nastavi igru", `${S.scores[0]} : ${S.scores[1]}`) : "") + item("new", "Nova igra") + item("net", "Igra s prijateljima") + item("set", "Postavke") + item("rules", "Pravila") + (ios && onWeb && !added ? item("ios", "Instaliraj na iPhone") : "")
-    + (newer ? `<a class="big" href="${Net.apk}">Preuzmi novu verziju ${esc(newer)}</a>` : "");
+  $("nav").innerHTML = (S ? S.counted ? item("resume", "Nastavi meč", `${S.match[0]} : ${S.match[1]}`) : item("resume", "Nastavi igru", `${S.scores[0]} : ${S.scores[1]}`) : "") + item("new", "Nova igra") + item("net", "Igra s prijateljima") + item("set", "Postavke") + item("rules", "Pravila") + (onWeb && !added && !app ? item("inst", "Instaliraj") : "")
+    + (!newer ? "" : window.BelaIOS ? item("upd", `Nova verzija ${esc(newer)}`) : `<a class="big" href="${Net.apk}">Preuzmi novu verziju ${esc(newer)}</a>`);
   if(fresher) location.reload();                 // u međuvremenu je stigla nova verzija igre
 }
 function start(){ playing = true; note = ""; $("toast").hidden = true; askBela = -1; says = {}; warn = ""; showWin = false; hold = null; sent = false; $("home").hidden = $("set").hidden = true; step(); }
@@ -252,10 +253,13 @@ const pages = {
   menu, resume(){ if(S.counted) S = B.nextGame(S, S.target); start(); }, set: () => settings(home), setback: () => { $("set").hidden = true; setBack(); },
   setgame: () => shut(() => settings(() => step())), home: () => shut(home),
   hist: () => moves(again()),
-  ios(){ dialog(`<h1>Bela na iPhoneu</h1><p>Dobiješ ikonu na početnom zaslonu. Igra se otvara preko cijelog zaslona i radi bez interneta.</p>
-<h2>Bez skidanja, najbrže</h2><ol class="steps"><li>U Safariju ili Chromeu dodirni <b>Dijeli</b> (kvadrat sa strelicom prema gore). Ako ga ne vidiš, prvo dodirni <b>tri točkice</b>.</li><li>Odaberi <b>Dodaj na početni zaslon</b>, pa <b>Dodaj</b>.</li></ol>
-<h2>Skidanjem datoteke</h2><ol class="steps"><li>Dodirni gumb ispod, pa <b>Dopusti</b> ili <b>Preuzmi</b>. Ako se datoteka samo spremi, otvori je u aplikaciji <b>Datoteke</b>, mapa <b>Preuzimanja</b>.</li><li>Otvori <b>Postavke</b> i na vrhu dodirni <b>Profil preuzet</b>.</li><li>Dodirni <b>Instaliraj</b> i upiši šifru mobitela. iPhone će upozoriti da profil nije potpisan. U njemu su samo ikona i adresa igre.</li></ol>
-<a class="big alt" href="Bela.mobileconfig">Skini za iPhone</a><button class="big" data-close>U redu</button>`); },
+  inst(){
+    const droid = `<h2>Android</h2><p>Skini aplikaciju, otvori skinutu datoteku i dodirni <b>Instaliraj</b>. Ako mobitel pita, dopusti instalaciju iz tog izvora.</p><a class="big" href="Bela.apk">Skini za Android</a>`;
+    const apple = `<h2>iPhone</h2><ol class="steps"><li>Otvori ovu stranicu u Safariju i dodirni <b>Dijeli</b> (kvadrat sa strelicom prema gore). Ako ga ne vidiš, prvo dodirni <b>tri točkice</b>.</li><li>Odaberi <b>Dodaj na početni zaslon</b>, pa <b>Dodaj</b>. Ako te stavke nema, prvo dodirni <b>Više</b>.</li></ol><p>Dobiješ ikonu, a igra radi preko cijelog zaslona i bez interneta.</p>
+<details><summary>Drugi načini za iPhone</summary><p><b>Aplikacija preko računala.</b> Na računalu skini <a href="Bela.ipa">Bela.ipa</a> i stavi je na iPhone programom Sideloadly. Uz besplatan Apple ID treba je obnoviti svakih 7 dana.</p><p><b>Profil.</b> Skini <a href="Bela.mobileconfig">profil</a>, pa ga u Postavkama potvrdi pod <b>Profil preuzet</b>. Ako se samo spremi, otvori ga u aplikaciji Datoteke. Stavlja samo ikonu, a iPhone upozori da nije potpisan.</p></details>`;
+    dialog(`<h1>Instaliraj Belu</h1>${ios ? apple + droid : droid + apple}<button class="big alt" data-close>Natrag</button>`);
+  },
+  upd(){ dialog(`<h1>Izašla je verzija ${esc(newer)}</h1><p>Na računalu otvori <b>${Net.site.slice(8)}</b> i skini novu Bela.ipa. Stavi je na iPhone kao i prvi put, istim Apple ID-om.</p><p>Staru aplikaciju ne briši, da ti ostanu partija i postavke.</p><button class="big" data-close>U redu</button>`); },
   new(){ dialog(`<h1>Do koliko se igra?</h1>${S ? `<p>${S.counted ? "Briše se" : `Brišu se spremljena partija ${S.scores[0]} : ${S.scores[1]} i`} meč ${S.match[0]} : ${S.match[1]}.</p>` : ""}${goals('data-do="yes"')}<button class="big alt" data-close>Natrag</button>`); },
   yes(n){ goal(n); shut(() => { S = B.newGame(O.target); start(); }); },
   rules(){ dialog(`<h1>Pravila</h1><p>Ti i ${N(2)} igrate protiv igrača ${N(1)} i ${N(3)}. Igra ide udesno.</p>
@@ -331,8 +335,8 @@ if("serviceWorker" in navigator && onWeb){
   navigator.serviceWorker.addEventListener("controllerchange", () => { if(!had) return; fresher = true; if(!$("home").hidden && !$("dlg").open && $("set").hidden) location.reload(); });
   navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {});
 }
-/* Aplikacija: jednom pri pokretanju pita ima li novije verzije. Bez interneta se ne dogodi ništa. */
-if(window.BelaBT) fetch(Net.apk.replace("Bela.apk", "verzija.json"), { cache: "no-store" }).then(r => r.json()).then(j => {
+/* Aplikacije: jednom pri pokretanju pita ima li novije verzije. Bez interneta se ne dogodi ništa. */
+if(app) fetch(Net.apk.replace("Bela.apk", "verzija.json"), { cache: "no-store" }).then(r => r.json()).then(j => {
   const n = v => String(v).split(".").reduce((a, x) => a * 1000 + (+x || 0), 0);
   if(/^\d+\.\d+$/.test(j.v) && n(j.v) > n(VERSION)){ newer = j.v; if(!$("home").hidden && !$("dlg").open) home(); }
 }).catch(() => {});
