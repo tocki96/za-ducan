@@ -1,6 +1,6 @@
 /* Prikaz i tijek igre. Pravila su u engine.js, slike karata u cards.js. */
 {
-const VERSION = "1.9";                          // isti broj je u index.html, sw.js, verzija.json i AndroidManifest.xml (provjerava test.js)
+const VERSION = "2.0";                          // isti broj je u index.html, sw.js, verzija.json i AndroidManifest.xml (provjerava test.js)
 const $ = id => document.getElementById(id), B = Bela, KEY = "bela-igra-1", NETKEY = "bela-mreza-1", OPT = "bela-postavke-1";
 const load = k => { try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } };
 const store = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
@@ -191,6 +191,9 @@ ${tally(r, lost)}`;
   return h + go(done ? "Novi meč" : over ? "Sljedeća partija" : "Dalje", ms);
 }
 const item = (k, t, x = "") => `<button class="big alt" data-do="${k}">${t}${x && `<small>${x}</small>`}</button>`;
+/* iPhone i iPad: APK ne radi, nego se web-stranica doda na početni zaslon i dalje radi kao aplikacija, i bez interneta. */
+const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const onWeb = location.hostname.endsWith("github.io") || location.hostname === "localhost", added = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
 let newer = "";                                  // broj novije verzije, ako postoji
 let fresher = false;
 function home(){
@@ -198,7 +201,7 @@ function home(){
   S = usable(load(KEY));
   $("fan").innerHTML = [7, 23, 15, 31].map((c, i) => Cards.face(c).replace("<img", `<img style="--a:${i * 12 - 18}deg;--y:${[.16, 0, 0, .16][i]}"`)).join("");
   $("ver").textContent = `Verzija ${VERSION}`;
-  $("nav").innerHTML = (S ? S.counted ? item("resume", "Nastavi meč", `${S.match[0]} : ${S.match[1]}`) : item("resume", "Nastavi igru", `${S.scores[0]} : ${S.scores[1]}`) : "") + item("new", "Nova igra") + item("net", "Igra s prijateljima") + item("set", "Postavke") + item("rules", "Pravila")
+  $("nav").innerHTML = (S ? S.counted ? item("resume", "Nastavi meč", `${S.match[0]} : ${S.match[1]}`) : item("resume", "Nastavi igru", `${S.scores[0]} : ${S.scores[1]}`) : "") + item("new", "Nova igra") + item("net", "Igra s prijateljima") + item("set", "Postavke") + item("rules", "Pravila") + (ios && onWeb && !added ? item("ios", "Dodaj na iPhone") : "")
     + (newer ? `<a class="big" href="${Net.apk}">Preuzmi novu verziju ${esc(newer)}</a>` : "");
   if(fresher) location.reload();                 // u međuvremenu je stigla nova verzija igre
 }
@@ -249,6 +252,7 @@ const pages = {
   menu, resume(){ if(S.counted) S = B.nextGame(S, S.target); start(); }, set: () => settings(home), setback: () => { $("set").hidden = true; setBack(); },
   setgame: () => shut(() => settings(() => step())), home: () => shut(home),
   hist: () => moves(again()),
+  ios(){ dialog(`<h1>Bela na iPhoneu</h1><p>Dodaj igru na početni zaslon. Otvara se preko cijelog zaslona i radi bez interneta.</p><ol class="steps"><li>Otvori ovu stranicu u Safariju.</li><li>Dodirni <b>Dijeli</b> (kvadrat sa strelicom prema gore). Ako ga ne vidiš, prvo dodirni <b>tri točkice</b>.</li><li>Pomakni popis prema dolje i odaberi <b>Dodaj na početni zaslon</b>, pa <b>Dodaj</b>.</li><li>Od sada igru otvaraj preko te ikone. Igra započeta u Safariju ne prenosi se u nju.</li></ol><button class="big" data-close>U redu</button>`); },
   new(){ dialog(`<h1>Do koliko se igra?</h1>${S ? `<p>${S.counted ? "Briše se" : `Brišu se spremljena partija ${S.scores[0]} : ${S.scores[1]} i`} meč ${S.match[0]} : ${S.match[1]}.</p>` : ""}${goals('data-do="yes"')}<button class="big alt" data-close>Natrag</button>`); },
   yes(n){ goal(n); shut(() => { S = B.newGame(O.target); start(); }); },
   rules(){ dialog(`<h1>Pravila</h1><p>Ti i ${N(2)} igrate protiv igrača ${N(1)} i ${N(3)}. Igra ide udesno.</p>
@@ -294,7 +298,7 @@ document.addEventListener("click", e => {
 });
 /* Veza s net.js: on brine o vezi i mjestima, a ovdje se vodi igra. */
 Net.init({
-  opt: O, save, dialog, esc, home, goals, goal, saved: () => usable(load(NETKEY)),
+  opt: O, ios, save, dialog, esc, home, goals, goal, saved: () => usable(load(NETKEY)),
   begin(s){ shut(() => { S = !s ? B.newGame(O.target) : s.counted ? B.nextGame(s, s.target) : s; start(); }); },
   playing: () => playing,
   act(p, a){                                      // potez s drugog mobitela
@@ -317,7 +321,7 @@ self.onBack = () => {
   return true;
 };
 /* Web: kad stigne nova verzija, učitaj je odmah na početnom zaslonu, a usred igre tek kad se vratiš na njega. */
-if("serviceWorker" in navigator && (location.hostname.endsWith("github.io") || location.hostname === "localhost")){
+if("serviceWorker" in navigator && onWeb){
   const had = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener("controllerchange", () => { if(!had) return; fresher = true; if(!$("home").hidden && !$("dlg").open && $("set").hidden) location.reload(); });
   navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {});
