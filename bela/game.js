@@ -1,4 +1,4 @@
-/* Prikaz i tijek igre. Pravila su u engine.js, crteži u cards.js. */
+/* Prikaz i tijek igre. Pravila su u engine.js, slike karata u cards.js. */
 {
 const $ = id => document.getElementById(id), B = Bela, KEY = "bela-igra-1", OPT = "bela-postavke-1";
 const NAMES = ["Ti", "Joža", "Barica", "Štef"], ROLE = ["", "protivnik", "partner", "protivnik"];
@@ -120,7 +120,8 @@ const pages = {
 <h2>Obavezno</h2><ul><li>Odgovori na traženu boju i übaj ako imaš jaču kartu.</li><li>Ako boju nemaš, sijeci adutom, jačim od već odigranog ako možeš.</li><li>Ako je štih već sječen, ne moraš übati u traženoj boji.</li></ul>
 <h2>Jačina i bodovi</h2><table><tr><th>Adut</th><td>D 20</td><td>9 14</td><td>A 11</td><td>10 10</td></tr><tr><th></th><td>K 4</td><td>B 3</td><td>8 0</td><td>7 0</td></tr><tr><th>Ostalo</th><td>A 11</td><td>10 10</td><td>K 4</td><td>B 3</td></tr><tr><th></th><td>D 2</td><td>9 0</td><td>8 0</td><td>7 0</td></tr></table><p>Zadnji štih nosi još 10.</p>
 <h2>Zvanja</h2><ul><li>Terca 20, kvarta 50, pet i više u nizu 100. Svih osam: odmah pobjeda.</li><li>Četiri dečka 200, devetke 150, asa, kralja, babe ili desetke 100.</li><li>Vrijede samo zvanja strane s najjačim zvanjem. Kod istog vrijedi ono igrača koji je prije na redu.</li><li>Bela, kralj i baba u adutu: 20, prijavljuje se sama.</li></ul>
-<h2>Kraj dijeljenja</h2><ul><li>Strana koja je zvala mora imati više od polovice svih bodova. Inače pada i sve ide drugima.</li><li>Štiglja, svih osam štihova: još 90 i sva zvanja.</li><li>Partija završava na kraju dijeljenja u kojem netko dođe do cilja. Ako dođu obje strane, dobiva veći zbroj.</li></ul>` + back, step); }
+<h2>Kraj dijeljenja</h2><ul><li>Strana koja je zvala mora imati više od polovice svih bodova. Inače pada i sve ide drugima.</li><li>Štiglja, svih osam štihova: još 90 i sva zvanja.</li><li>Partija završava na kraju dijeljenja u kojem netko dođe do cilja. Ako dođu obje strane, dobiva veći zbroj.</li></ul>
+<h2>Karte</h2><p>Špil XSkat German iz KDE-a (G. Gerhardt, P. Coates i drugi), prilagođen za belu. Licenca LGPL 2.</p>` + back, step); }
 };
 document.addEventListener("click", e => {
   const b = e.target.closest("button"); if(!b) return; const d = b.dataset;

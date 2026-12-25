@@ -1,8 +1,9 @@
 /* Aplikacija radi i bez interneta. Stranica se uvijek prvo pokuša skinuti nova
    (da se vide popravci), a ako nema signala, otvori se spremljena kopija. */
-const CACHE = "bela-v4";
+const CACHE = "bela-v5";
 const FILES = ["./", "index.html", "engine.js", "cards.js", "game.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png",
-  "fonts/a400.woff2", "fonts/a400-ext.woff2", "fonts/a700.woff2", "fonts/a700-ext.woff2"];   // kod svake izmjene povećaj broj u CACHE
+  "fonts/a400.woff2", "fonts/a400-ext.woff2", "fonts/a700.woff2", "fonts/a700-ext.woff2",
+  ...[...Array(32).keys(), "back", "boja0", "boja1", "boja2", "boja3"].map(n => `cards/${n}.webp`)];   // kod svake izmjene povećaj broj u CACHE
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
