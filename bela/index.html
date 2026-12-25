@@ -97,7 +97,7 @@ dialog h1{font-size:27px;line-height:1.1;margin:2px 52px 6px 0}dialog h2{font-si
 .big.alt{background:#1b6a45;color:#fff;box-shadow:0 3px 0 var(--deep)}.big:disabled{opacity:.45}
 a.big{display:grid;place-items:center}
 .to{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 4px}.to .big{margin:0;font-size:22px}.to .on{background:var(--gold);box-shadow:0 3px 0 #b98a0e}
-.mn{display:grid;gap:12px}.mn .big{margin:0}.steps{margin:0;padding-left:24px}.steps li{margin-bottom:8px}.stick{position:sticky;bottom:-8px}
+.mn{display:grid;gap:12px}.mn .big{margin:0}.steps{margin:0;padding-left:24px}.steps li{margin-bottom:8px}details{margin-top:12px}summary{font-weight:800;color:var(--gold);padding:8px 0}.stick{position:sticky;bottom:-8px}
 /* rezultat i zvanja sami nestaju; gumb pokazuje koliko je još ostalo */
 @keyframes tick{from{transform:scaleX(0)}}
 .tick{overflow:hidden;isolation:isolate;min-height:44px}.tick::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--gold);transform-origin:0 0;animation:tick var(--t) linear}
@@ -139,7 +139,7 @@ dialog p a{color:var(--gold)}
 @media(max-width:760px) and (orientation:landscape){#app{grid-template-columns:198px minmax(0,1fr) 72px}#side{padding-left:6px}#dock{padding-right:6px}.p1 .av,.p3 .av{display:none}.p1,.p3{padding:6px 12px;border-radius:14px}.nt{font-size:15px;max-width:84px}#score{padding:4px 10px 8px}
  .p1,.p3{top:30%}.s1,.s3{top:calc(30% + 34px)}.p3 .dl{right:auto;left:12px}#act.ask{padding:8px 10px 12px}#act.ask:not(.bid){max-width:calc(calc(100*var(--vw)) - 286px)}#btn{gap:6px}#btn button{padding:4px 10px;font-size:16px;min-height:48px}}
 @media(max-height:520px) and (orientation:landscape){.mn{grid-template-columns:1fr 1fr}.mn .big:first-child{grid-column:1/3}.rc dl{line-height:1.25}.rc dl div{line-height:1.25}}
-@media(max-height:400px) and (orientation:landscape){dialog.auto{padding:10px 18px}.auto h1{font-size:23px;margin:0}.auto h1+p{font-size:15px;line-height:1.25;margin:2px 0 6px}.auto .rc{padding:5px 12px 7px}.auto .rc h2 b{font-size:24px;line-height:1.1}.auto .rc dl{margin:0;font-size:15px;line-height:1.2}.auto .rc dl div{line-height:1.2}.auto .rc .sum{margin:2px 0 0}.auto .stick{min-height:42px;margin-top:8px}}
+@media(max-height:400px) and (orientation:landscape){#nav{gap:6px}#nav .big{min-height:calc(12.5*var(--vh))}dialog.auto{padding:10px 18px}.auto h1{font-size:23px;margin:0}.auto h1+p{font-size:15px;line-height:1.25;margin:2px 0 6px}.auto .rc{padding:5px 12px 7px}.auto .rc h2 b{font-size:24px;line-height:1.1}.auto .rc dl{margin:0;font-size:15px;line-height:1.2}.auto .rc dl div{line-height:1.2}.auto .rc .sum{margin:2px 0 0}.auto .stick{min-height:42px;margin-top:8px}}
 @media(max-width:340px){dialog{padding:14px 12px}.rc{padding:7px 8px 9px}.rc dl,.rc .sum{font-size:14px}.mv{font-size:14px}}
 @media(max-height:350px) and (orientation:landscape){.hd{display:none}#tr,#act:not(.ask){padding:5px 10px}#tr,#msg{font-size:15px}}
 @media(orientation:portrait){
@@ -172,10 +172,10 @@ dialog p a{color:var(--gold)}
 <div id="set" class="scr" hidden></div>
 <dialog id="dlg"></dialog>
 <!-- ?v= je broj verzije: stara spremljena kopija igre tako nikad ne podmetne stari kod novoj stranici -->
-<script src="engine.js?v=2.1"></script>
-<script src="cards.js?v=2.1"></script>
-<script src="inet.js?v=2.1"></script>
-<script src="net.js?v=2.1"></script>
-<script src="game.js?v=2.1"></script>
+<script src="engine.js?v=2.2"></script>
+<script src="cards.js?v=2.2"></script>
+<script src="inet.js?v=2.2"></script>
+<script src="net.js?v=2.2"></script>
+<script src="game.js?v=2.2"></script>
 </body>
 </html>

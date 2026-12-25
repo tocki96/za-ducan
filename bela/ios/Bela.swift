@@ -38,6 +38,7 @@ final class Files: NSObject, WKURLSchemeHandler {
 
 /// Igri kaže da je već instalirana, a „Pošalji poveznicu” otvara iPhoneov izbor.
 let setup = """
+window.BelaIOS = true;
 Object.defineProperty(navigator, "standalone", { value: true });
 Object.defineProperty(navigator, "share", { value: d => { webkit.messageHandlers.bela.postMessage([d.text, d.url].filter(Boolean).join("\\n")); return Promise.resolve(); } });
 """
