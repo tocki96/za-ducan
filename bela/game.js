@@ -218,7 +218,7 @@ function home(){
   $("nav").innerHTML = (S ? S.counted ? item("resume", "Nastavi meč", `${S.match[0]} : ${S.match[1]}`) : item("resume", "Nastavi igru", `${S.scores[0]} : ${S.scores[1]}`) : "") + item("new", "Nova igra") + item("net", "Igra s prijateljima") + item("set", "Postavke") + item("rules", "Pravila") + (onWeb && !added && !app ? item("inst", "Instaliraj") : "")
     + (newer ? item("upd", `Nova verzija ${esc(newer)}`) : "");
   if(fresher) location.reload();                 // u međuvremenu je stigla nova verzija igre
-  offer();
+  setTimeout(offer);                             // tek kad se vidi otvara li se na početnom zaslonu neki drugi prozor
 }
 function start(){ playing = true; note = ""; $("toast").hidden = true; askBela = -1; says = {}; warn = ""; showWin = false; hold = null; sent = false; $("home").hidden = $("set").hidden = true; step(); }
 /* Postavke: naziv i ponuđene vrijednosti. */

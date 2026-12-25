@@ -3,9 +3,12 @@ name: Bela za iPhone
 on:
   push:
     branches: ["claude/**"]
-    paths: ["bela/ios/**", "bela/verzija.json", ".github/workflows/iphone.yml"]
+    paths: ["bela/ios/**", "bela/*.js", "!bela/test.js", "bela/index.html", "bela/verzija.json", ".github/workflows/iphone.yml"]
 permissions:
   contents: write
+concurrency:
+  group: iphone-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   ipa:
     runs-on: macos-latest
