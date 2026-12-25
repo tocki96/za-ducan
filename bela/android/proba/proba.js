@@ -31,18 +31,20 @@ const shot = n => { const b = execFileSync("adb", ["exec-out", "screencap", "-p"
 (async () => {
   adb("reverse", "tcp:8000", "tcp:8000"); try{ adb("uninstall", P); }catch(e){ /* nije bila */ } adb("install", path.join(D, "stara.apk"));
   await open(); await has("polazna verzija", VER, /9\.0/); await has("nema pitanja kad nema novije", DLG, /^$/); console.log("preglednik", await js("navigator.userAgent.match(/Chrome.[0-9]+/)[0]"));
-  await js("localStorage.setItem('proba','ostalo')"); await js("Bela && localStorage.setItem('bela-igra-1', JSON.stringify(Bela.newGame(1001, 3)))");
+  await js("localStorage.setItem('proba','ostalo')"); await js("Bela && localStorage.setItem('bela-igra-1', JSON.stringify(Bela.newGame(1001, 3)))"); await wait(8000);      // WebView zapisuje na disk s nekoliko sekundi zadrške
+  await open(); await has("spremljeno preživi gašenje", "localStorage.getItem('proba') + document.getElementById('nav').innerText", /ostalo[^]*Nastavi igru/);
   latest = { v: "9.1", n: 1 }; file = "nova"; await open(); await has("pita pri otvaranju", DLG, /9\.1.*Ažuriraj.*Kasnije/); shot("pitanje");
   await tap("Kasnije"); await has("kasnije: ostaje gumb", "document.getElementById('nav').innerText", /Nova verzija 9\.1/); await open(); await has("pita i idući put", DLG, /9\.1/);
   cut = true; await tap("Ažuriraj"); await until(`/nije uspjelo/.test(${DLG})`); await has("prekinuto skidanje", DLG, /nije uspjelo.*9\.0/); cut = false;
   file = "ostecena"; await tap("Pokušaj"); await wait(500); await until(`/nije uspjelo/.test(${DLG})`); await has("oštećena datoteka odbijena", DLG, /nije uspjelo/);
   latest = { v: "9.3", n: 1 }; file = "tudja"; await open(); await tap("Ažuriraj"); await until(`/nije uspjelo/.test(${DLG})`); await has("tuđi potpis odbijen", DLG, /nije uspjelo/); is("ništa nije ostalo", files(), files() === "");
   latest = { v: "9.1", n: 1 }; file = "nova"; slow = 3000; await open(); await tap("Ažuriraj"); await wait(1500); await has("vidi se napredak", DLG, /Skidam: \d+ %/); shot("skidanje"); await tap("Odustani"); await wait(3500); await has("odustajanje ne mijenja verziju", VER, /9\.0/); slow = 0;
-  await open(); const t = Date.now(); await tap("Ažuriraj"); await until(`/Ažurirano na verziju 9\\.1/.test(${VER})`); await has("ažurirano za " + ((Date.now() - t) / 1000).toFixed(1) + " s", VER, /Ažurirano na verziju 9\.1/); shot("azurirano");
-  await has("partija i postavke ostale", "localStorage.getItem('proba') + document.getElementById('nav').innerText", /ostalo[^]*Nastavi igru/); is("spremljena", files(), files() === "igra.apk");
+  await open(); await has("prije ažuriranja", "localStorage.getItem('proba') + document.getElementById('nav').innerText", /ostalo[^]*Nastavi igru/);
+  const t = Date.now(); await js("localStorage.setItem('tik-prije','da')"); await tap("Ažuriraj"); await until(`/Ažurirano na verziju 9\\.1/.test(${VER})`); await has("ažurirano za " + ((Date.now() - t) / 1000).toFixed(1) + " s", VER, /Ažurirano na verziju 9\.1/); shot("azurirano");
+  await has("partija i postavke ostale", "localStorage.getItem('proba') + localStorage.getItem('tik-prije') + document.getElementById('nav').innerText", /ostaloda[^]*Nastavi igru/); is("spremljena", files(), files() === "igra.apk");
   await has("slike i slova", "[...document.images].every(i => i.naturalWidth) + ' ' + [...document.fonts].some(f => f.status === 'loaded')", /true true/);
   await open(); await has("ostaje i nakon ponovnog otvaranja", VER, /^Verzija 9\.1/); await has("više ne pita", DLG, /^$/);
-  latest = { v: "9.2", n: 1 }; file = "pukla"; await open(); await tap("Ažuriraj"); await until(`/nije proradila/.test(${DLG})`); await has("pokvarena: vraća se sama", `${DLG} + ${VER}`, /nije proradila.*9\.1/); shot("vraceno");
+  latest = { v: "9.2", n: 1 }; file = "pukla"; await open(); await tap("Ažuriraj"); await until(`/nije proradila/.test(${DLG})`); await has("pokvarena: vraća se sama", `${DLG} + ${VER}`, /nije proradila.*9\.1/); shot("vraceno"); await has("partija ostala i nakon vraćanja", "localStorage.getItem('proba') + (localStorage.getItem('bela-igra-1') || '').length", /ostalo\d{3,}/); await wait(8000);
   await open(); await has("pokvarenu više ne nudi sama", `${DLG} + document.getElementById('nav').innerText`, /^(?!Nova verzija)[^]*Nova verzija 9\.2/);
   await tap("Nova verzija"); await tap("Ažuriraj"); await wait(4000); await open(); await has("ugašena usred probe", VER, /^Verzija 9\.1/); is("bez ostataka", files(), files() === "igra.apk");
   latest = { v: "9.4", n: 99 }; await open(); await has("treba cijela aplikacija", `${DLG} + document.querySelector('#dlg a').href`, /otvori skinutu datoteku.*Bela\.apk/); await tap("Kasnije");
