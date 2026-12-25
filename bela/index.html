@@ -90,6 +90,7 @@ dialog h1{font-size:27px;line-height:1.1;margin:2px 52px 6px 0}dialog h2{font-si
 .big{display:block;width:100%;margin-top:12px;text-align:center;text-decoration:none;font-weight:800}
 .big.alt{background:#1b6a45;color:#fff;box-shadow:0 3px 0 var(--deep)}.big:disabled{opacity:.45}
 a.big{display:grid;place-items:center}
+.to{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 4px}.to .big{margin:0;font-size:22px}.to .on{background:var(--gold);box-shadow:0 3px 0 #b98a0e}
 .mn{display:grid;gap:12px}.mn .big{margin:0}.stick{position:sticky;bottom:-8px}
 /* rezultat i zvanja sami nestaju; gumb pokazuje koliko je još ostalo */
 @keyframes tick{from{transform:scaleX(0)}}
@@ -169,9 +170,9 @@ dialog p a{color:var(--gold)}
 <div id="set" class="scr" hidden></div>
 <dialog id="dlg"></dialog>
 <!-- ?v= je broj verzije: stara spremljena kopija igre tako nikad ne podmetne stari kod novoj stranici -->
-<script src="engine.js?v=1.7"></script>
-<script src="cards.js?v=1.7"></script>
-<script src="net.js?v=1.7"></script>
-<script src="game.js?v=1.7"></script>
+<script src="engine.js?v=1.8"></script>
+<script src="cards.js?v=1.8"></script>
+<script src="net.js?v=1.8"></script>
+<script src="game.js?v=1.8"></script>
 </body>
 </html>
