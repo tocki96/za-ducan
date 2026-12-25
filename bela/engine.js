@@ -144,7 +144,7 @@ function nextDeal(S){ S.dealer = next(S.dealer); deal(S); }
 /* ---------- računalni igrač ----------
    Smije znati samo ono što zna i čovjek za stolom: svoje karte, odigrane štihove i pokazana zvanja. */
 function view(S, p){
-  return { me: p, hand: S.hands[p].slice(), trump: S.trump, caller: S.caller, trick: S.trick.slice(), done: S.done, pts: S.pts.slice(), won: S.won.slice(),
+  return { me: p, hand: S.hands[p].slice(), trump: S.trump, caller: S.caller, forced: S.bids.length === 4, trick: S.trick.slice(), done: S.done, pts: S.pts.slice(), won: S.won.slice(),
     bela: S.bela, shown: S.declW < 0 ? [] : [0, 1, 2, 3].filter(q => team(q) === team(S.declW)).map(q => ({ p: q, cards: S.decl[q].flatMap(d => d.cards) })),
     declPts: S.declW < 0 ? [0, 0] : [0, 1].map(i => i === team(S.declW) ? sumDecl(S.decl, i) : 0) };
 }
@@ -176,7 +176,7 @@ function sample(V, D, need, rnd){             // nasumična, ali moguća podjela
     const opts = c => D.known[c] >= 0 ? [D.known[c]] : [0, 1, 2, 3].filter(p => need[p] && !(strict && D.no[p][c]));
     const order = shuffle(free.slice(), rnd).map(c => [c, opts(c)]).sort((a, b) => a[1].length - b[1].length);
     for(const [c, o] of order){
-      let sum = 0; const w = o.map(p => { const x = left[p] * (p === V.caller && suit(c) === V.trump ? 2 : 1); sum += x; return x; });
+      let sum = 0; const w = o.map(p => { const x = left[p] * (p === V.caller && suit(c) === V.trump && !V.forced ? 2 : 1); sum += x; return x; });
       if(!sum){ ok = false; break; }
       let r = rnd() * sum, i = 0; while(i < w.length - 1 && (r -= w[i]) >= 0) i++;
       if(!left[o[i]]){ ok = false; break; }
@@ -229,8 +229,17 @@ function rollout(h, trick, turn, t, callerTeam, pts, won, dp, bp, gone, rnd){
 const LEVEL = { 1: { n: 12 }, 2: { n: 60 }, 3: { n: 400 } };
 const clock = () => typeof performance !== "undefined" ? performance.now() : Date.now();
 
+/* Partner je zvao na mus, dakle možda nema ni dečka ni devetku. Kad ja počinjem štih:
+   imam dečka aduta: igram njega; imam devetku, a dečko je još vani: devetku čuvam (druga boja ili mali adut). */
+function musLead(V, L){
+  const J = V.trump * 8 + 4, N = V.trump * 8 + 2;
+  if(!V.forced || V.trick.length || V.me === V.caller || team(V.me) !== team(V.caller)) return L;
+  if(L.includes(J)) return [J];
+  if(V.done.some(tr => tr.some(x => x.c === J))) return L;
+  const rest = L.filter(c => c !== N); return rest.length ? rest : L;
+}
 function chooseCard(V, level = 3, ms = 250, rnd = Math.random){
-  const t = V.trump, L = legal(V.hand, V.trick, t); if(L.length === 1) return L[0];
+  const t = V.trump, L = musLead(V, legal(V.hand, V.trick, t)); if(L.length === 1) return L[0];
   const D = deduce(V), gone = new Uint8Array(32), ct = team(V.caller), sign = team(V.me) ? -1 : 1;
   for(const tr of V.done.concat([V.trick])) for(const x of tr) gone[x.c] = 1;
   const need = [0, 1, 2, 3].map(p => p === V.me ? 0 : 8 - V.done.length - (V.trick.some(x => x.p === p) ? 1 : 0));

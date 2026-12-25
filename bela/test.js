@@ -34,6 +34,12 @@ r = B.settle([0, 162], [0, 8], [200, 0], [0, 0], 0); assert.deepStrictEqual(r.fi
 // bodovi u špilu
 for(let t = 0; t < 4; t++) assert.strictEqual([...Array(32).keys()].reduce((s, c) => s + B.points(c, t), 0), 152);
 
+// partner zvao na mus: dečka igra, devetku čuva dok je dečko vani
+const mus = (h, o) => Array.from({ length: 15 }, () => B.chooseCard(Object.assign({ me: 2, hand: cs(h), trump: 0, caller: 0, forced: true, trick: [], done: [], pts: [0, 0], won: [0, 0], bela: -1, shown: [], declPts: [0, 0] }, o), 1));
+assert(mus("H 9,H 7,B 7,B 8,Z 7,Z 8,Ž 7,Ž 9").every(c => c !== C("H 9")));
+assert(mus("H 9,H 7,H 8,H 10,H Q,H K,H A,Ž 9").every(c => c !== C("H 9")));
+assert(mus("H D,H 7,B 7,B A,Z 7,Z 8,Ž 7,Ž 9").every(c => c === C("H D")));
+
 // cijele partije: uvijek 162 boda, a zaključci računala o tuđim kartama nikad nisu krivi
 let maxMs = 0, stats = { deals: 0, fell: 0, forced: 0 };
 function match(lv, dealer, at = [10, 10]){
