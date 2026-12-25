@@ -13,6 +13,11 @@ Igra s prijateljima preko interneta (`bela/inet.js`) radi u pregledniku i u apli
 Aplikaciju za iPhone `bela/Bela.ipa` (izvor u `bela/ios/`) slaže i isprobava `.github/workflows/iphone.yml` na GitHubovom Macu kad se promijeni igra ili `bela/ios/`. Nije potpisana, pa se na iPhone stavlja programom kao što je Sideloadly.
 Igra preko Bluetootha radi samo u Android aplikaciji `bela/Bela.apk` (izvor u `bela/android/`, slaže se s `bela/android/izradi.sh`). Kod svake izmjene igre APK treba ponovno složiti i povećati `versionCode`: aplikacija pri otvaranju pita za novu verziju i iz tog APK-a uzme samo igru. Ako se promijeni i dio pisan u Javi koji igra treba, povećaj `LEVEL` u `MainActivity.java` i `n` u `bela/verzija.json`, pa će tražiti instalaciju cijelog APK-a. Ažuriranje isprobava `.github/workflows/android.yml` u emulatoru. Ključ za potpis nije u repozitoriju.
 
+## Slagalice
+U mapi `slagalice/` je zasebna aplikacija: slagalice do 100 000 dijelova (adresa stranice + `slagalice/`), sa svojom ikonom i `sw.js`.
+Dijelove i ugrađene slike računa grafički procesor (WebGL 2, `slike.js`), pa su oštri i kod 100 000 dijelova. Vlastita fotografija se smanji na najviše 4096 točaka po duljoj stranici, pa kod puno dijelova bude mutna.
+Provjera pravila: `node slagalice/test.js`. Kod svake izmjene povećaj broj verzije u `sw.js` i `index.html`. Sprema se jedna započeta slagalica, samo na uređaju.
+
 ## Instalacija na mobitel
 1. Otvori adresu stranice u **Chromeu** (iPhone: Safari).
 2. ⋮ → **Dodaj na početni zaslon** / **Instaliraj aplikaciju** (iPhone: Dijeli → Dodaj na početni zaslon).
