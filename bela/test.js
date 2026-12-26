@@ -39,6 +39,7 @@ r = B.settle([81, 81], [4, 4], [0, 0], [0, 0], 0); assert.deepStrictEqual(r.fina
 r = B.settle([90, 72], [4, 4], [0, 20], [0, 0], 0); assert.deepStrictEqual(r.final, [0, 182]);
 r = B.settle([162, 0], [8, 0], [0, 20], [20, 0], 0); assert.deepStrictEqual(r.final, [292, 0]);     // štiglja nosi sve
 r = B.settle([0, 162], [0, 8], [200, 0], [0, 0], 0); assert.deepStrictEqual(r.final, [0, 452]);     // zvanja bez štiha ne spašavaju
+r = B.settle([162, 0], [8, 0], [0, 270], [0, 0], 0); assert.deepStrictEqual([r.final, r.fell], [[522, 0], false]);      // ni najveća zvanja ne ruše onoga tko nosi sve
 // Štef (3) zove i napravi štiglju, a ja (0) imam kvartu: mojih 50 upisuje se njima
 {
   const S = B.newGame(1001, 2); Object.assign(S, { phase: "declare", trump: 0, caller: 3, turn: S.first, asked: 0, talon: [[], [], [], []], hands: ["B 7,B 8,B 9,B 10,Z 7,Z 8,Ž 7,Ž 8", "H 8,H Q,B K,Z D,Z Q,Z K,Ž D,Ž Q", "H 7,B D,B Q,Z 9,Z 10,Ž 9,Ž 10,Ž K", "H D,H 9,H A,H 10,H K,B A,Z A,Ž A"].map(cs) });

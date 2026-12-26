@@ -80,7 +80,7 @@ function settle(tricks, won, declPts, belaPts, callerTeam){
   const raw = [0, 1].map(i => tricks[i] + declPts[i] + belaPts[i] + (sweep === i ? 90 : 0));
   const all = raw[0] + raw[1], o = 1 - callerTeam;
   let final = raw.slice(), fell = false;
-  if(raw[callerTeam] <= raw[o] || sweep === o){ fell = true; final[callerTeam] = 0; final[o] = all; }
+  if(sweep < 0 ? raw[callerTeam] <= raw[o] : sweep === o){ fell = true; final[callerTeam] = 0; final[o] = all; }
   else if(sweep === callerTeam){ final[callerTeam] = all; final[o] = 0; }
   return { tricks: tricks.slice(), decl: declPts.slice(), bela: belaPts.slice(), sweep, raw, final, fell, callerTeam };
 }
@@ -160,7 +160,7 @@ function nextDeal(S){ S.dealer = next(S.dealer); deal(S); }
 /* ---------- igra preko mreže ----------
    Stol kakav smije vidjeti igrač na mjestu k, okrenut tako da je on 0, partner 2, a prva strana njegova.
    Tuđe karte, štihovi druge strane, neotkriveni talon i zvanja koja ne vrijede ne šalju se: na njihovu mjestu je -1 ili ništa. */
-const turned = (a, k) => a.map((_, i) => a[(i + k) & 3]), sides = (a, k) => k & 1 ? [a[1], a[0]] : a.slice();
+const turned = (a, k) => a.map((_, i) => a[(i + k) % a.length]), sides = (a, k) => k & 1 ? [a[1], a[0]] : a.slice();
 function seatView(S, k){
   const seat = p => p < 0 ? p : (p - k) & 3, side = t => t < 0 ? t : t ^ (k & 1), cards = tr => tr.map(x => ({ p: seat(x.p), c: x.c })), R = S.result;
   const log = x => ({ f: sides(x.f, k), fell: x.fell, caller: seat(x.caller), trump: x.trump });
