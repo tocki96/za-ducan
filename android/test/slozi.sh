@@ -15,5 +15,12 @@ for V in 3 4; do
   cp "$T/src/za-ducan.apk" "$T/v$V.apk"
 done
 cp "$T/v4.apk" "$T/posluzitelj/za-ducan.apk"; echo '{"v":4,"ime":"test 4","novo":"probna verzija"}' > "$T/posluzitelj/apk.json"
-mkdir -p /tmp/zd-jar && cp -n "$T/w/14-robolectric-10818077.jar" /tmp/zd-jar/
+mkdir -p /tmp/zd-jar; [ -f /tmp/zd-jar/14-robolectric-10818077.jar ] || cp "$T/w/14-robolectric-10818077.jar" /tmp/zd-jar/
+# objavljeni APK-ovi (pravi ključ) iz povijesti: pravi-v<versionCode>.apk; trenutni je pravi-trenutni.apk
+cp za-ducan.apk "$T/pravi-trenutni.apk"
+for c in $(git log --format=%H -- za-ducan.apk); do
+  git show "$c:za-ducan.apk" > "$T/x.apk" 2>/dev/null || continue
+  v=$(aapt dump badging "$T/x.apk" | sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p")
+  [ -n "$v" ] && [ ! -f "$T/pravi-v$v.apk" ] && mv "$T/x.apk" "$T/pravi-v$v.apk"
+done; rm -f "$T/x.apk"; ls "$T"/pravi-*.apk
 grep -c 10.0.2.2 "$T/src/android/src/hr/zaducan/popis/MainActivity.java"

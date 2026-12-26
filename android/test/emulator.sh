@@ -16,6 +16,17 @@ has(){ grep -qi -- "$2" "$R/$1.xml"; }
 # čeka da se tekst pojavi (WebView ponekad kasni s opisom ekrana), pa spremi sliku i opis
 see(){ local k; for k in 1 2 3 4 5 6 7 8; do shot "$1" 2; anr && continue; has "$1" "$2" && return 0; done; return 1; }
 ver(){ adb shell dumpsys package $PKG | grep -o 'versionCode=[0-9]*' | head -1; }
+vc(){ aapt dump badging "$1" | sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p"; }
+# gumb nove verzije → (prvi put dopuštenje) → Androidov prozor "Update" → instalirano
+azuriraj(){ local x=$1
+  tap "Dodirni za ažuriranje"
+  if see $x-a-prvi-put "isn.t allowed to install\|Settings"; then
+    log "OK      prvi put Android traži dopuštenje (Settings)"
+    tap "Settings"; see $x-b-dopustenje "Allow from this source"; tap "Allow from this source"; sleep 3
+    for k in 1 2 3; do [ "$(adb shell dumpsys activity activities | grep -c 'topResumedActivity.*settings')" = 0 ] && break; adb shell input keyevent 4; sleep 3; done
+  fi
+  check "Androidov prozor za ažuriranje ($x)" "see $x-c-instalacija 'update this app'"
+  tap "Update"; sleep 25; shot $x-d-gotovo 1; }
 
 TO=300 adb wait-for-device; adb shell input keyevent 82; adb logcat -c
 sleep 20; adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null   # neka se sustav smiri nakon paljenja
@@ -43,19 +54,45 @@ python3 -m http.server 8000 --directory "$T/posluzitelj" </dev/null >"$R/posluzi
 trap 'kill $SRV 2>/dev/null' EXIT; sleep 2
 adb shell am force-stop $PKG; adb shell am start -W -n $PKG/.MainActivity
 check "gumb za novu verziju" 'see 05-nova-verzija "Nova verzija aplikacije test 4"'
-tap "Dodirni za ažuriranje"
-if see 06-prvi-put "isn.t allowed to install\|Settings"; then          # prvi put: Android traži dopuštenje za instalaciju iz ove aplikacije
-  log "OK      prvi put Android traži dopuštenje (Settings)"
-  tap "Settings"; see 07-dopustenje "Allow from this source"
-  tap "Allow from this source"; sleep 3
-  for k in 1 2 3; do has_now=$(adb shell dumpsys activity activities | grep -c "topResumedActivity.*settings"); [ "$has_now" = 0 ] && break; adb shell input keyevent 4; sleep 3; done
-fi
-check "Androidov prozor za ažuriranje" 'see 08-instalacija "update this app"'
-tap "Update"; sleep 25; shot 08b-gotovo 1
+azuriraj 06
 check "nakon ažuriranja verzija 4" '[ "$(ver)" = versionCode=4 ]'
 adb shell am start -W -n $PKG/.MainActivity; shot 09-nakon-azuriranja 8
 check "popis ostao nakon ažuriranja" 'see 09-nakon-azuriranja "Od Ivice"'
 check "nakon ažuriranja nema gumba za novu verziju" '! has 09-nakon-azuriranja "Nova verzija aplikacije"'
+kill $SRV 2>/dev/null
+
+# 4. poveznica iz poruke otvorena u Chromeu → gumb "otvori u aplikaciji" → aplikacija (prava stranica s GitHub Pagesa)
+adb shell 'echo "chrome --disable-fre --no-default-browser-check --no-first-run" > /data/local/tmp/chrome-command-line'
+adb shell am set-debug-app --persistent com.android.chrome
+adb shell am start -W -a android.intent.action.VIEW -d "https://tocki96.github.io/za-ducan/#p=$P" -p com.android.chrome
+if see 10-chrome "Imam aplikaciju"; then
+  tap "Imam aplikaciju Za dućan: otvori u njoj"; sleep 3
+  see 11-iz-chroma "Primljen popis: Od Ivice" || { tap "Continue" || tap "Open"; }
+  check "iz Chroma u aplikaciju: primljeni popis" 'see 11-iz-chroma "Primljen popis: Od Ivice"'
+  tap "Odustani"
+else check "Chrome je otvorio stranicu s primljenim popisom" false; fi
+
+# 5. objavljeni APK-ovi (pravi ključ, prava stranica)
+adb uninstall $PKG >/dev/null
+# 5a. njezina 1.1 (stari način) mora vidjeti novu verziju na GitHub Pagesu
+if [ -f "$T/pravi-v2.apk" ]; then
+  TO=180 adb install "$T/pravi-v2.apk"; adb shell am start -W -n $PKG/.MainActivity
+  check "verzija 1.1 vidi novu verziju na stranici" 'see 12-stara-1.1 "Nova verzija aplikacije"'
+  adb uninstall $PKG >/dev/null
+fi
+# 5b. pravo ažuriranje s GitHub Pagesa: prethodna objavljena verzija → trenutna (tek kad je trenutna objavljena)
+CUR=$(vc "$T/pravi-trenutni.apk"); PROD=$(curl -fsS "https://tocki96.github.io/za-ducan/apk.json?t=$(date +%s)" | python3 -c "import json,sys; print(json.load(sys.stdin)['v'])" 2>/dev/null)
+PREV=""; for f in "$T"/pravi-v*.apk; do v=$(vc "$f"); [ "$v" -ge 3 ] && [ "$v" -lt "$CUR" ] && { [ -z "$PREV" ] || [ "$v" -gt "$(vc "$PREV")" ]; } && PREV=$f; done
+if [ "$PROD" = "$CUR" ] && [ -n "$PREV" ] && cmp -s <(curl -fsS "https://tocki96.github.io/za-ducan/za-ducan.apk?t=$(date +%s)") "$T/pravi-trenutni.apk"; then
+  log "        pravo ažuriranje: verzija $(vc "$PREV") → $CUR s GitHub Pagesa"
+  TO=180 adb install "$PREV"; adb shell am start -W -n $PKG/.MainActivity; sleep 3
+  adb shell am start -W -a android.intent.action.VIEW -d "zaducan://import?p=$P"; see 13-pravi-primljen "Spremi kao novi popis"; tap "Spremi kao novi popis"
+  check "pravo ažuriranje: gumb nove verzije" 'see 13-pravi-gumb "Dodirni za ažuriranje"'
+  azuriraj 14
+  check "pravo ažuriranje: instalirana verzija $CUR" '[ "$(ver)" = versionCode=$CUR ]'
+  adb shell am start -W -n $PKG/.MainActivity
+  check "pravo ažuriranje: popis ostao" 'see 15-pravi-nakon "Od Ivice"'
+else log "PRESKOČENO  pravo ažuriranje s GitHub Pagesa (na stranici je verzija ${PROD:-?}, u repozitoriju $CUR; ide nakon objave)"; fi
 
 adb logcat -d -v brief chromium:I AndroidRuntime:E PackageInstaller:I ActivityTaskManager:I '*:S' > "$R/logcat.txt"
 grep -i "Uncaught\|FATAL" "$R/logcat.txt" | head -20 | tee -a "$R/rezultat.txt"

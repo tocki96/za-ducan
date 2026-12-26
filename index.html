@@ -276,7 +276,6 @@ let closed = new Set(); try{ closed = new Set(JSON.parse(ls.get("popis-namirnica
 
 /* ---------- spremanje ---------- */
 const saveLocal = () => { ls.set(LS, JSON.stringify(items)); ls.set(LSS, JSON.stringify(stores)); ls.set(LSL, JSON.stringify(lists)); };
-const itemData = it => ({ name: it.name, qty: it.qty || 1, done: !!it.done, t: it.t || 0, store: it.store || ANY, list: listOf(it) });
 function putItems(list){
   for(const it of list){ const i = items.findIndex(x => x.id === it.id); if(i < 0) items.push(it); else items[i] = it; }
   saveLocal(); render();
@@ -411,9 +410,9 @@ function addStore(name){
   name = cap(String(name).replace(/\s+/g, " ").trim()).slice(0, 40);
   if(!name) return;
   const ex = stores.find(s => norm(s.name) === norm(name));
-  if(ex){ sel = ex.id; ls.set("popis-namirnica-sel", sel); render(); return; }
+  if(ex){ sel = ex.id; render(); return; }
   const s = { id: uid(), name, order: stores.reduce((m, x) => Math.max(m, x.order ?? 0), 0) + 1 };
-  sel = s.id; ls.set("popis-namirnica-sel", sel);
+  sel = s.id;
   putStores([s]);
 }
 function openStorePanel(){
@@ -543,7 +542,7 @@ document.addEventListener("click", e => {
     putItem({ ...it, done: !it.done, t: Date.now() });
     try{ navigator.vibrate?.(40); }catch(_){}
   }
-  else if(d.sel !== undefined){ sel = d.sel; ls.set("popis-namirnica-sel", sel); render(); }
+  else if(d.sel !== undefined){ sel = d.sel; render(); }
   else if(t.id === "storeAdd"){ $("newStore").hidden ? openStorePanel() : closeStorePanel(); }
   else if(t.id === "akcijeBtn"){ showAkcije($("akcije").hidden); }
   else if(t.id === "akcijeClose"){ showAkcije(false); }
@@ -616,7 +615,8 @@ function listText(){
 }
 if(APP){
   $("citaj").hidden = false;
-  $("citaj").addEventListener("click", () => { if(!APP.speak(listText())) toast("Na mobitelu nema hrvatskog glasa. Postavke → Pretvaranje teksta u govor."); });
+  window.zdSpeakFail = () => toast("Na mobitelu nema hrvatskog glasa. Postavke → Pretvaranje teksta u govor.");
+  $("citaj").addEventListener("click", () => { if(!APP.speak(listText())) zdSpeakFail(); });
 }else if("speechSynthesis" in window){
   $("citaj").hidden = false;
   $("citaj").addEventListener("click", () => {
@@ -739,7 +739,7 @@ function listMessage(){
   return `Za dućan: ${curList().name}\n\n` + groupLines(used.map(storeName), flat, (n, l) => n + ":\n" + l.map(i => "• " + i.name + (i.qty > 1 ? " × " + i.qty : "")).join("\n")).join("\n\n");
 }
 $("posalji").addEventListener("click", async () => {
-  if(!openItems().length) return toast("Popis je prazan. Nema što poslati.");
+  if(!openItems().length) return toast(curItems().length ? "Sve je kupljeno. Nema što poslati." : "Popis je prazan. Nema što poslati.");
   const text = listMessage() + "\n\nOtvori popis u aplikaciji Za dućan:\n" + SITE + "#p=" + await packList();
   const title = "Popis za dućan: " + curList().name;
   if(APP) return APP.share(title, text);
@@ -753,6 +753,7 @@ async function checkIncoming(){
   const m = location.hash.match(/^#p=([zj][A-Za-z0-9_-]{2,6000})$/);
   if(!m) return;
   history.replaceState(null, "", location.pathname + location.search);
+  if(m[1][0] === "z" && !window.DecompressionStream) return toast("Ovaj preglednik je prestar da otvori popis. Popis je napisan u poruci.");
   try{ incoming = await unpackList(m[1]); }catch(e){ incoming = null; return toast("Poveznica s popisom nije ispravna."); }
   if(!incoming.items.length){ incoming = null; return toast("Primljeni popis je prazan."); }
   $("primNaslov").textContent = "Primljen popis: " + incoming.name;
@@ -770,11 +771,16 @@ $("primSpremi").addEventListener("click", () => {
   realize();
   const taken = new Set(listsView().map(l => norm(l.name)));
   let name = d.name;
-  for(let k = 1; taken.has(norm(name)); k++) name = `${d.name} (primljen${k > 1 ? " " + k : ""})`.slice(0, 50);
+  for(let k = 1; taken.has(norm(name)); k++){
+    const tail = k > 1 ? ` (primljen ${k})` : " (primljen)";
+    name = d.name.slice(0, 40 - tail.length).trimEnd() + tail;
+  }
   const l = { id: uid(), name, order: nextOrder() };
   let order = stores.reduce((m, x) => Math.max(m, x.order ?? 0), 0);
   const fresh = [];
-  const ids = d.stores.map(n => {
+  const used = new Set(d.items.map(x => x.store));
+  const ids = d.stores.map((n, k) => {
+    if(!used.has(k)) return ANY;
     const ex = stores.find(s => norm(s.name) === norm(n)) || fresh.find(s => norm(s.name) === norm(n));
     if(ex) return ex.id;
     const s = { id: uid() + fresh.length, name: n, order: ++order }; fresh.push(s); return s.id;

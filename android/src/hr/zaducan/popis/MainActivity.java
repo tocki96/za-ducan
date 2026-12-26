@@ -44,6 +44,11 @@ public class MainActivity extends Activity {
   private static final Pattern LIST = Pattern.compile("[zj][A-Za-z0-9_-]{2,6000}");
   private long lastCheck = 0;
   private volatile boolean downloading = false;
+  private volatile String updateInfo = null;    // apk.json nove verzije, da se gumb vrati ako se odustane od instalacije
+  private boolean installerShown = false;
+  private volatile String pendingSpeech = null; // dodir na "Pročitaj" prije nego što je govor spreman
+  /** Stara verzija je još na stranici (apk.json je već nov, a APK nije). */
+  private static final class NotNewer extends IOException { NotNewer(){ super("nije nova verzija"); } }
 
   private WebView web;
   private TextToSpeech tts;
@@ -51,6 +56,7 @@ public class MainActivity extends Activity {
 
   @Override protected void onCreate(Bundle b){
     super.onCreate(b);
+    Apk.file(this).delete(); new File(getCacheDir(), "upd.part").delete();   // ostatak prošlog ažuriranja
     web = new WebView(this);
     web.setBackgroundColor(0xff000000);
     web.getSettings().setJavaScriptEnabled(true);
@@ -69,10 +75,12 @@ public class MainActivity extends Activity {
     web.loadUrl(page(getIntent()));            // popis je u localStorage, pa ga stranica sama vrati
     tts = new TextToSpeech(this, new TextToSpeech.OnInitListener(){
       @Override public void onInit(int s){
-        if(s != TextToSpeech.SUCCESS){ ttsState = -1; return; }
+        if(s != TextToSpeech.SUCCESS){ ttsState = -1; if(pendingSpeech != null){ pendingSpeech = null; js("window.zdSpeakFail && zdSpeakFail()"); } return; }
         int l = tts.setLanguage(new Locale("hr", "HR"));
         ttsState = l == TextToSpeech.LANG_MISSING_DATA || l == TextToSpeech.LANG_NOT_SUPPORTED ? -1 : 1;
         tts.setSpeechRate(0.85f);
+        String p = pendingSpeech; pendingSpeech = null;
+        if(p != null){ if(ttsState > 0) tts.speak(p, TextToSpeech.QUEUE_FLUSH, null, "popis"); else js("window.zdSpeakFail && zdSpeakFail()"); }
       }
     });
   }
@@ -92,6 +100,7 @@ public class MainActivity extends Activity {
 
   @Override protected void onResume(){
     super.onResume();
+    if(installerShown){ installerShown = false; String j = updateInfo; if(j != null) js("window.zdUpdate && zdUpdate(" + j + ")"); }   // odustala je od instalacije
     if(lastCheck != 0 && System.currentTimeMillis() - lastCheck > 6 * 3600_000L) checkUpdate();   // ako dugo stoji otvorena
   }
 
@@ -175,7 +184,7 @@ public class MainActivity extends Activity {
         ByteArrayOutputStream b = new ByteArrayOutputStream();
         try(InputStream in = c.getInputStream()){ byte[] buf = new byte[4096]; for(int n; (n = in.read(buf)) > 0 && b.size() < 65536;) b.write(buf, 0, n); }
         JSONObject j = new JSONObject(b.toString("UTF-8"));
-        if(j.optInt("v") > versionCode()) js("window.zdUpdate && zdUpdate(" + j.toString() + ")");
+        if(j.optInt("v") > versionCode()){ updateInfo = j.toString(); js("window.zdUpdate && zdUpdate(" + updateInfo + ")"); }
       }catch(Exception e){ /* nema interneta: probat će se kod idućeg otvaranja */ }
     } }.start();
   }
@@ -197,14 +206,19 @@ public class MainActivity extends Activity {
           }
         }
         PackageInfo pi = getPackageManager().getPackageArchiveInfo(part.getPath(), 0);
-        if(pi == null || !getPackageName().equals(pi.packageName) || pi.versionCode <= versionCode()) throw new IOException("nije nova verzija");
+        if(pi == null || !getPackageName().equals(pi.packageName)) throw new IOException("nije APK ove aplikacije");
+        if(pi.versionCode <= versionCode()) throw new NotNewer();
         if(!part.renameTo(apk)) throw new IOException("rename");
         runOnUiThread(new Runnable(){ @Override public void run(){
           state("Dodirni Ažuriraj u prozoru koji se otvorio.", false);
           try{
             startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(Apk.URI, Apk.TYPE).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
+            installerShown = true;
           }catch(ActivityNotFoundException e){ state("Ovaj mobitel ne može instalirati aplikaciju.", false); }
         } });
+      }catch(NotNewer e){
+        part.delete();
+        state("Nova verzija još nije spremna za preuzimanje. Pokušaj malo kasnije.", false);
       }catch(Exception e){
         part.delete();
         state("Preuzimanje nije uspjelo. Provjeri internet pa dodirni ovdje ponovno.", false);
@@ -218,6 +232,7 @@ public class MainActivity extends Activity {
     @JavascriptInterface public boolean has(String pkg){ return getPackageManager().getLaunchIntentForPackage(pkg) != null; }
     @JavascriptInterface public boolean speak(String text){
       if(ttsState < 0) return false;
+      if(ttsState == 0){ pendingSpeech = text; return true; }     // govor se još pali: pročita čim bude spreman
       tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "popis");
       return true;
     }

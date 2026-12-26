@@ -1,0 +1,129 @@
+// Test stranice (index.html, sw.js) u Chromeu kao na mobitelu. Lokalno: node android/test/stranica.js
+// Na GitHubu: playwright-core + Chrome s računala (CHROME=/usr/bin/google-chrome).
+let pw; try{ pw = require("playwright"); }catch(e){ pw = require("playwright-core"); }
+const fs = require("fs"), path = require("path"), http = require("http"), { execFileSync } = require("child_process");
+const ROOT = path.resolve(__dirname, "../.."), SITE = "https://tocki96.github.io/za-ducan/";
+const html = fs.readFileSync(path.join(ROOT, "index.html"));
+const PY = execFileSync("python3", [path.join(__dirname, "poveznica.py")]).toString().trim();
+let fails = 0; const ok = (c, m) => { console.log((c ? "OK      " : "GREŠKA  ") + m); if(!c) fails++; };
+const pack = (d, b64) => "j" + Buffer.from(JSON.stringify(d)).toString("base64url");
+
+async function ctx(b, mock){
+  const c = await b.newContext({ ...pw.devices["Pixel 7"], serviceWorkers: "block" });
+  await c.route(/^https?:\/\//, r => {
+    const u = r.request().url();
+    if(/^https:\/\/(tocki96\.github\.io\/za-ducan|za-ducan\.local)\/(index\.html)?([#?].*)?$/.test(u)) return r.fulfill({ body: html, contentType: "text/html" });
+    return r.abort();
+  });
+  await c.addInitScript(mock => {
+    window.shared = null; window.calls = [];
+    if(mock === "app"){
+      delete window.webkitSpeechRecognition; delete window.SpeechRecognition;
+      window.ZaDucan = { version: () => 4, has: () => false, speak: () => (calls.push("speak"), false), keepOn: o => calls.push("keepOn:" + o), listen: () => calls.push("listen"),
+        checkUpdate: () => { calls.push("check"); setTimeout(() => zdUpdate({ v: 5, ime: "1.4", novo: "probno" }), 50); },
+        update: () => { calls.push("update"); zdUpdateState("Preuzimam novu verziju… 40 %", true); },
+        share: (t, x) => { shared = { title: t, text: x }; } };
+    }else{
+      navigator.share = async d => { window.shared = d; };
+      if(mock === "star") delete window.DecompressionStream;
+    }
+  }, mock);
+  const p = await c.newPage(); p.errs = []; p.on("pageerror", e => p.errs.push(e.message)); return p;
+}
+const msg = p => p.textContent("#tmsg");
+
+(async () => {
+  const b = await pw.chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
+  const pages = [];
+
+  // ---------- osnovno: brzo dodaj, obavijest, dućani, kupljeno ----------
+  const a = await ctx(b); pages.push(a);
+  await a.goto(SITE + "index.html");
+  await a.click("#posalji"); ok((await msg(a)).includes("Popis je prazan"), "slanje praznog popisa: " + await msg(a));
+  for(let k = 0; k < 3; k++) await a.click('[data-chip="Mlijeko"]');
+  ok((await a.textContent('[data-chip="Mlijeko"]')).includes("× 3"), "brzo dodaj 3× = Mlijeko × 3");
+  const tb = await a.$eval("#toast", e => { const r = e.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - innerHeight / 2) < 30; });
+  ok(tb, "obavijest na sredini ekrana");
+  await a.click("#storeAdd"); await a.click('[data-sugg="Lidl"]');
+  ok(await a.$eval('#where button[aria-pressed=true]', e => e.textContent === "Lidl" && getComputedStyle(e).backgroundColor === "rgb(255, 255, 255)"), "odabrani dućan bijel");
+  await a.fill("#novo", 'Čokolada "Milka" & <b>'); await a.press("#novo", "Enter");
+  await a.click('[data-sel=""]'); await a.click('[data-chip="Kruh"]');
+  ok(await a.evaluate(() => getComputedStyle(document.body).backgroundColor === "rgb(0, 0, 0)"), "crna pozadina");
+  ok(await a.$eval(".box", e => getComputedStyle(e).borderTopColor === "rgb(255, 255, 255)"), "kućica za kvačicu ima bijeli okvir");
+  await a.click('.row:has-text("Mlijeko")');     // Mlijeko kupljeno: ne šalje se
+  await a.click("#posalji"); await a.waitForFunction(() => window.shared);
+  const sh = await a.evaluate(() => shared);
+  ok(sh.text.includes("Lidl:\n• Čokolada") && sh.text.includes("Bilo koji dućan:\n• Kruh") && !sh.text.includes("Mlijeko"), "tekst poruke po dućanima, bez kupljenog");
+  const link = sh.text.match(/https:\/\/\S+/)[0]; ok(link.startsWith(SITE + "#p=z"), "poveznica (" + link.length + " znakova)");
+  await a.click("#obrisi"); ok((await msg(a)).includes("Obrisano kupljeno: 1"), "obriši kupljeno"); await a.click("#vrati");
+  await a.evaluate(() => { let b; while((b = document.querySelector(".row[aria-pressed=false]"))) b.click(); });
+  await a.evaluate(() => window.shared = null); await a.click("#posalji");
+  ok((await msg(a)).includes("Sve je kupljeno"), "slanje kad je sve kupljeno: " + await msg(a));
+  await a.reload(); ok(await a.$eval('#where button[aria-pressed=true]', e => e.textContent) === "Bilo koji", "nakon otvaranja odabran Bilo koji");
+
+  // ---------- primanje (web, Android) ----------
+  const r = await ctx(b); pages.push(r);
+  await r.goto(link); await r.waitForSelector("#primljeno:not([hidden])");
+  ok((await r.textContent("#primNaslov")) === "Primljen popis: Moj popis", "prikazan primljeni popis");
+  ok(await r.isVisible("#primApp") && (await r.getAttribute("#primApp", "href")).startsWith("intent://import?p=z"), "gumb Otvori u aplikaciji (intent)");
+  ok(!(await r.evaluate(() => location.hash)), "# maknut iz adrese");
+  await r.click("#primSpremi");
+  ok((await r.textContent("#listName")) === "Moj popis (primljen)", "isto ime postoji: " + await r.textContent("#listName"));
+  ok(JSON.stringify(await r.$$eval(".nm", x => x.map(e => e.textContent))) === JSON.stringify(['Čokolada "Milka" & <b>', "Kruh"]), "namirnice spremljene");
+  await r.reload(); ok(await r.isHidden("#primljeno"), "osvježavanje ne uvozi ponovno");
+  await r.goto(SITE + "#p=" + PY); await r.waitForSelector("#primljeno:not([hidden])");
+  ok((await r.textContent("#primSadrzaj")).includes("Čokolada × 3"), "zapis iz Pythona (kao u emulatoru)");
+  ok(await r.evaluate(() => onBack()) === true && await r.isHidden("#primljeno"), "Natrag zatvara primljeni popis");
+  await r.goto(SITE + "#p=zAAAAbbbb"); await r.waitForTimeout(300); ok((await msg(r)).includes("nije ispravna"), "loša poveznica");
+
+  // dugo ime primljeno 4 puta: prije se tu stranica zamrzla (beskonačna petlja)
+  const long = pack({ n: "Tjedna kupovina za baku i djeda subota 1", s: ["Lidl", "", "Nekorišten"], i: [["Kruh", 1, 1], ["Mlijeko", 2, 0]] });
+  for(let k = 0; k < 4; k++){
+    await r.goto(SITE + "#p=" + long); await r.waitForSelector("#primljeno:not([hidden])");
+    await Promise.race([r.click("#primSpremi"), new Promise((_, no) => setTimeout(() => no(new Error("zamrznuto")), 5000))]).catch(e => ok(false, "dugo ime: " + e.message));
+  }
+  const names = await r.evaluate(() => JSON.parse(localStorage["popis-namirnica-lists-v1"]).map(l => l.name));
+  ok(names.length === new Set(names).size && names.every(n => n.length <= 40) && names.filter(n => n.startsWith("Tjedna")).length === 4, "dugo ime 4×: različita imena do 40 znakova");
+  const st = await r.evaluate(() => JSON.parse(localStorage["popis-namirnica-stores-v1"]).map(s => s.name));
+  ok(JSON.stringify(st) === JSON.stringify(["Lidl"]), "poveznica ne dodaje prazne ni nekorištene dućane: " + JSON.stringify(st));
+
+  // stari preglednik bez DecompressionStream
+  const o = await ctx(b, "star"); pages.push(o);
+  await o.goto(link); await o.waitForTimeout(300); ok((await msg(o)).includes("prestar"), "stari preglednik: " + await msg(o));
+
+  // ---------- aplikacija (lažni Android) ----------
+  const p = await ctx(b, "app"); pages.push(p);
+  await p.goto("https://za-ducan.local/index.html"); await p.waitForTimeout(300);
+  ok((await p.textContent("#novaVerzija")).includes("1.4: probno"), "gumb nove verzije");
+  await p.click("#novaVerzija"); ok(await p.isDisabled("#novaVerzija"), "gumb zaključan tijekom preuzimanja");
+  await p.evaluate(() => zdUpdate({ v: 5, ime: "1.4" })); ok(!(await p.isDisabled("#novaVerzija")), "gumb se vrati nakon odustajanja");
+  await p.evaluate(h => { location.hash = h; }, "#p=" + PY); await p.waitForSelector("#primljeno:not([hidden])");
+  ok(await p.isHidden("#primApp"), "u aplikaciji nema gumba Otvori u aplikaciji"); await p.click("#primSpremi");
+  await p.click("#posalji"); await p.waitForFunction(() => window.shared);
+  ok((await p.evaluate(() => shared.title)) === "Popis za dućan: Od Ivice", "aplikacija šalje preko Androida");
+  await p.click("#citaj"); ok((await msg(p)).includes("hrvatskog glasa"), "nema hrvatskog glasa: poruka");
+  await p.click("#mic"); await p.evaluate(() => zdHeard("jabuke")); ok((await p.$$eval(".nm", x => x.map(e => e.textContent))).includes("Jabuke"), "diktiranje dodaje namirnicu");
+  ok(JSON.stringify(await p.evaluate(() => calls)) === JSON.stringify(["check", "update", "speak", "listen"]), "pozivi Androidu: " + JSON.stringify(await p.evaluate(() => calls)));
+
+  // ---------- sw.js: bez interneta se otvara popis, ne APK preuzet u pregledniku ----------
+  const types = { ".html": "text/html", ".js": "text/javascript", ".png": "image/png", ".json": "application/json", ".webmanifest": "application/manifest+json", ".apk": "application/vnd.android.package-archive" };
+  const srv = http.createServer((q, s) => {
+    const f = path.join(ROOT, decodeURIComponent(new URL(q.url, "http://x").pathname).replace(/\/$/, "/index.html"));
+    if(!f.startsWith(ROOT) || !fs.existsSync(f)){ s.writeHead(404); return s.end(); }
+    s.writeHead(200, { "content-type": types[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(s);
+  }).listen(0);
+  const U = `http://localhost:${srv.address().port}/`;
+  const c = await b.newContext({ ...pw.devices["Pixel 7"], acceptDownloads: true }); const w = await c.newPage(); pages.push(w); w.errs = [];
+  await w.goto(U + "index.html"); await w.evaluate(() => navigator.serviceWorker.ready); await w.reload();
+  ok(await w.evaluate(() => !!navigator.serviceWorker.controller), "sw.js upravlja stranicom");
+  await w.goto(U + "za-ducan.apk").catch(() => {});      // preuzimanje APK-a u pregledniku
+  await w.waitForTimeout(1000); await c.setOffline(true);
+  const off = await w.goto(U).then(x => x.text()).catch(e => "greška: " + e.message);
+  ok(off.includes('id="novo"'), "bez interneta otvara popis (ne APK)");
+  srv.close();
+
+  for(const x of pages) if(x.errs.length) ok(false, "greške na stranici: " + JSON.stringify(x.errs));
+  await b.close();
+  console.log(fails ? `UKUPNO: ${fails} GREŠAKA` : "UKUPNO: SVE PROŠLO");
+  process.exit(fails ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

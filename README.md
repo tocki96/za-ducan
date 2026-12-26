@@ -22,7 +22,10 @@ Preseljene u repozitorij [slagalice](https://github.com/tocki96/slagalice), adre
 Stranica je spakirana u aplikaciju, pa radi bez interneta. Čitanje naglas, diktiranje i „Drži ekran upaljen” idu preko Androida (`window.ZaDucan`), a 360 Promo se otvara izravno ako je instaliran.
 Izmjene u `index.html` ne stižu u aplikaciju same od sebe: treba ponovno složiti APK, povećati `versionCode` u `android/AndroidManifest.xml` i isti broj upisati u `apk.json` (`ime` i `novo` se pokažu na gumbu). Aplikacija pri otvaranju pogleda `apk.json`; gumb „Nova verzija aplikacije” preuzme `za-ducan.apk` i otvori Androidov prozor „Ažuriraj” (od verzije 1.2; starije samo otvore preuzimanje u Chromeu). Ključ za potpis nije u repozitoriju.
 „Pošalji popis” šalje tekst popisa i poveznicu `…/za-ducan/#p=…` u kojoj je cijeli popis (bez poslužitelja). Primatelj ga sprema kao novi popis; na Android web stranici gumb „otvori u aplikaciji” šalje `zaducan://import?p=…` aplikaciji. To je stanje u trenutku slanja, ne zajednički popis.
-Test u emulatoru (Android 14): `.github/workflows/za-ducan-android.yml` (`android/test/`) slaže probne verzije 3 i 4 s probnim ključem i isproba primanje popisa, slanje i ažuriranje. Slike ekrana i `rezultat.txt` idu u granu `za-ducan-test-rezultati`.
+Testovi (`.github/workflows/za-ducan-android.yml`, datoteke u `android/test/`), kod svake izmjene aplikacije:
+- `stranica.js`: stranica u Chromeu kao na mobitelu (dodavanje, dućani, slanje i primanje popisa, `sw.js` bez interneta). Lokalno: `node android/test/stranica.js`.
+- `emulator.sh` (Android 14): probne verzije 3 i 4 s probnim ključem (primanje, slanje, ažuriranje), poveznica iz Chroma u aplikaciju, stara 1.1 mora vidjeti novu verziju, a nakon objave i pravo ažuriranje prethodne objavljene verzije na trenutnu s GitHub Pagesa.
+Slike ekrana i `rezultat.txt` idu u granu `za-ducan-test-rezultati`.
 Popis u aplikaciji i popis u Chromeu su odvojeni.
 
 Popis se ne prenosi između mobitela. Ako se obrišu podaci preglednika, popis nestaje.

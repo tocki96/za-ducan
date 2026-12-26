@@ -1,6 +1,6 @@
 /* Aplikacija radi i bez interneta. Stranica se uvijek prvo pokuša skinuti nova
    (da se vide popravci), a ako nema signala, otvori se spremljena kopija. */
-const CACHE = "za-ducan-v5";
+const CACHE = "za-ducan-v6";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
@@ -18,7 +18,9 @@ self.addEventListener("fetch", e => {
       try{
         const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 4000);
         const res = await fetch(req.url, { signal: ctl.signal, cache: "no-cache" }); clearTimeout(t);   // uvijek provjeri ima li nova verzija
-        if(res.ok){ const c = await caches.open(CACHE); c.put("index.html", res.clone()); }
+        // kao stranicu spremi samo samu aplikaciju (…/za-ducan/ ili index.html, HTML); npr. za-ducan.apk otvoren u pregledniku NE
+        const page = /\/(index\.html)?$/.test(new URL(req.url).pathname) && (res.headers.get("content-type") || "").includes("text/html");
+        if(res.ok && page){ const c = await caches.open(CACHE); c.put("index.html", res.clone()); }
         return res;
       }catch(_){
         return (await caches.match("index.html")) || (await caches.match("./")) || Response.error();

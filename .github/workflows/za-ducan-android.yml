@@ -1,18 +1,33 @@
-# Isprobava Android aplikaciju Za dućan u emulatoru (Android 14). Slike ekrana i zapisi idu u granu za-ducan-test-rezultati.
+# Isprobava Za dućan: stranicu u Chromeu i Android aplikaciju u emulatoru (Android 14).
+# Slike ekrana i zapisi idu u granu za-ducan-test-rezultati. Pravo pisanja ima samo zadnji posao, koji sprema rezultate.
 name: Za dućan – Android test
 on:
   workflow_dispatch:
   push:
     branches: [main, "claude/za-ducan-*"]
-    paths: [android/**, index.html, .github/workflows/za-ducan-android.yml]
+    paths: [android/**, index.html, sw.js, apk.json, za-ducan.apk, .github/workflows/za-ducan-android.yml]
 permissions:
-  contents: write
+  contents: read
 jobs:
+  stranica:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test stranice u Chromeu
+        run: |
+          npm i --no-save --no-package-lock playwright-core@1 >/dev/null
+          CHROME=$(command -v google-chrome) node android/test/stranica.js | tee stranica.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: stranica, path: stranica.txt, if-no-files-found: ignore }
+
   emulator:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }          # objavljene verzije APK-a iz povijesti, za pravo ažuriranje
       - name: Alati za slaganje
         run: sudo apt-get update -q && sudo apt-get install -y -q aapt apksigner zipalign dalvik-exchange
       - name: Android knjižnica (spremljena, da se ne skida svaki put)
@@ -20,14 +35,14 @@ jobs:
         with:
           path: /tmp/zd-jar
           key: android-all-14-robolectric-10818077
-      - name: Probne verzije 3 i 4
+      - name: Probne verzije i objavljeni APK-ovi
         run: android/test/slozi.sh
       - name: KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: Emulator
-        uses: reactivecircus/android-emulator-runner@v2
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d   # v2.38.0
         with:
           api-level: 34
           target: google_apis
@@ -36,10 +51,23 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           script: bash android/test/emulator.sh
-      - name: Rezultati u granu za-ducan-test-rezultati
+      - uses: actions/upload-artifact@v4
         if: always()
+        with: { name: emulator, path: /tmp/zd-test/rez, if-no-files-found: ignore }
+
+  rezultati:
+    needs: [stranica, emulator]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: rez }
+      - name: Rezultati u granu za-ducan-test-rezultati
         run: |
-          cd /tmp/zd-test/rez 2>/dev/null || exit 0
+          cd rez 2>/dev/null || exit 0
+          [ -d emulator ] && mv emulator/* . && rmdir emulator; [ -d stranica ] && mv stranica/* . && rmdir stranica
           git init -q -b r && git add -A
           git -c user.name=github-actions -c user.email=actions@github.com commit -qm "Rezultati za ${GITHUB_SHA::7} (${GITHUB_REF_NAME})"
           git push -fq "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" r:za-ducan-test-rezultati
