@@ -15,6 +15,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Alati za slaganje
         run: sudo apt-get update -q && sudo apt-get install -y -q aapt apksigner zipalign dalvik-exchange
+      - name: Android knjižnica (spremljena, da se ne skida svaki put)
+        uses: actions/cache@v4
+        with:
+          path: /tmp/zd-jar
+          key: android-all-14-robolectric-10818077
       - name: Probne verzije 3 i 4
         run: android/test/slozi.sh
       - name: KVM

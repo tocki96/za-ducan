@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 T=/tmp/zd-test; rm -rf "$T"; mkdir -p "$T/posluzitelj" "$T/w"
-J=/tmp/za-ducan-apk/14-robolectric-10818077.jar; [ -s $J ] && cp $J "$T/w/" || true    # lokalno već skinut
+for J in /tmp/za-ducan-apk/14-robolectric-10818077.jar /tmp/zd-jar/14-robolectric-10818077.jar; do [ -s $J ] && cp $J "$T/w/" && break; done || true   # već skinut (lokalno ili GitHubov cache)
 keytool -genkeypair -keystore "$T/test.ks" -storetype PKCS12 -alias t -keyalg RSA -keysize 2048 -validity 3650 -storepass testtest -dname CN=test
 for V in 3 4; do
   rm -rf "$T/src"; mkdir -p "$T/src"
@@ -15,4 +15,5 @@ for V in 3 4; do
   cp "$T/src/za-ducan.apk" "$T/v$V.apk"
 done
 cp "$T/v4.apk" "$T/posluzitelj/za-ducan.apk"; echo '{"v":4,"ime":"test 4","novo":"probna verzija"}' > "$T/posluzitelj/apk.json"
+mkdir -p /tmp/zd-jar && cp -n "$T/w/14-robolectric-10818077.jar" /tmp/zd-jar/
 grep -c 10.0.2.2 "$T/src/android/src/hr/zaducan/popis/MainActivity.java"
