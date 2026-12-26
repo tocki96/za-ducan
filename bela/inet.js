@@ -5,6 +5,7 @@
 const RELAYS = ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt", "wss://mqtt.eclipseprojects.io/mqtt", "wss://test.mosquitto.org:8081/mqtt"];
 const LETTERS = "ABCDEFGHJKLMNPRSTUVWXYZ23456789";              // bez I, O, Q, 0 i 1, da se šifra ne krivo pročita
 const QUIET = 12000, GONE = 40000;                              // nakon toliko tišine: obavijest, odnosno umjesto gosta igra računalo
+const LOST = 25000, NAP = 15000, PROBE = 3000, CLAIM = 10000;   // tišina domaćina nakon koje stol preuzima gost; stanka nakon koje domaćin prvo pita vodi li stol već netko drugi, koliko čeka odgovor i koliko se često javlja
 const now = () => Date.now(), sub = self.crypto && crypto.subtle, enc = new TextEncoder(), dec = new TextDecoder();
 const rnd = n => crypto.getRandomValues(new Uint8Array(n)), hex = a => Array.from(a, x => x.toString(16).padStart(2, "0")).join(""), unhex = s => Uint8Array.from(String(s).match(/../g) || [], x => parseInt(x, 16));
 const cat = (...a) => { const r = new Uint8Array(a.reduce((s, x) => s + x.length, 0)); let i = 0; for(const x of a){ r.set(x, i); i += x.length; } return r; };
@@ -61,20 +62,21 @@ async function shared(room, own, pub){
 }
 
 /* ---------- stol ---------- */
-async function start(code, host){
+async function start(code, host, term = 0, sure = false){
   stop(); if(!sub || !self.WebSocket) return emit("fail", 0, "web");
-  const room = R = { code, host, cid: rnd(8), ep: 0, links: new Map(), relays: [], up: 0, woke: 0, last: now(), asked: 0, gone: 0 };
+  const room = R = { code, host, cid: rnd(8), ep: 0, links: new Map(), relays: [], up: 0, woke: 0, last: now(), asked: 0, gone: 0,
+    id: hex(rnd(6)), term, probe: host && !sure, said: 0, down: 0, mute: false };
   const base = await sub.importKey("raw", enc.encode(code), "PBKDF2", false, ["deriveBits"]);
   const bits = new Uint8Array(await sub.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: enc.encode("bela-stol-1"), iterations: 150000 }, base, 512));
   room.raw = bits.slice(32); room.key = await aes(room.raw); room.pair = await pair(); if(R !== room) return;
   room.topic = "b1/" + hex(bits.slice(0, 16)) + "/";
-  const changed = () => { const up = room.relays.some(r => r.up); if(up === !!room.up || R !== room) return; room.up = up ? now() : 0; emit("net", 0, up ? "up" : "down"); };
+  const changed = () => { const up = room.relays.some(r => r.up); if(up === !!room.up || R !== room) return; room.up = up ? now() : 0; if(!up) room.down = now(); else if(host && room.down && now() - room.down > NAP) doubt(room); emit("net", 0, up ? "up" : "down"); };
   room.relays = RELAYS.map(u => relay(u, room.topic + (host ? "h" : hex(room.cid)), (f, r) => got(room, f, r), changed));
   room.relays.forEach(r => r.open()); clearInterval(timer); timer = setInterval(tick, 250);
 }
-function stop(){
+function stop(silent){
   const room = R; if(!room) return; R = null; clearInterval(timer);
-  for(const L of room.links.values()) if(L.key) tx(L, { b: 1 }, true);
+  if(!silent) for(const L of room.links.values()) if(L.key) tx(L, { b: 1 }, true);
   setTimeout(() => room.relays.forEach(r => r.close()), 400);
 }
 /* Šalje onim putem kojim se druga strana zadnji put javila; ponavljanja i pozdravi idu svima. */
@@ -88,18 +90,32 @@ function tx(L, m, all){
 function forget(L){ L.dead = true; for(const [k, x] of L.room.links) if(x === L) L.room.links.delete(k); }
 function ask(room){ room.asked = now(); say(room, room.cid, room.ep, { k: "o", p: room.pair.pub }); }
 
+/* Stol smije voditi samo jedan uređaj. Tko ga otvara, preuzima ili se vraća nakon stanke, prvo pita (q) ima li već domaćina, a domaćin se javlja (c) i sam, svakih deset sekundi.
+   Ako se dvojica ipak nađu, ostaje onaj s više spojenih gostiju, zatim onaj koji je stol preuzeo kasnije (term). Drugi postaje gost. */
+const guests = room => room.probe ? 0 : [...room.links.values()].filter(L => L.key && now() - L.seen < NAP).length;
+function claim(room, k){ if(room.mute) return; room.said = now(); seal(room.key, cat([0, 0], room.cid), TO_HOST, { k, i: room.id, t: room.term, n: guests(room) }).then(f => room.relays.forEach(r => r.send(room.topic + "h", f))); }
+function doubt(room){ if(!room.probe){ room.probe = true; emit("doubt"); } room.asked = 0; }
+function rival(room, m){
+  if(m.i === room.id || room.mute) return;
+  const a = [+m.n || 0, +m.t || 0, String(m.i)], b = [guests(room), room.term, room.id], i = [0, 1, 2].find(j => a[j] !== b[j]);
+  if(a[i] > b[i]){ stop(true); return emit("usurped"); }
+  if(now() - room.said > 800) claim(room, "c");
+}
+
 async function got(room, f, r){
   if(R !== room || f.length < 39) return;
+  if(room.host && now() - room.last > NAP) doubt(room);         // mobitel se upravo probudio, a sat još nije otkucao
   const ep = f[1], cid = f.slice(2, 10), k = hex(f.slice(1, 10)), dir = room.host ? TO_HOST : TO_GUEST;
   if(f[0] === 1){
     const L = room.links.get(k);
-    if(!L){ if(room.host && now() - room.gone > 300){ room.gone = now(); say(room, cid, ep, { k: "x" }); } return; }      // veza više ne postoji: gost neka se javi ispočetka
+    if(!L){ if(room.host && !room.probe && !room.mute && now() - room.gone > 300){ room.gone = now(); say(room, cid, ep, { k: "x" }); } return; }      // veza više ne postoji: gost neka se javi ispočetka
     const m = L.key && await unseal(L.key, f, dir); if(m && R === room && !L.dead) receive(L, m, r);
     return;
   }
   const m = await unseal(room.key, f, dir); if(!m || R !== room) return;
   if(room.host){
-    if(m.k !== "o") return;
+    if(m.k === "q" || m.k === "c") return rival(room, m);
+    if(m.k !== "o" || room.probe || room.mute) return;
     let L = room.links.get(k);
     if(L){ if(L.key && now() - L.hello > 1000){ L.hello = now(); say(room, cid, ep, { k: "w", p: room.pair.pub }); } return; }
     if(room.links.size >= 12) return;
@@ -117,7 +133,7 @@ async function got(room, f, r){
   else if(m.k === "x" && L){ forget(L); room.ep = room.ep + 1 & 255; emit("quiet", L.id); const p = await pair(); if(R === room){ room.pair = p; ask(room); } }
 }
 function receive(L, m, r){
-  L.seen = now(); L.path = r; if(L.quiet){ L.quiet = false; emit("back", L.id); }
+  L.seen = now(); L.path = r; L.gone = false; if(L.quiet){ L.quiet = false; emit("back", L.id); }
   if(m.b){ forget(L); return emit("closed", L.id); }
   if(L.out.length && L.out[0].n <= m.a){ L.out = L.out.filter(x => x.n > m.a); L.rto = 1500; }
   if(m.n > L.rn && m.n < L.rn + 200) L.buf.set(m.n, m.d); else if(m.n || m.p) return void tx(L, {});
@@ -125,9 +141,16 @@ function receive(L, m, r){
 }
 function tick(){
   const room = R, t = now(); if(!room) return;
+  if(room.host && t - room.last > NAP) doubt(room);
   if(t - room.last > 4000){ room.woke = t; if(document.visibilityState === "visible") room.relays.forEach(r => r.open()); }      // mobitel je spavao: stare veze su mrtve i kad izgledaju otvorene
   room.last = t; room.relays.forEach(r => r.tick());
   if(!room.host && !room.links.size && room.up && t - room.asked > 1500) ask(room);
+  if(room.host && room.up){
+    if(!room.probe){ if(t - room.said > CLAIM) claim(room, "c"); }
+    else if(!room.asked){ room.asked = t; claim(room, "q"); }
+    else if(t - room.asked > PROBE){ room.probe = false; emit("sure"); claim(room, "c"); }
+    else if(t - room.said > 1000) claim(room, "q");
+  }
   for(const L of [...room.links.values()]){
     if(!L.key) continue;
     const silent = t - Math.max(L.seen, room.up || t, room.woke);
@@ -135,6 +158,7 @@ function tick(){
     else if(t - L.seen > 5000 && t - L.pinged > 4000){ L.pinged = t; tx(L, { p: 1 }, true); }
     else if(L.ack) tx(L, {});
     if(!L.quiet && t - L.seen > QUIET){ L.quiet = true; emit("quiet", L.id); }
+    if(!room.host && !L.gone && silent > LOST){ L.gone = true; emit("gone", L.id); }
     if(room.host && silent > GONE){ forget(L); emit("closed", L.id); }
   }
 }
@@ -144,7 +168,8 @@ self.Inet = {
   code: () => Array.from(crypto.getRandomValues(new Uint32Array(6)), x => LETTERS[x % LETTERS.length]).join(""),
   tidy: s => String(s).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6),
   valid: s => s.length === 6 && [...s].every(c => LETTERS.includes(c)),
-  host: code => start(code, true), join: code => start(code, false), stop,
+  host: (code, term, sure) => start(code, true, term, sure), join: code => start(code, false), stop: () => stop(),
+  leave(){ if(R) R.mute = true; }, idle: () => !R || [...R.links.values()].every(L => !L.out.length),      // domaćin odlazi: više se ne javlja kao domaćin, a čeka samo da mu stignu zadnje poruke
   send(id, text){ for(const L of R ? R.links.values() : []) if(L.id === id && L.key){ const x = { n: ++L.sn, d: text, t: now() }; L.out.push(x); tx(L, { n: x.n, d: x.d }); } },
   drop(id){ for(const L of R ? [...R.links.values()] : []) if(L.id === id){ if(L.key) tx(L, { b: 1 }, true); forget(L); } if(R && !R.host) stop(); }
 };
