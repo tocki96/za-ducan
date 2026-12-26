@@ -6,7 +6,7 @@
 <title>Bela</title>
 <script>/* Stara adresa (za-ducan/bela) ostaje samo za ikone i aplikacije koje su s nje instalirane; ostali idu na novu, zajedno sa šifrom stola. */
 if(location.pathname.startsWith("/za-ducan/") && !navigator.standalone && !matchMedia("(display-mode: standalone)").matches) location.replace("/bela/" + location.search + location.hash);</script>
-<meta name="claude:search" content="Bela (Belot), hrvatska kartaška igra za jednog igrača s računalnim partnerom protiv dva računalna igrača. Zove se adut, prijavljuju se zvanja i igra do 1001. Ovalni zeleni stol, pločice igrača sa strane, zapis s napretkom do cilja, dva špila s bojama mađarica, tri težine, zvuk, radi bez interneta. Croatian Belote card game.">
+<meta name="claude:search" content="Bela (Belot), hrvatska kartaška igra u četvero, u troje, u dvoje i otvorena, protiv računala ili s prijateljima. Zove se adut, prijavljuju se zvanja i igra do 1001, 701 ili 501. Dva špila, četiri težine, lekcije za početnike, hrvatski i engleski, radi bez interneta. Croatian Belote card game.">
 <meta name="theme-color" content="#0b3f29">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -92,7 +92,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linejoin:round;strok
 #act.bad{background:var(--gold);color:var(--deep)}
 #act.ask{position:absolute;z-index:5;left:50%;bottom:calc(var(--hand) + 6px);transform:translateX(-50%);padding:10px 14px 14px;text-align:center;width:max-content;max-width:calc(calc(100*var(--vw)) - 16px);border-radius:20px;box-shadow:0 0 0 3px #ffffff2e,0 10px 30px #0008}
 .ask #msg{font-size:19px}
-@media(orientation:landscape){#act.ask:not(.bid){left:calc(50% + 66px)}#act.bid #btn button{padding:4px clamp(10px,calc((100*var(--vw) - 680px)/6),18px)}}      /* iznad stola, da ne prekrije tko zove */
+@media(orientation:landscape){#act.ask:not(.bid){left:calc(50% + 66px);max-width:calc(calc(100*var(--vw)) - 336px)}#act.bid .tp{width:0;min-width:100%}#act.bid #btn button{padding:4px clamp(10px,calc((100*var(--vw) - 680px)/6),18px)}}      /* iznad stola, da ne prekrije tko zove */
 #btn{display:flex;gap:8px;justify-content:center;margin-top:8px}#btn:empty{display:none}
 #btn button,.big{background:#fff;color:var(--deep);min-height:52px;padding:4px 18px;font-size:18px;border-radius:14px;box-shadow:0 3px 0 #a9c9b6}
 #btn .main{background:var(--gold);box-shadow:0 3px 0 #b98a0e}
@@ -183,6 +183,8 @@ dialog p a{color:var(--gold)}
  .mv{font-size:16px}.mv td,.mv th{padding-left:4px;padding-right:4px}
  .rc{padding:8px 11px 11px}.rc h2 b{font-size:27px}.scr{background:radial-gradient(circle at 50% 28%,#2a9a62 0,var(--felt) 24%,var(--bg) 60%) border-box}
 }
+/* mali uspravni zaslon i uključeni savjeti: boje idu u jedan red, da okvir ne prekrije gumbe iznad stola */
+@media(max-height:700px) and (orientation:portrait){#act.bid:has(.tp){padding:8px 10px 10px}#act.bid:has(.tp) #btn{gap:6px}#act.bid:has(.tp) #btn button{flex:1 1 21%;min-height:46px;padding:3px 2px;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center}#act.bid:has(.tp) #btn .main{flex-basis:90%;font-size:17px}#act.bid .tp{font-size:15px;margin-top:3px}}
 @media(max-width:380px) and (orientation:portrait){.so th,.so td{padding-left:2px;padding-right:2px}.so{font-size:15px}#side{grid-template-columns:206px minmax(0,1fr)}#score{padding:6px 10px 10px}#tr{padding:6px 9px;gap:7px;font-size:15px}#tr .ic{width:22px;height:22px}#act:not(.ask){padding:7px 9px}#msg{font-size:15px}}
 @media(max-width:345px) and (orientation:portrait){#side{grid-template-columns:190px minmax(0,1fr)}#score{padding:6px 8px 10px}#tr{padding:6px 7px;gap:5px;font-size:14px}#tr .ic{width:18px;height:18px}#act:not(.ask){padding:6px 7px}#msg{font-size:14px}}
 @media(max-height:700px) and (orientation:portrait){#home{gap:12px}.hero{--h:calc(15*var(--vw))}.hero h1{font-size:64px}#nav{gap:8px}.mo{--ow:min(calc((100*var(--vw) - 40px)/4),calc(8*var(--vh)))}.mo #act.bid{padding:8px 10px 10px}.mo #act.bid #btn{gap:6px}.mo #tip{font-size:14px;padding:5px 10px}.mo #act.bid #btn button,.mo #act.bid #btn .main{flex:1 1 0;font-size:13px;min-width:0}#app{--tw:calc(min(calc(25*var(--vw)),calc(12*var(--vh)))*var(--z))}.p1 .av,.p3 .av{display:none}.p1,.p3{padding:5px 12px;border-radius:14px}.card,.sign{top:66%}}
@@ -202,13 +204,13 @@ dialog p a{color:var(--gold)}
 <div id="set" class="scr" hidden></div>
 <dialog id="dlg"></dialog>
 <!-- ?v= je broj verzije: stara spremljena kopija igre tako nikad ne podmetne stari kod novoj stranici -->
-<script src="engine.js?v=3.3"></script>
-<script src="solo.js?v=3.3"></script>
-<script src="cards.js?v=3.3"></script>
-<script src="inet.js?v=3.3"></script>
-<script src="tekst.js?v=3.3"></script>
-<script src="net.js?v=3.3"></script>
-<script src="uci.js?v=3.3"></script>
-<script src="game.js?v=3.3"></script>
+<script src="engine.js?v=3.4"></script>
+<script src="solo.js?v=3.4"></script>
+<script src="cards.js?v=3.4"></script>
+<script src="inet.js?v=3.4"></script>
+<script src="tekst.js?v=3.4"></script>
+<script src="net.js?v=3.4"></script>
+<script src="uci.js?v=3.4"></script>
+<script src="game.js?v=3.4"></script>
 </body>
 </html>
