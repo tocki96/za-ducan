@@ -2,6 +2,7 @@
 # Isprobava za-ducan.apk u emulatoru: primanje popisa, slanje, ažuriranje na noviju verziju. Slike i zapisi idu u /tmp/zd-test/rez.
 cd "$(dirname "$0")/../.."
 T=/tmp/zd-test; R=$T/rez; mkdir -p "$R"; PKG=hr.zaducan.popis; FAIL=0
+ADB=$(command -v adb); adb(){ timeout "${TO:-60}" "$ADB" "$@"; }      # nijedna naredba ne smije visjeti
 log(){ echo "$*" | tee -a "$R/rezultat.txt"; }
 check(){ if eval "$2"; then log "OK      $1"; else log "GREŠKA  $1"; FAIL=1; fi; }
 shot(){ sleep "${2:-2}"; adb exec-out screencap -p > "$R/$1.png"; adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml > "$R/$1.xml"; }
@@ -11,8 +12,10 @@ tap(){ local b k; for k in 1 2 3 4 5 6; do
 has(){ grep -qi -- "$2" "$R/$1.xml"; }
 ver(){ adb shell dumpsys package $PKG | grep -o 'versionCode=[0-9]*' | head -1; }
 
-adb wait-for-device; adb shell input keyevent 82; adb logcat -c
-adb install -r "$T/v3.apk"; check "instalirana verzija 3" '[ "$(ver)" = versionCode=3 ]'
+TO=300 adb wait-for-device; adb shell input keyevent 82; adb logcat -c
+adb shell settings put global verifier_verify_adb_installs 0; adb shell settings put global package_verifier_enable 0
+log "Android $(adb shell getprop ro.build.version.release), boot $(adb shell getprop sys.boot_completed)"
+TO=180 adb install -r "$T/v3.apk"; check "instalirana verzija 3" '[ "$(ver)" = versionCode=3 ]'
 adb shell am start -W -n $PKG/.MainActivity; shot 01-pokrenuta 8
 check "aplikacija se otvorila (Moj popis)" 'has 01-pokrenuta "Moj popis"'
 
