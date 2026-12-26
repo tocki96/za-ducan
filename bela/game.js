@@ -1,6 +1,6 @@
 /* Prikaz i tijek igre. Pravila su u engine.js, slike karata u cards.js. */
 {
-const VERSION = "3.3";                          // isti broj je u index.html, sw.js, verzija.json i AndroidManifest.xml (provjerava test.js)
+const VERSION = "3.4";                          // isti broj je u index.html, sw.js, verzija.json i AndroidManifest.xml (provjerava test.js)
 const $ = id => document.getElementById(id), B = Bela, L = B.L, w = Tekst.w, KEY = "bela-igra-1", NETKEY = "bela-mreza-1", OPT = "bela-postavke-1";
 const load = k => { try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } };
 const store = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
@@ -63,7 +63,7 @@ const sides = () => solo() ? ps() : [0, 1], sideName = i => solo() ? N(i) : us(i
 const DECK = () => `<em class="dl"><span>${"<i></i>".repeat(3)}</span>${L("miješa", "dealer")}</em>`, us = i => L(["Mi", "Vi"], ["Us", "Them"])[i];
 const calls = p => L(youAre(p) ? "Ti zoveš" : N(p) + " zove", N(p) + " chose"), acc = t => B.SUITS_ACC[t];      // „Štef zove bundevu”
 /* Što je tko rekao zapisuje se kao podatak, da ga svaki mobitel ispiše iz svojeg kuta. */
-const sayTxt = (p, x) => x.k === "pass" ? (p ? N(p) + L(": dalje", ": pass") : L("Dalje", "Pass")) : x.k === "call" ? `${calls(p)} ${acc(x.t)} ${Cards.icon(x.t)}` : x.k === "decl" ? x.d.map(d => `${w(d[0])} ${d[1]}${d[2] >= 0 ? " " + Cards.icon(d[2]) : ""}`).join("<br>") : "Bela! 20";
+const sayTxt = (p, x) => x.k === "pass" ? (p ? N(p) + L(": dalje", ": pass") : L("Dalje", "Pass")) : x.k === "call" ? `${calls(p)} ${acc(x.t)} ${Cards.icon(x.t)}` : x.k === "decl" ? x.d.map(d => `${meldName(d[0], d[1])}${lang() ? " " + d[1] : ""}${d[2] >= 0 ? " " + Cards.icon(d[2]) : ""}`).join("<br>") : "Bela! 20";
 /* Koliko strana i ima u zvanjima u ovom dijeljenju, zajedno sa zvanom belom. */
 const isOpen = () => S.mode === "o", counts = i => isOpen() || (S.declW >= 0 && side(S.declW) === i);      // u otvorenoj vrijede zvanja obojice
 const declOf = i => counts(i) ? S.decl.reduce((s, d, p) => side(p) === i ? d.reduce((a, x) => a + x.v, s) : s, 0) : 0;
@@ -98,7 +98,7 @@ function render(){
   else if(S.phase === "bid"){
     if(S.turn) m = N(S.turn) + L(" razmišlja…", " is thinking…");
     else {
-      m = E().canPass(S) ? L("Zoveš li adut?", "Choose trump?") : S.mode === "3" ? L("Ti zoveš. Odaberi adut.", "Your call. Choose trump.") : L("Na mus si: moraš zvati.", "You must choose trump.");
+      m = E().canPass(S) ? L("Zoveš li adut?", "Choose trump?") : S.mode === "3" ? L("Ti zoveš. Odaberi adut.", "Your call. Choose trump.") : L("Na musu si: moraš zvati.", "You must choose trump.");
       b = [0, 1, 2, 3].map(s => `<button data-bid="${s}">${suitTxt(s)}</button>`).join("") + (E().canPass(S) ? '<button class="main" data-bid="-1">' + L("Dalje", "Pass") + "</button>" : "");
     }
   } else if(S.phase === "toss"){
@@ -106,10 +106,10 @@ function render(){
     else if(!sent){ m = L("Odaberi dvije karte koje odbacuješ. Njihovi su bodovi tvoji.", "Pick two cards to discard. Their points are yours."); b = `<button class="main" data-toss="1"${picks.length === 2 ? "" : " disabled"}>${L("Odbaci", "Discard")} (${picks.length}/2)</button>`; }
   } else if(S.phase === "declare"){
     const d = S.turn || open ? [] : B.findDecl(S.hands[0]);
-    if(d.length){ m = L("Imaš zvanje: ", "You have a meld: ") + meldTxt(d); b = `<button class="main" data-decl="1">${L("Zovi", "Declare")}</button><button data-decl="0">${L("Prešuti", "Keep quiet")}</button>`; }
+    if(d.length){ m = L("Imaš ", "You have a meld: ") + meldTxt(d) + L(".", ""); b = `<button class="main" data-decl="1">${L("Zovi", "Declare")}</button><button data-decl="0">${L("Prešuti", "Keep quiet")}</button>`; }
     else m = L("Zvanja…", "Melds…");
   } else if(melds.length){
-    const v = melds.reduce((s, d) => s + d.v, 0); m = (askMeld < 0 ? L("Imaš zvanje: ", "You have a meld: ") : L("Ta karta je u zvanju: ", "That card is in a meld: ")) + meldTxt(melds);
+    const v = melds.reduce((s, d) => s + d.v, 0); m = (askMeld < 0 ? L("Imaš ", "You have a meld: ") : L("Baciš li tu kartu, gubiš ", "That card is in a meld: ")) + meldTxt(melds) + L(".", "");
     b = `<button class="main" data-meld="1">${L("Zovi", "Declare")} (${v})</button><button data-meld="0">${askMeld < 0 ? L("Kasnije", "Later") : L("Baci bez zvanja", "Play without it")}</button>`;
   } else if(askBela >= 0){ m = L("Imaš belu. Zoveš li je?", "You have bela. Declare it?"); b = `<button class="main" data-bela="1">${L("Zovi belu", "Declare bela")} (20)</button><button data-bela="0">${L("Prešuti", "Keep quiet")}</button>`; }
   else if(S.phase === "play") m = warn || (S.turn ? N(S.turn) + L(" igra…", " is playing…") : S.trick.length ? L("Ti si na redu.", "Your turn.") : L("Ti počinješ štih.", "You lead."));
@@ -124,7 +124,9 @@ const places = p => { const x = S.trick.find(t => t.p === p), key = i => S.up[p]
 const board = p => places(p).map(i => { const c = S.up[p][i], un = S.down[p][i] >= 0; return `<span class="${c < 0 ? "gap" : un ? "un" : ""}">${c >= 0 ? Cards.face(c) : un ? Cards.back : ""}</span>`; }).join("");
 /* Zvanja o kojima me sada treba pitati: nova, ili ona koja bih upravo pokvario kartom askMeld. */
 const myMelds = () => isOpen() ? BelaSolo.melds(S, 0, askMeld) : [];
-const meldTxt = a => a.map(d => `${w(d.name).toLowerCase()} (${d.v})`).join(", ");
+/* Naziv zvanja na ekranu: „20 zvanja”, „200 zvanja (četiri dečka)”. Terca, Kvarta i ostalo su samo oznake u kodu i u porukama među mobitelima, da ih razumije i starija verzija. */
+const meldName = (name, v) => L(name === "Belot" ? name : `${v} zvanja${/^Četiri/.test(name) ? ` (${name.toLowerCase()})` : ""}`, w(name));
+const meldTxt = a => a.map(d => lang() ? `${w(d.name).toLowerCase()} (${d.v})` : meldName(d.name, d.v).toLowerCase()).join(L(" i ", ", "));
 /* Savjet za potez koji je na meni. Računa se jednom po potezu, iz istih podataka koje vidim i ja, i to tek kad se stol nacrta. */
 const tipId = () => !S || S.turn || sent || hold || !playing || !["bid", "toss", "declare", "play"].includes(S.phase) ? "" : [O.lang, S.mode, S.phase, S.history.length, S.scores, S.bids.length, S.done.length, S.trick.length, S.hands[0], isOpen() && myMelds().length].join();
 function advise(){
@@ -187,7 +189,7 @@ function doMeld(yes, c = -1){
   if(human(p)) return step("call"); show("call"); later(step, wait() * 1.5);
 }
 const lang = () => O.lang === "en", youAre = p => !p && me(), pts = n => lang() ? `${n} point${n === 1 ? "" : "s"}` : n + (n % 10 === 1 && n % 100 !== 11 ? " bod" : n % 10 > 1 && n % 10 < 5 && (n % 100 < 12 || n % 100 > 14) ? " boda" : " bodova");
-const declOf_ = q => S.decl[q].map(d => `<section><h2>${N(q)}</h2><p>${w(d.name)}, ${pts(d.v)}</p><div class="row">${d.cards.map(c => Cards.face(c)).join("")}</div></section>`).join("");
+const declOf_ = q => S.decl[q].map(d => `<section><h2>${N(q)}</h2><p>${meldName(d.name, d.v)}${lang() ? ", " + pts(d.v) : ""}</p><div class="row">${d.cards.map(c => Cards.face(c)).join("")}</div></section>`).join("");
 function declWhy(){                               // zašto zvanje druge strane iste vrijednosti ne vrijedi
   const o = S.declO, w = S.declW; if(!o) return "";
   const has = N(o.p) + (youAre(o.p) ? " have" : " has");
@@ -211,7 +213,7 @@ function pause(k, ms, snd){
 function showHold(){
   if(!hold || hold.ok[0] || $("dlg").open) return;
   const over = S.phase === "over", more = hold.k === "score" && S.result && (S.result.fell || S.result.sweep >= 0) ? 2500 : 0, ms = over ? 0 : [0, 8000, 5500, 4000][O.speed] + more;
-  dialog(hold.k === "decl" ? declHtml() + go(L("Igraj", "Play"), ms) : result(ms), () => agree(0), ms);
+  dialog(hold.k === "decl" ? declHtml() + go(L("Igraj", "Play"), ms) : result(ms), over && !Net.role ? home : () => agree(0), ms, over);      // tipka „natrag”: u igri s prijateljima ne smije zatvoriti stol
 }
 function agree(p){
   if(!hold) return step();
@@ -231,11 +233,13 @@ function doPlay(c, call = true){
 
 /* ---------- prozori ---------- */
 let onClose = null, autoT = 0, quiet = 0;      // quiet: kratko nakon što prozor sam nestane, zakašnjeli dodir ne smije baciti kartu
-/* ms: prozor se sam zatvori nakon toliko milisekundi; dodir bilo gdje na njemu ga zatvara odmah. */
-function dialog(html, close, ms = 0){
-  onClose = close || null; clearTimeout(autoT); const d = $("dlg"); d.innerHTML = (ms ? "" : CL()) + html; d.classList.toggle("auto", !!ms); if(!d.open) d.showModal(); d.scrollTop = 0;
+/* ms: prozor se sam zatvori nakon toliko milisekundi; dodir bilo gdje na njemu ga zatvara odmah. bare: bez znaka ×, bira se samo gumbom. */
+function dialog(html, close, ms = 0, bare){
+  onClose = close || null; clearTimeout(autoT); const d = $("dlg"); d.innerHTML = (ms || bare ? "" : CL()) + html; d.classList.toggle("auto", !!ms); if(!d.open) d.showModal(); d.scrollTop = 0;
   if(ms) autoT = setTimeout(() => { quiet = Date.now() + 500; d.close(); }, ms);
 }
+/* Kraj partije ili meča: igraj dalje ili natrag na početni zaslon. Završena partija je spremljena, pa se meč može nastaviti i poslije. */
+const ends = done => `<div class="two stick"><button class="big alt" data-do="home">${L("Odustani", "Quit")}</button><button class="big" data-do="next">${done ? L("Novi meč", "New match") : L("Sljedeća partija", "Next game")}</button></div>`;
 const go = (t, ms) => `<button class="big stick${ms ? ` tick" style="--t:${ms}ms` : ""}" data-close>${t}</button>`;
 $("dlg").addEventListener("close", () => { if($("dlg").open) return; clearTimeout(autoT); const f = onClose; onClose = null; if(f) f(); });
 /* Bodovi obiju strana: koliko se upisuje, od čega, i koliko je to ukupno. */
@@ -254,7 +258,7 @@ function soloResult(ms){
 <table class="mv so"><thead><tr><th class="lt">${L("Igrač", "Player")}</th>${cols.map(x => `<th>${x[0]}</th>`).join("")}<th>${L("Piše", "Scores")}</th><th>${L("Ukupno", "Total")}</th></tr></thead><tbody>${ps().map(p => `<tr${p ? "" : ' class="us"'}><td class="lt">${N(p)}</td>${cols.map(x => `<td>${x[1][p]}</td>`).join("")}<td><b>+${r.final[p]}</b></td><td><b>${S.scores[p]}</b></td></tr>`).join("")}</tbody></table>${r.tossed[c] ? `<p>${L(`U štihove je ubrojeno i ${r.tossed[c]} iz karata koje je odbacio zvač.`, `Tricks include ${r.tossed[c]} from the discarded cards.`)}</p>` : ""}`;
   } else h = `<h1>Belot! ${win}</h1><p>${L("Svih osam karata iste boje odmah donosi pobjedu.", "All eight cards of one suit win at once.")}</p>`;
   if(over && !done) h += `<h2>${L("Meč", "Match")}: ${ps().map(p => `${N(p)} ${S.match[p]}`).join(", ")}</h2><p>${L("Meč dobiva tko ima tri dobivene partije i barem dvije više od ostalih.", "The match goes to whoever wins three games and at least two more than the others.")}</p>`;
-  return h + go(done ? L("Novi meč", "New match") : over ? L("Sljedeća partija", "Next game") : L("Dalje", "Continue"), ms);
+  return h + (over ? ends(done) : go(L("Dalje", "Continue"), ms));
 }
 function result(ms){
   if(solo()) return soloResult(ms);
@@ -267,7 +271,7 @@ function result(ms){
 ${tally(r, lost)}`;
   else h = `<h1>Belot! ${won}</h1><p>${L("Svih osam karata iste boje odmah donosi pobjedu.", "All eight cards of one suit win at once.")}</p>`;
   if(over && !done) h += `<h2>${L("Meč: mi", "Match: us")} ${a}, ${L("vi", "them")} ${b}</h2><p>${a === b && a > 1 ? L("Neriješeno je, pa meč dobiva tko povede za dvije partije.", "It is a tie, so the match goes to whoever leads by two games.") : a + b > 4 ? L(`${a > b ? "Nama" : "Njima"} za meč treba još jedna dobivena partija.`, `${a > b ? "We" : "They"} need one more game to win the match.`) : L("Meč je do tri dobivene partije.", "The match is played to three games won.")}</p>`;
-  return h + go(done ? L("Novi meč", "New match") : over ? L("Sljedeća partija", "Next game") : L("Dalje", "Continue"), ms);
+  return h + (over ? ends(done) : go(L("Dalje", "Continue"), ms));
 }
 const item = (k, t, x = "") => `<button class="big alt" data-do="${k}">${t}${x && `<small>${x}</small>`}</button>`;
 /* Web nudi obje instalacije: APK za Android, a na iPhoneu ikonu na početnom zaslonu. Aplikacije (BelaBT je Android, BelaIOS iPhone) to ne trebaju. */
@@ -349,7 +353,7 @@ function moves(foot){
   dialog(CL() + `<h1>${L("Kretanje partije", "Score history")}</h1>` + G.map((g, i) => `<h2>${L(`${last - i}. partija`, `Game ${last - i}`)}, ${g.now ? `${L("do", "to")} ${g.t}` : `${solo() ? L("dobiva ", "won by ") + N(g.f.indexOf(Math.max(...g.f))) : g.f[0] > g.f[1] ? L("dobili smo", "we won") : L("oni su dobili", "they won")} ${score(g.f)}`}</h2>${table(g)}`).join("") + `<p class="mt">${L("Dobivene partije u meču", "Games won in this match")}: ${solo() ? ps().map(p => `${N(p)} ${S.match[p]}`).join(", ") : [0, 1].map(i => `${us(i).toLowerCase()} ${S.match[i]}`).join(", ")}.</p>` + foot, step);
 }
 const pages = {
-  net: () => Net.lobby(),
+  net: () => Net.lobby(), next: () => shut(() => agree(0)),
   menu, resume(){ if(S.counted) S = E().nextGame(S, S.target); start(); }, set: () => settings(home), setback: () => { $("set").hidden = true; setBack(); },
   setgame: () => shut(() => settings(() => step())), home: () => shut(home),
   hist: () => moves(again()),
@@ -359,7 +363,8 @@ const pages = {
 <details><summary>Drugi načini za iPhone</summary><p><b>Aplikacija preko računala.</b> Na računalu skini <a href="Bela.ipa">Bela.ipa</a> i stavi je na iPhone programom Sideloadly. Uz besplatan Apple ID treba je obnoviti svakih 7 dana.</p><p><b>Profil.</b> Skini <a href="Bela.mobileconfig">profil</a>, pa ga u Postavkama potvrdi pod <b>Profil preuzet</b>. Ako se samo spremi, otvori ga u aplikaciji Datoteke. Stavlja samo ikonu, a iPhone upozori da nije potpisan.</p></details>`,
 `<h2>iPhone</h2><ol class="steps"><li>Open this page in Safari and tap <b>Share</b> (a square with an arrow pointing up). If you do not see it, tap the <b>three dots</b> first.</li><li>Choose <b>Add to Home Screen</b>, then <b>Add</b>. If it is not listed, tap <b>More</b> first.</li></ol><p>You get an icon, and the game runs full screen, even without internet.</p>
 <details><summary>Other ways for iPhone</summary><p><b>An app, using a computer.</b> On a computer, download <a href="Bela.ipa">Bela.ipa</a> and put it on the iPhone with Sideloadly. With a free Apple ID it has to be renewed every 7 days.</p><p><b>A profile.</b> Download the <a href="Bela.mobileconfig">profile</a>, then confirm it in Settings under <b>Profile Downloaded</b>. If it is only saved, open it in the Files app. It adds just the icon, and the iPhone warns that it is not signed.</p></details>`);
-    dialog(`<h1>${L("Instaliraj Belu", "Install Bela")}</h1>${ios ? apple + droid : droid + apple}<button class="big alt" data-close>${L("Natrag", "Back")}</button>`);
+    const pc = `<h2>${L("Laptop i računalo", "Laptop and computer")}</h2><p>${L("U Chromeu ili Edgeu klikni znak za instalaciju desno u adresnoj traci, pa <b>Instaliraj</b>. Na Macu u Safariju odaberi <b>Datoteka</b>, pa <b>Dodaj u Dock</b>. Bela dobije svoju ikonu i otvara se kao program, i bez interneta.", "In Chrome or Edge, click the install icon at the right end of the address bar, then <b>Install</b>. On a Mac in Safari, choose <b>File</b>, then <b>Add to Dock</b>. Bela gets its own icon and opens like a program, even without internet.")}</p>`;
+    dialog(`<h1>${L("Instaliraj Belu", "Install Bela")}</h1>${ios ? apple + droid + pc : /Android/.test(navigator.userAgent) ? droid + apple + pc : pc + droid + apple}<button class="big alt" data-close>${L("Natrag", "Back")}</button>`);
   },
   upd(){
     const h = `<h1>${L("Nova verzija", "New version")} ${esc(newer)}</h1>`, later = `<button class="big alt" data-close>${L("Kasnije", "Later")}</button>`;
@@ -378,7 +383,7 @@ const pages = {
   learn: () => Uci.open(),
   lang(){ O.lang = L("en", "hr"); save(); look(); home(); },
   faq(){ dialog(Tekst.faq(Net.site.slice(8, -1)) + again(), step); },
-  rules(){ dialog(Tekst.rules(O.names.map(esc)) + again(), step); }
+  rules(){ dialog(Tekst.rules(playing && !solo() ? ps().map(N) : O.names.map(esc)) + again(), step); }
 };
 document.addEventListener("click", e => {
   const b = e.target.closest("button"); if(!b) return e.target.closest("dialog.auto") ? $("dlg").close() : undefined; const d = b.dataset;

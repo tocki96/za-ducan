@@ -255,6 +255,9 @@ function chooseCard(V, level = 3, ms = 250, rnd = Math.random){
   let k = 0; const val = i => sum[i] - points(L[i], t) * 1e-3; for(let i = 1; i < L.length; i++) if(val(i) > val(k)) k = i;
   if(foe && suit(L[k]) === t){ const ok = B.foeLead(V, L, D, boss, tally[k].fell > runs / 2); if(!ok.includes(L[k])) k = L.map((_, i) => i).filter(i => ok.includes(L[i])).reduce((a, b) => val(b) > val(a) ? b : a); }
   if(!open && !V.trick.length) for(const c of B.topRun(V)){ const a = L.indexOf(c); if(!V.done.length || val(a) >= val(k) - ACE * runs) return c; }      // niz do asa: as ide odmah
+  if(!open){                                            // zvao sam: vučem adute dok ih protivnici imaju, ako se to isplati; u otvorenoj se karte vide, pa odlučuje procjena
+    const tol = B.pull(V, D, zeros(n).map((_, p) => p).filter(p => p !== V.me)), a = tol < 0 ? [] : L.map((_, i) => i).filter(i => suit(L[i]) === t && boss(L[i])); if(a.length){ const x = a.reduce((i, j) => val(j) > val(i) ? j : i); if(val(x) >= val(k) - tol * runs) return L[x]; }
+  }
   if(!open && !V.trick.length && (suit(L[k]) !== t || V.caller !== V.me)){       // kome je na mojeg asa pala desetka, nema više te boje: neka troši adut
     const low = B.drain(V, D, alone).map(c => L.indexOf(c)).filter(a => a >= 0); if(low.length){ const a = low.reduce((x, y) => val(y) > val(x) ? y : x); if(val(a) >= val(k) - B.FORCE * runs) return L[a]; }
   }
