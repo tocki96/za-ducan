@@ -3,14 +3,16 @@
    Igrači: 0 = ti, 1 = desni, 2 = partner, 3 = lijevi. Igra se udesno, tj. 0→1→2→3. */
 (function(root){
 "use strict";
+/* Jezik natpisa: L("hrvatski", "engleski"). Duži tekstovi su u tekst.js. */
+let lang = "hr"; const L = (hr, en) => lang === "en" ? en : hr;
 const SUITS = ["Herc", "Bundeva", "Pik", "Žir"], SUITS_ACC = ["herc", "bundevu", "pik", "žir"];   // zove koga ili što
-const RANKS = ["7", "8", "9", "10", "Dečko", "Baba", "Kralj", "As"];
+const RANKS = ["7", "8", "9", "10", "Dečko", "Baba", "Kralj", "As"], EN = { SUITS: ["Hearts", "Bells", "Leaves", "Acorns"], SUITS_ACC: ["hearts", "bells", "leaves", "acorns"], RANKS: ["7", "8", "9", "10", "Jack", "Queen", "King", "Ace"] };
 const PT_SIDE  = [0, 0, 0, 10, 2, 3, 4, 11],  PT_TRUMP  = [0, 0, 14, 10, 20, 3, 4, 11];
 const POW_SIDE = [0, 1, 2, 6, 3, 4, 5, 7],    POW_TRUMP = [0, 1, 6, 4, 7, 2, 3, 5];
 const suit = c => c >> 3, rank = c => c & 7, team = p => p & 1, next = p => (p + 1) & 3;
 const points = (c, t) => (suit(c) === t ? PT_TRUMP : PT_SIDE)[rank(c)];
 const power  = (c, t) => suit(c) === t ? 100 + POW_TRUMP[rank(c)] : POW_SIDE[rank(c)];
-const cardName = c => SUITS[suit(c)].toLowerCase() + " " + RANKS[rank(c)].toLowerCase();
+const cardName = c => L(SUITS[suit(c)] + " " + RANKS[rank(c)], EN.RANKS[rank(c)] + " of " + EN.SUITS[suit(c)]).toLowerCase();
 
 /* Slučajnost za miješanje: daje je sam uređaj (kao za lozinke), pa se podjela ne može predvidjeti ni namjestiti. Mjesto za stolom na nju ne utječe. */
 const box = new Uint32Array(1), fair = () => typeof crypto !== "undefined" && crypto.getRandomValues ? crypto.getRandomValues(box)[0] / 4294967296 : Math.random();
@@ -43,8 +45,8 @@ function legal(hand, trick, t){
 }
 function whyIllegal(hand, trick, t, c){
   const led = suit(trick[0].c);
-  if(hand.some(x => suit(x) === led)) return suit(c) !== led ? "Moraš odgovoriti na boju: " + SUITS[led].toLowerCase() + "." : "Moraš baciti jaču kartu te boje.";
-  return suit(c) !== t ? "Nemaš traženu boju, pa moraš sjeći adutom." : "Moraš sjeći jačim adutom.";
+  if(hand.some(x => suit(x) === led)) return suit(c) !== led ? L("Moraš odgovoriti na boju: " + SUITS[led].toLowerCase(), "You must follow suit: " + EN.SUITS_ACC[led]) + "." : L("Moraš baciti jaču kartu te boje.", "You must play a higher card of that suit.");
+  return suit(c) !== t ? L("Nemaš traženu boju, pa moraš sjeći adutom.", "You have none of that suit, so you must play a trump.") : L("Moraš sjeći jačim adutom.", "You must play a higher trump.");
 }
 
 /* ---------- zvanja ---------- */
@@ -436,7 +438,7 @@ function chooseBid(hand, me, first, mustCall, level = 3, rnd = Math.random, call
   const good = [0, 1, 2, 3].filter(s => goodHand(hand, s)); return good.length ? good.reduce((a, b) => sum[b] > sum[a] ? b : a) : -1;
 }
 
-const api = { shuffle, fair, topRun, dry, drain, FORCE, SUITS, SUITS_ACC, RANKS, suit, rank, team, next, points, power, cardName, best, legal, whyIllegal, findDecl, declWinner, sumDecl, settle,
+const api = { FOUR, shuffle, fair, topRun, dry, drain, FORCE, L, setLang: x => { lang = x; }, get SUITS(){ return L(SUITS, EN.SUITS); }, get SUITS_ACC(){ return L(SUITS_ACC, EN.SUITS_ACC); }, get RANKS(){ return L(RANKS, EN.RANKS); }, suit, rank, team, next, points, power, cardName, best, legal, whyIllegal, findDecl, declWinner, sumDecl, settle,
   newGame, nextGame, matchOver, deal, canPass, bid, declare, isBela, play, endTrick, nextDeal, turned, seatView, allowed, LEVEL, view, deduce, asks, told, chooseCard, chooseBid, goodHand };
 if(typeof module !== "undefined") module.exports = api; else root.Bela = api;
 })(typeof self !== "undefined" ? self : this);
