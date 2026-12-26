@@ -20,7 +20,7 @@ if(location.pathname.startsWith("/za-ducan/") && !navigator.standalone && !match
 @font-face{font-family:Nunito;font-weight:600;src:url(fonts/n600.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2212}
 @font-face{font-family:Nunito;font-weight:800;src:url(fonts/n800-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F}
 @font-face{font-family:Nunito;font-weight:800;src:url(fonts/n800.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2212}
-:root{color-scheme:dark;--bg:#0f5637;--felt:#1f8552;--panel:#0b3f29;--deep:#072c1c;--soft:#c4e3cf;--gold:#ffcb3d;--red:#b3262e;--r:1.576;--z:.82;--zh:.88}
+:root{color-scheme:dark;--bg:#0f5637;--felt:#1f8552;--panel:#0b3f29;--deep:#072c1c;--soft:#c4e3cf;--gold:#ffcb3d;--red:#b3262e;--r:1.539;--z:.82;--zh:.88}
 /* Rubovi zaslona bez izreza za kameru i donje crte (iPhone); --vw i --vh su postoci onoga što ostane. */
 :root{--st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--vw:calc((100vw - var(--sl) - var(--sr))/100);--vh:calc((100vh - var(--st) - var(--sb))/100)}
 @supports(height:1dvh){:root{--vh:calc((100dvh - var(--st) - var(--sb))/100)}}
@@ -148,12 +148,13 @@ dialog p a{color:var(--gold)}
 /* početni zaslon i postavke */
 .scr{position:fixed;inset:0;z-index:20;overflow-y:auto;border:0 solid transparent;border-width:var(--st) var(--sr) var(--sb) var(--sl);background:radial-gradient(circle at 26% 55%,#2a9a62 0,var(--felt) 24%,var(--bg) 60%) border-box}
 #home{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:calc(4*var(--vw));padding:12px max(calc(5*var(--vw)),16px)}
+#lang{min-height:40px;padding:0 16px;margin-left:10px;border-radius:999px;background:var(--panel);font-size:15px;font-weight:700;color:#fff}#dlg .qa{border-top:1px solid #ffffff2e;margin:0;padding:2px 0}.qa summary{font-weight:800;padding:10px 0;cursor:pointer}.qa p{margin:0 0 12px}
 .hero{text-align:center;--h:min(calc(17*var(--vh)),calc(9*var(--vw)))}
 #fan{display:flex;justify-content:center;height:calc(var(--h)*1.95)}#fan img{width:calc(var(--h)*1.15);height:auto;align-self:flex-start;margin:0 calc(var(--h)*-.22);transform:translateY(calc(var(--y)*var(--h))) rotate(var(--a));filter:drop-shadow(0 3px 3px #0006)}
 .hero h1{font-size:min(calc(20*var(--vh)),84px);line-height:1;margin:0}.hero p{margin:4px 0 0;font-size:15px;font-weight:600;color:var(--soft)}
 #nav{display:grid;gap:9px;width:100%;max-width:360px;justify-self:center}
 #nav .big{margin:0;min-height:min(calc(15*var(--vh)),52px);display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;font-size:19px}#nav .big:first-child{background:var(--gold);color:var(--deep);box-shadow:0 3px 0 #b98a0e}
-#nav small{font-size:16px;font-weight:800;white-space:nowrap}#nav .two .big:first-child{background:#1b6a45;color:#fff;box-shadow:0 3px 0 var(--deep)}#nav .two .big{justify-content:center}
+#nav small{font-size:16px;font-weight:800;white-space:nowrap}#nav .two .big:first-child{background:#1b6a45;color:#fff;box-shadow:0 3px 0 var(--deep)}#nav .two .big{justify-content:center;text-align:center;padding-left:6px;padding-right:6px}
 #set{padding:14px max(calc(4*var(--vw)),14px) 20px}#set h1{font-size:26px;margin:4px 0 12px}#set .cl{position:fixed;top:calc(12px + var(--st));right:calc(12px + var(--sr))}
 #set .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 26px;max-width:940px}
 #set label,#set .opt>span{display:block;font-size:15px;margin-bottom:4px;color:var(--soft)}#set label input{margin-top:4px;color:#fff}
@@ -183,9 +184,11 @@ dialog p a{color:var(--gold)}
  .rc{padding:8px 11px 11px}.rc h2 b{font-size:27px}.scr{background:radial-gradient(circle at 50% 28%,#2a9a62 0,var(--felt) 24%,var(--bg) 60%) border-box}
 }
 @media(max-width:380px) and (orientation:portrait){.so th,.so td{padding-left:2px;padding-right:2px}.so{font-size:15px}#side{grid-template-columns:206px minmax(0,1fr)}#score{padding:6px 10px 10px}#tr{padding:6px 9px;gap:7px;font-size:15px}#tr .ic{width:22px;height:22px}#act:not(.ask){padding:7px 9px}#msg{font-size:15px}}
+@media(max-width:345px) and (orientation:portrait){#side{grid-template-columns:190px minmax(0,1fr)}#score{padding:6px 8px 10px}#tr{padding:6px 7px;gap:5px;font-size:14px}#tr .ic{width:18px;height:18px}#act:not(.ask){padding:6px 7px}#msg{font-size:14px}}
 @media(max-height:700px) and (orientation:portrait){#home{gap:12px}.hero{--h:calc(15*var(--vw))}.hero h1{font-size:64px}#nav{gap:8px}.mo{--ow:min(calc((100*var(--vw) - 40px)/4),calc(8*var(--vh)))}.mo #act.bid{padding:8px 10px 10px}.mo #act.bid #btn{gap:6px}.mo #tip{font-size:14px;padding:5px 10px}.mo #act.bid #btn button,.mo #act.bid #btn .main{flex:1 1 0;font-size:13px;min-width:0}#app{--tw:calc(min(calc(25*var(--vw)),calc(12*var(--vh)))*var(--z))}.p1 .av,.p3 .av{display:none}.p1,.p3{padding:5px 12px;border-radius:14px}.card,.sign{top:66%}}
 @media(min-width:1000px) and (min-height:600px){#app{--cw:calc(min(calc((calc(100*var(--vw)) - 28px)/var(--lc,8)),calc(17*var(--vh)))*var(--zh));grid-template-columns:230px minmax(0,1fr) 100px}#plane::before{inset:30px 90px 14px}}
 @media(prefers-reduced-motion:reduce){.new,.tick::before{animation:none!important}}
+@media(max-width:345px),(max-width:700px) and (orientation:landscape){#nav .big{padding-left:14px;padding-right:14px}#nav small{font-size:13.5px}}
 </style>
 </head>
 <body>
@@ -195,16 +198,17 @@ dialog p a{color:var(--gold)}
   <nav id="dock" aria-label="Gumbi"><button id="menu"></button><button id="last"></button><button id="decls"></button><button id="snd"></button></nav>
   <section id="hand" aria-label="Tvoje karte"></section>
 </div>
-<div id="home" class="scr"><div class="hero"><div id="fan" aria-hidden="true"></div><h1>Bela</h1><p id="ver"></p></div><nav id="nav"></nav></div>
+<div id="home" class="scr"><div class="hero"><div id="fan" aria-hidden="true"></div><h1>Bela</h1><p><span id="ver"></span><button id="lang" data-do="lang"></button></p></div><nav id="nav"></nav></div>
 <div id="set" class="scr" hidden></div>
 <dialog id="dlg"></dialog>
 <!-- ?v= je broj verzije: stara spremljena kopija igre tako nikad ne podmetne stari kod novoj stranici -->
-<script src="engine.js?v=2.9"></script>
-<script src="solo.js?v=2.9"></script>
-<script src="cards.js?v=2.9"></script>
-<script src="inet.js?v=2.9"></script>
-<script src="net.js?v=2.9"></script>
-<script src="uci.js?v=2.9"></script>
-<script src="game.js?v=2.9"></script>
+<script src="engine.js?v=3.0"></script>
+<script src="solo.js?v=3.0"></script>
+<script src="cards.js?v=3.0"></script>
+<script src="inet.js?v=3.0"></script>
+<script src="tekst.js?v=3.0"></script>
+<script src="net.js?v=3.0"></script>
+<script src="uci.js?v=3.0"></script>
+<script src="game.js?v=3.0"></script>
 </body>
 </html>
