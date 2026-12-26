@@ -96,7 +96,7 @@ if [ "$PROD" = "$CUR" ] && [ -n "$PREV" ] && cmp -s <(curl -fsS "https://tocki96
   check "pravo ažuriranje: popis ostao" 'see 15-pravi-nakon "Od Ivice"'
 else log "PRESKOČENO  pravo ažuriranje s GitHub Pagesa (na stranici je verzija ${PROD:-?}, u repozitoriju $CUR; ide nakon objave)"; fi
 
-adb logcat -d -v brief chromium:I AndroidRuntime:E PackageInstaller:I ActivityTaskManager:I '*:S' > "$R/logcat.txt"
+adb logcat -d -v brief chromium:I AndroidRuntime:E PackageInstaller:I ActivityTaskManager:I ActivityManager:I lmkd:I DEBUG:I libc:I '*:S' > "$R/logcat.txt"
 grep -i "Uncaught\|FATAL" "$R/logcat.txt" | head -20 | tee -a "$R/rezultat.txt"
 log "UKUPNO: $([ $FAIL = 0 ] && echo SVE PROŠLO || echo IMA GREŠAKA)"
 exit $FAIL
