@@ -293,7 +293,7 @@ function quick(hand, trick, t, me, callerTeam, gone){
   }
   return low(L);
 }
-function rollout(h, trick, turn, t, callerTeam, pts, won, dp, bp, gone, rnd){
+function rollout(h, trick, turn, t, callerTeam, pts, won, dp, bp, gone, rnd, tally){
   let n = won[0] + won[1];
   while(n < 8){
     while(trick.length < 4){
@@ -306,7 +306,7 @@ function rollout(h, trick, turn, t, callerTeam, pts, won, dp, bp, gone, rnd){
     for(const x of trick) pts[tm] += points(x.c, t);
     won[tm]++; n++; trick = []; if(n === 8) pts[tm] += 10;
   }
-  const f = settle(pts, won, dp, bp, callerTeam).final; return f[0] - f[1];
+  const r = settle(pts, won, dp, bp, callerTeam); if(tally && r.fell) tally.fell++; return r.final[0] - r.final[1];
 }
 /* n = koliko zamišljenih podjela proba prije poteza, b = koliko prije zvanja aduta; 2.5 je izmjerena sredina između 2 i 3.
    Sve razine prate odigrane karte, tko čega nema i znakove. Najteža (w > 1) uz to gleda bi li igrači s takvim kartama igrali kako su igrali. */
@@ -321,24 +321,37 @@ const FORCE = 20;                                  // protivnik kojem je na naš
 const AROUND = 20;                                 // partneru koji je zvao na musu ne izbijam adute
 const clock = () => typeof performance !== "undefined" ? performance.now() : Date.now();
 
-/* Zvač je zvao na musu. Tko drži dečka, devetku i asa aduta, smije podigrati adut: protivnik da ga sruši, partner da mu pomogne.
-   S dvije od njih odlučuje procjena, a s jednom ili nijednom adut ne diram. Svatko gleda samo svoje karte. */
+/* Koliko od tri najjača aduta (dečko, devetka, as) imam ili sam imao. Svatko gleda samo svoje karte. */
 const big = V => [4, 2, 7].filter(r => { const c = V.trump * 8 + r; return V.hand.includes(c) || V.done.some(tr => tr.some(x => x.p === V.me && x.c === c)); }).length;
-function musLead(V, L, D){
-  const t = V.trump, rest = L.filter(c => suit(c) !== t); if(big(V) > 1 || !rest.length || V.done.some(tr => suit(tr[0].c) === t)) return L;
-  const left = [0, 1, 2, 3].some(p => p !== V.me && [0, 1, 2, 3, 4, 5, 6, 7].some(i => { const c = t * 8 + i; return !D.seen[c] && !D.no[p][c]; }));
-  return left ? rest : L;
+const led = V => V.done.some(tr => suit(tr[0].c) === V.trump);      // je li netko već izašao u adut
+/* Karte koje nisu adut. Vrati sve ako drugih nemam ili ako aduta više nitko nema, jer tada izlaz u adut nikome ne pomaže. */
+function spare(V, L, D){
+  const t = V.trump, rest = L.filter(c => suit(c) !== t), n = V.n || 4;
+  return rest.length && D.no.slice(0, n).some((no, p) => p !== V.me && [0, 1, 2, 3, 4, 5, 6, 7].some(i => { const c = t * 8 + i; return !D.seen[c] && !no[c]; })) ? rest : L;
+}
+/* Protivnik je štih već presjekao, a ja imam traženu boju: štih je izgubljen, pa bacam najmanju kartu, a desetku i asa čuvam. */
+function cutLow(V, L, foe){
+  const t = V.trump, b = V.trick.length > 1 && best(V.trick, t); if(!b || suit(b.c) !== t || suit(V.trick[0].c) === t || suit(L[0]) !== suit(V.trick[0].c) || !foe(b.p)) return L;
+  return [L.reduce((a, c) => power(c, t) < power(a, t) ? c : a)];
+}
+/* Protivnik zvača ne izlazi u adut, zvao zvač sam ili na musu i koliko god aduta protivnik imao, jer mu time pomaže. Smije:
+   - s dečkom, devetkom i asom aduta,
+   - s dvije od njih ako po procjeni zvač vjerojatno pada (falls),
+   - kad je adut već igran, najjačim preostalim, jer je to siguran štih. */
+function foeLead(V, L, D, boss, falls){
+  if(big(V) > 2 || (big(V) > 1 && falls !== false)) return L;
+  const rest = spare(V, L, D); return led(V) ? L.filter(c => rest.includes(c) || boss(c)) : rest;
 }
 /* Moj partner je zvao, ja počinjem štih, a adut još nije podigran:
    zvao je sam od sebe (ili je pokazao zvanje s dečkom aduta): podigram mu adut;
-   zvao je na mus: vrijedi pravilo za mus niže. Devetku u oba slučaja čuvam dok ne znam gdje je dečko. */
+   zvao je na mus: ne diram adut dok ga netko ne podigra, osim ako imam dečka, devetku i asa. Devetku u oba slučaja čuvam dok ne znam gdje je dečko. */
 function partnerLead(V, L, D, ask){
   const t = V.trump, J = t * 8 + 4, N = t * 8 + 2, isT = c => suit(c) === t;
   if(V.trick.length || V.me === V.caller || team(V.me) !== team(V.caller)) return L;
   const has = V.shown.some(s => s.p === V.caller && s.cards.includes(J)), out = !D.seen[J] && !has;     // out: ne zna se tko drži dečka
   const keep = a => { const x = out ? a.filter(c => c !== N) : a; return x.length ? x : a; };
-  if(V.forced && !has) return big(V) > 2 ? L : keep(musLead(V, L, D));
-  if(V.done.some(tr => isT(tr[0].c))) return V.forced ? keep(L) : L;
+  if(V.forced && !has) return big(V) > 2 ? L : keep(led(V) ? L : spare(V, L, D));
+  if(led(V)) return V.forced ? keep(L) : L;
   const tr = L.filter(isT), rest = L.filter(c => !isT(c)); if(!tr.length) return L;
   const foe = [next(V.me), (V.me + 3) & 3].some(p => [0, 1, 2, 3, 4, 5, 6, 7].some(i => { const c = t * 8 + i; return !D.seen[c] && !D.no[p][c] && (D.known[c] < 0 || D.known[c] === p); }));
   if(!foe || (out && tr.length === 1 && tr[0] === N)) return L;          // protivnici nemaju aduta ili bih morao baciti samu devetku
@@ -362,12 +375,13 @@ function topRun(V){
   return V.hand.filter(c => rank(c) === 7 && suit(c) !== V.trump && mine.has(c - 1) && mine.has(c - 2));
 }
 function chooseCard(V, level = 3, ms = 250, rnd = Math.random){
-  const t = V.trump, D = deduce(V), ask = asks(V), aces = V.trick.length ? [] : topRun(V), foes = !V.trick.length && V.forced && team(V.me) !== team(V.caller);
-  let L = partnerLead(V, legal(V.hand, V.trick, t), D, ask); if(foes) L = musLead(V, L, D); for(const c of aces) if(!L.includes(c)) L.push(c);
+  const t = V.trump, D = deduce(V), ask = asks(V), aces = V.trick.length ? [] : topRun(V), foes = !V.trick.length && team(V.me) !== team(V.caller);
+  const gone = new Uint8Array(32); for(const tr of V.done.concat([V.trick])) for(const x of tr) gone[x.c] = 1;
+  const boss = c => { const pw = power(c, t); for(let x = t * 8; x < t * 8 + 8; x++) if(!gone[x] && !V.hand.includes(x) && power(x, t) > pw) return false; return true; };
+  let L = partnerLead(V, legal(V.hand, V.trick, t), D, ask); if(foes) L = foeLead(V, L, D, boss); L = cutLow(V, L, p => team(p) !== team(V.me)); for(const c of aces) if(!L.includes(c)) L.push(c);
   const A = t * 8 + 7; if(!V.trick.length && L.length > 1 && team(V.me) !== team(V.caller) && [A, A - 1, A - 2].every(c => V.hand.includes(c)) && !(D.seen[t * 8 + 4] && D.seen[t * 8 + 2])) L = L.filter(c => c !== A);      // niz do asa u boji koju su zvali protivnici: asa ne vodim dok su vani dečko ili devetka
   if(L.length === 1) return L[0];
-  const gone = new Uint8Array(32), ct = team(V.caller), sign = team(V.me) ? -1 : 1;
-  for(const tr of V.done.concat([V.trick])) for(const x of tr) gone[x.c] = 1;
+  const ct = team(V.caller), sign = team(V.me) ? -1 : 1;
   const need = [0, 1, 2, 3].map(p => p === V.me ? 0 : 8 - V.done.length - (V.trick.some(x => x.p === p) ? 1 : 0));
   const out = dry(V); D.lean = [0, 1, 2, 3].map(p => {                                         // koliko je puta vjerojatnije da p drži kartu, prema onome što je bacao i tražio
     const w = {}; if(p === V.me) return w;
@@ -376,7 +390,7 @@ function chooseCard(V, level = 3, ms = 250, rnd = Math.random){
     for(const x of out) if(x.p === p) for(const r of [0, 1, 2, 4, 5, 6]) w[x.s * 8 + r] = .1;
     return w;
   });
-  const sum = L.map(() => 0), end = clock() + ms; let n = 0;
+  const sum = L.map(() => 0), tally = L.map(() => ({ fell: 0 })), end = clock() + ms; let n = 0;
   for(let i = 0; i < LEVEL[level].n && (i < 4 || clock() < end); i++){
     let h = sample(V, D, need, rnd); if(!h) break; n++;
     if(LEVEL[level].w > 1 && V.done.length + V.trick.length > 1){                 // od više podjela uzmem jednu, radije onu koja bolje odgovara odigranom
@@ -388,7 +402,7 @@ function chooseCard(V, level = 3, ms = 250, rnd = Math.random){
     L.forEach((c, k) => {
       const hh = h.map(x => x.slice()), g = gone.slice();
       hh[V.me].splice(hh[V.me].indexOf(c), 1); g[c] = 1;
-      sum[k] += sign * rollout(hh, V.trick.concat([{ p: V.me, c }]), next(V.me), t, ct, V.pts.slice(), V.won.slice(), V.declPts, bp, g, rnd);
+      sum[k] += sign * rollout(hh, V.trick.concat([{ p: V.me, c }]), next(V.me), t, ct, V.pts.slice(), V.won.slice(), V.declPts, bp, g, rnd, tally[k]);
     });
   }
   let k = 0; const val = i => sum[i] - points(L[i], t) * 1e-3; for(let i = 1; i < L.length; i++) if(val(i) > val(k)) k = i;
@@ -401,9 +415,8 @@ function chooseCard(V, level = 3, ms = 250, rnd = Math.random){
   }
   if(V.trick.length) return L[k];
   if(aces.length && pick(c => aces.includes(c), V.done.length ? ACE : 1e9)) return L[k];
-  if(foes && suit(L[k]) === t && big(V) < 2) pick(c => suit(c) !== t, AROUND);
+  if(foes && suit(L[k]) === t){ const ok = foeLead(V, L, D, boss, tally[k].fell > n / 2); if(!ok.includes(L[k])) pick(c => ok.includes(c) && suit(c) !== t, 1e9); else if(V.forced && big(V) < 2) pick(c => suit(c) !== t, AROUND); }
   if(mate === V.caller && V.forced && big(V) < 3 && suit(L[k]) === t && L.length > 1 && !V.shown.some(s => s.p === mate && s.cards.includes(t * 8 + 4))) pick(c => suit(c) !== t, AROUND);      // partner je zvao na musu, a dečka nije pokazao: ne izbijam mu adute, nego tražim okolo
-  const boss = c => { const pw = power(c, t); for(let x = t * 8; x < t * 8 + 8; x++) if(!gone[x] && !V.hand.includes(x) && power(x, t) > pw) return false; return true; };
   const d = thrown(V, mate), no = told(d).no, mine = V.done.filter(tr => tr[0].p === V.me && suit(tr[0].c) === t).length + V.hand.filter(c => suit(c) === t).length;
   if(d.length && mine > 2 && L.some(c => suit(c) === t && boss(c)) && pick(c => suit(c) === t && boss(c), RUN)) return L[k];      // imao sam barem tri aduta i još su najjači: vučem do kraja i gledam što partner baca
   if(suit(L[k]) !== t || ct !== team(V.me)){
@@ -438,7 +451,7 @@ function chooseBid(hand, me, first, mustCall, level = 3, rnd = Math.random, call
   const good = [0, 1, 2, 3].filter(s => goodHand(hand, s)); return good.length ? good.reduce((a, b) => sum[b] > sum[a] ? b : a) : -1;
 }
 
-const api = { FOUR, shuffle, fair, topRun, dry, drain, FORCE, L, setLang: x => { lang = x; }, get SUITS(){ return L(SUITS, EN.SUITS); }, get SUITS_ACC(){ return L(SUITS_ACC, EN.SUITS_ACC); }, get RANKS(){ return L(RANKS, EN.RANKS); }, suit, rank, team, next, points, power, cardName, best, legal, whyIllegal, findDecl, declWinner, sumDecl, settle,
+const api = { FOUR, shuffle, fair, topRun, dry, drain, FORCE, foeLead, cutLow, L, setLang: x => { lang = x; }, get SUITS(){ return L(SUITS, EN.SUITS); }, get SUITS_ACC(){ return L(SUITS_ACC, EN.SUITS_ACC); }, get RANKS(){ return L(RANKS, EN.RANKS); }, suit, rank, team, next, points, power, cardName, best, legal, whyIllegal, findDecl, declWinner, sumDecl, settle,
   newGame, nextGame, matchOver, deal, canPass, bid, declare, isBela, play, endTrick, nextDeal, turned, seatView, allowed, LEVEL, view, deduce, asks, told, chooseCard, chooseBid, goodHand };
 if(typeof module !== "undefined") module.exports = api; else root.Bela = api;
 })(typeof self !== "undefined" ? self : this);
