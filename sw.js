@@ -12,7 +12,7 @@ self.addEventListener("activate", e => {
 self.addEventListener("fetch", e => {
   const req = e.request;
   if(req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
-  if(["bela/", "slagalice/"].some(d => req.url.startsWith(new URL(d, self.registration.scope).href))) return;   // imaju svoj sw.js
+  if(["bela/", "slagalice/"].some(d => req.url.startsWith(new URL(d, self.registration.scope).href))) return;   // Bela ima svoj sw.js, a slagalice/ samo preusmjerava
   if(req.mode === "navigate"){
     e.respondWith((async () => {
       try{

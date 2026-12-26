@@ -2,105 +2,21 @@
 <html lang="hr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Slagalice</title>
-<meta name="theme-color" content="#1d1f23">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Slagalice">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" href="icon-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<style>
-:root{color-scheme:dark;--bg:#1d1f23;--panel:#2b2e34;--line:#454a53;--soft:#b9bfc9;--ist:#8cc8ff}
-*{box-sizing:border-box}
-html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
-body{background:var(--bg);color:#fff;font:600 17px/1.35 system-ui,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
-button,input{font:inherit;color:inherit}
-button{background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
-:focus-visible{outline:3px solid var(--ist);outline-offset:2px}
-@media(hover:none){button:focus-visible{outline:none}}
-[hidden]{display:none!important}
-#app{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-#top{display:flex;align-items:center;gap:12px;padding:6px 10px;background:var(--panel)}
-#top button{background:var(--line);border-radius:10px;padding:9px 14px}
-#stanje{flex:1;text-align:right;font-variant-numeric:tabular-nums}
-#stanje small{display:block;font-size:13px;font-weight:500;color:var(--soft);line-height:1.2}
-#polje{flex:1;position:relative;min-height:0}
-#gl{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
-#prazna{position:absolute;left:0;right:0;bottom:0;height:88px;display:grid;place-items:center;text-align:center;color:var(--soft);font-size:15px;padding:0 16px;pointer-events:none}
-#alati{display:grid;grid-template-columns:repeat(7,1fr);background:var(--panel)}
-#alati button{padding:8px 0 9px;font-size:12.5px;display:grid;justify-items:center;gap:3px;color:var(--soft)}
-#alati button[aria-pressed=true]{color:var(--ist)}
-#alati svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#poruka{position:absolute;top:12px;left:12px;right:12px;margin:auto;width:fit-content;max-width:460px;background:#fff;color:#16181c;border-radius:10px;padding:9px 14px;pointer-events:none}
-#pregled{position:absolute;inset:0;background:linear-gradient(var(--bg),var(--bg)) bottom/100% 88px no-repeat}
-#pregled p{position:absolute;left:16px;right:16px;margin:0;text-align:center;font-size:19px}
-#polja{position:absolute;display:grid}
-#polja button{border:1px solid #fff9;background:#1d1f2366;text-shadow:0 1px 3px #000,0 0 6px #000;font-size:clamp(11px,3.4vw,19px);line-height:1.2;overflow:hidden}
-#polja button small,#rubGumb small{display:block;font-size:.75em;font-weight:500;color:#e2e6ec}
-#polja button.ok{background:none;border-color:transparent}
-#polja button:active{background:#8cc8ff88}
-#rubGumb{position:absolute;left:50%;transform:translateX(-50%);background:var(--ist);color:#1b1b1b;border-radius:12px;padding:10px 26px;font-size:18px;font-weight:700}
-#rubGumb small{color:#1b1b1b}
-#nova{position:fixed;inset:0;background:var(--bg);overflow:auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
-#nova>div{max-width:620px;margin:auto}
-h1{font-size:30px;margin:0 0 14px}h2{font-size:18px;margin:22px 0 8px}
-#slike{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
-#slike button,#moja button{border:3px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel);text-align:left}
-#slike button[aria-pressed=true],#moja button[aria-pressed=true]{border-color:var(--ist)}
-#slike canvas{width:100%;aspect-ratio:1.6;display:block;background:var(--line)}
-#moja [data-k="0"]{width:100%;display:flex;align-items:center;gap:14px;padding:12px}
-#moja [data-k="0"] canvas{width:112px;height:70px;flex:none;border-radius:8px}
-#moja [data-k="0"] span{padding:0;font-size:17px}#moja small{display:block;color:var(--soft);font-weight:500;font-size:14px}
-#motivi{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 10px}
-#motivi button{background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:8px 13px;font-size:15px}
-#motivi button[aria-pressed=true]{border-color:var(--ist);color:var(--ist)}
-#slike img{width:100%;aspect-ratio:1.6;object-fit:cover;display:block;background:var(--line)}
-#slike small.autor{display:block;color:var(--soft);font-weight:500;font-size:12.5px;line-height:1.25}
-#slike span{display:block;padding:5px 10px 7px;font-size:15px}
-#brojevi,#rezovi,#nacini{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
-#brojevi button,#rezovi button,#nacini button{background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:11px 0;font-variant-numeric:tabular-nums}
-#rezovi,#nacini{grid-template-columns:1fr 1fr}#rezovi button small,#nacini button small{display:block;color:var(--soft);font-weight:500;font-size:13px}#rezovi button:disabled{opacity:.4;cursor:default}
-#brojevi button[aria-pressed=true],#rezovi button[aria-pressed=true],#nacini button[aria-pressed=true]{border-color:var(--ist);color:var(--ist)}
-label{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-input[type=number]{width:130px;background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:9px 12px;font-size:17px;user-select:text;-webkit-user-select:text}
-#opis{color:var(--soft);min-height:4.2em;font-weight:500}#opis b{color:var(--ist)}
-#nova a{color:var(--ist)}
-.glavni{display:block;width:100%;background:var(--ist);color:#1b1b1b;border-radius:12px;padding:14px;font-size:19px;font-weight:700;margin-bottom:10px}
-.drugi{display:block;width:100%;background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
-</style>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Slagalice su preseljene</title>
+<link rel="canonical" href="https://tocki96.github.io/slagalice/">
+<meta http-equiv="refresh" content="3;url=/slagalice/">
+<style>body{font:18px/1.5 system-ui,sans-serif;background:#1d1f23;color:#fff;padding:24px}a{color:#8cc8ff}</style>
 </head>
 <body>
-<div id="app">
-  <div id="top"><button id="bIzbornik">Izbornik</button><div id="stanje"></div></div>
-  <div id="polje"><canvas id="gl"></canvas><div id="prazna">Ladica je prazna. Dodirni puzlu da ode u ladicu ili pritisni Donesi.</div><div id="pregled" hidden><p id="prTekst"></p><div id="polja"></div><button id="rubGumb"></button></div><div id="poruka" role="status" hidden></div></div>
-  <div id="alati">
-    <button id="bDonesi"><svg viewBox="0 0 24 24"><path d="M12 3v11m-4-4 4 4 4-4M4 15v5h16v-5"/></svg>Donesi</button>
-    <button id="bSlika" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 5"/></svg>Slika</button>
-    <button id="bBoje"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="5"/><circle cx="16" cy="9" r="5"/><circle cx="12" cy="15.5" r="5"/></svg>Po boji</button>
-    <button id="bSkupi"><svg viewBox="0 0 24 24"><path d="M9.5 9.5h5v5h-5zM3 3l4 4m0-3.5V7H3.5M21 3l-4 4m0-3.5V7h3.5M3 21l4-4m0 3.5V17H3.5M21 21l-4-4m0 3.5V17h3.5"/></svg>Skupi</button>
-    <button id="bDijelovi" hidden><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM12 4v16M4 12h16"/></svg>Dijelovi</button>
-    <button id="bRubovi" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M9 9h6v6H9z" stroke-dasharray="2 3"/></svg>Rubovi</button>
-    <button id="bPomak" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>Pomiči</button>
-    <button id="bCijela"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Cijela</button>
-  </div>
-</div>
-<div id="nova"><div>
-  <h1>Slagalice</h1>
-  <button class="glavni" id="bNastavi" hidden></button>
-  <h2>Slika</h2><div id="moja"></div><div id="motivi"></div><div id="slike"></div>
-  <div id="rezolucija" hidden><h2>Rezolucija slike</h2><div id="rezovi"></div></div>
-  <h2>Koliko puzli</h2>
-  <label>Upiši broj <input type="number" id="broj" min="12" max="10000" inputmode="numeric" value="500"></label>
-  <div id="brojevi"></div>
-  <div id="nacin" hidden><h2>Kako slažeš</h2><div id="nacini"></div></div>
-  <p id="opis"></p>
-  <button class="glavni" id="bPocni">Počni</button>
-  <p><a href="slike/IZVORI.txt">Autori i licence slika</a></p>
-  <input type="file" id="datoteka" accept="image/*" hidden>
-</div></div>
-<script src="logika.js?v=1.5"></script><script src="slike.js?v=1.5"></script><script src="galerija.js?v=1.5"></script><script src="igra.js?v=1.5"></script>
+<p>Slagalice su preseljene na <a href="/slagalice/">tocki96.github.io/slagalice</a>.</p>
+<script>
+/* Stari sw.js i njegova spremljena kopija više ne trebaju. Napredak (IndexedDB) je zajednički cijeloj domeni i ne dira se. */
+(async () => {
+  try{ const r = await navigator.serviceWorker.getRegistration("./"); if(r && r.scope === new URL("./", location.href).href) await r.unregister();
+    for(const k of await caches.keys()) if(k.startsWith("slagalice-")) await caches.delete(k); }catch(_){}
+  location.replace("/slagalice/");
+})();
+</script>
 </body>
 </html>
