@@ -7,8 +7,10 @@ log(){ echo "$*" | tee -a "$R/rezultat.txt"; }
 check(){ if eval "$2"; then log "OK      $1"; else log "GREŠKA  $1"; FAIL=1; fi; }
 shot(){ sleep "${2:-2}"; adb exec-out screencap -p > "$R/$1.png"; adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml > "$R/$1.xml"; }
 # spori emulator zna izbaciti "Pixel Launcher isn't responding" preko svega: odgovori Wait i nastavi
-anr(){ local x b; x=$(adb shell cat /sdcard/ui.xml 2>/dev/null); grep -qi "isn.t responding" <<<"$x" || return 1
-  b=$(python3 android/test/nadi.py "Wait" <<<"$x") && adb shell input tap $b; log "        (zatvoren prozor: sustav ne odgovara)"; sleep 3; }
+# i Chromeove ponude preko stranice ("Chrome notifications…"): No thanks
+anr(){ local x b w; x=$(adb shell cat /sdcard/ui.xml 2>/dev/null)
+  if grep -qi "isn.t responding" <<<"$x"; then w="Wait"; elif grep -q 'resource-id="com.android.chrome:id/negative_button"' <<<"$x"; then w="No thanks"; else return 1; fi
+  b=$(python3 android/test/nadi.py "$w" <<<"$x") && adb shell input tap $b; log "        (zatvoren prozor preko ekrana: $w)"; sleep 3; }
 tap(){ local b k; for k in 1 2 3 4 5 6; do
   adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; anr && continue; b=$(adb shell cat /sdcard/ui.xml | python3 android/test/nadi.py "$1") && { adb shell input tap $b; return 0; }; sleep 2; done
   log "        (nema na ekranu: $1)"; return 1; }
