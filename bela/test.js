@@ -110,6 +110,19 @@ assert.deepStrictEqual(B.asks(V0({ done: [low], shown: [{ p: 1, cards: cs("Z 8,Z
 assert.deepStrictEqual(B.asks(V0({ done: [T4(0, "H A,H 8,H 9,H D")] })), {});                                     // adut nije znak
 let ret = 0; for(let i = 0; i < 60; i++) ret += B.suit(B.chooseCard(V0({ done: [gift], pts: [24, 0], won: [1, 0], hand: cs("Z 7,Z 8,B 7,B 8,Ž 7,Ž 8,H 7") }), 2)) === 2;
 assert(ret >= 30, "vraća boju " + ret + "/60");                                                     // izmjereno 74 %, bez čitanja znakova 8 %
+// bacanje na partnerov adut: jedna karta je višak, as ili ponovljena boja se traži, šaranje ne znači ništa
+const said = s => B.told(cs(s));
+assert.deepStrictEqual(said("Z 7"), { ask: -1, no: [2] }); assert.deepStrictEqual(said("Z A"), { ask: 2, no: [] });
+assert.deepStrictEqual(said("Z 7,B 8"), { ask: -1, no: [2, 1] }); assert.deepStrictEqual(said("B 8,Z 7,Z 9"), { ask: 2, no: [1] });
+// ja (2) vučem adut, partner (0) ga više nema: prvi put baci žir, drugi put pik ili opet žir
+const J1 = T4(2, "H D,H 8,H Q,H 10"), J2 = T4(2, "H 9,H K,Ž 7,H A"), J3 = T4(2, "H 7,Ž Q,Ž 9,B Q");
+assert.deepStrictEqual(B.asks(V0({ done: [J1, J2] })), {}); assert.deepStrictEqual(B.asks(V0({ done: [J1, J2, J3] })), { 3: 3 });
+const back = (done, h) => { let n = 0; for(let i = 0; i < 60; i++) n += B.suit(B.chooseCard(V0({ caller: 2, done, won: [done.length, 0], hand: cs(h) }), 2)) === 3; return n; };
+const one = back([J1, J2], "Z 8,Z 9,B 7,B 8,Ž 8,Ž 10"), two = back([J1, J2, J3], "Z 8,Z 9,B 7,Ž 8,Ž 10"); assert(one <= 15 && two >= one + 9, `vraća žir: višak ${one}/60, traženo ${two}/60`);
+// zvao je na musu i pokazao zvanje bez dečka: ni dečka mu ne podigram, a niz bez susjedne karte znači da je nema
+const terca = { shown: [{ p: 0, cards: cs("H Q,H K,H A") }], declPts: [20, 0], bela: 0 };
+assert(mus("H D,H 7,B 7,B 8,Z 7,Z 8,Ž 7,Ž 9", terca).filter(c => c >> 3).length >= 13);
+assert(B.deduce(V0({ shown: [{ p: 0, cards: cs("Z 8,Z 9,Z 10") }] })).no[0][C("Z D")] && B.deduce(V0({ shown: [{ p: 0, cards: cs("B 9,B 10,B D") }] })).no[0][C("B 8")]);
 // zove i bez dečka i devetke: aduti uz asa, zvanje ili par asova
 for(const h of ["H 7,H 8,H 10,H K,B A,Z 7", "H 7,H 8,H 9,H K,B 7,Z 8", "H A,H 8,H 7,B A,Z A,Ž 7", "H 7,H 8,H 10,H Q,H K,Z 7", "H 7,H Q,H K,B 7,B 8,B 9"])
   assert([1, 2, 3].every(l => B.goodHand(cs(h), 0) === (h !== "H 7,H Q,H K,B 7,B 8,B 9") && (!B.goodHand(cs(h), 0) || B.chooseBid(cs(h), 1, 1, false, l) >= 0)), h);
@@ -162,11 +175,15 @@ function match(lv, dealer, at = [10, 10]){
 }
 module.exports = { match };
 if(require.main === module){
-  const n = +process.argv[2] || 30;
-  for(const [a, b] of [[2, 1], [2.5, 2], [3, 2.5], [3, 1]]){
-    let w = 0; for(let i = 0; i < n; i++) w += (i & 1 ? match([b, a], i & 3) === 1 : match([a, b], i & 3) === 0);
-    console.log(`razina ${a} protiv ${b}: ${w}/${n} pobjeda`);
+  const n = +process.argv[2] || 20, pairs = [[2, 1], [2.5, 2], [3, 2.5], [3, 1]], one = process.argv[3];
+  if(one){                                       // jedna usporedba po procesu, da ne traje dugo
+    const [a, b] = pairs[one]; let w = 0; for(let i = 0; i < n; i++) w += (i & 1 ? match([b, a], i & 3) === 1 : match([a, b], i & 3) === 0);
+    console.log(`razina ${a} protiv ${b}: ${w}/${n} pobjeda | dijeljenja ${stats.deals}, padova ${(100 * stats.fell / stats.deals).toFixed(0)} %, zvano na mus ${(100 * stats.forced / stats.deals).toFixed(0)} %, najsporiji potez ${maxMs.toFixed(0)} ms`);
+  } else {
+    let left = pairs.length; process.exitCode = 1;
+    pairs.forEach((_, i) => require("child_process").execFile(process.execPath, [__filename, n, i], (e, out, err) => {
+      console.log(e ? err : out.trim().split("\n").pop()); if(e) left = -1;
+      if(!--left){ process.exitCode = 0; console.log("Sve provjere prošle."); }
+    }));
   }
-  console.log(`dijeljenja ${stats.deals}, padova ${(100 * stats.fell / stats.deals).toFixed(0)} %, zvano na mus ${(100 * stats.forced / stats.deals).toFixed(0)} %, najsporiji potez ${maxMs.toFixed(0)} ms`);
-  console.log("Sve provjere prošle.");
 }
