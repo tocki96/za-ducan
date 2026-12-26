@@ -10,42 +10,47 @@ tap(){ local b k; for k in 1 2 3 4 5 6; do
   adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; b=$(adb shell cat /sdcard/ui.xml | python3 android/test/nadi.py "$1") && { adb shell input tap $b; return 0; }; sleep 2; done
   log "        (nema na ekranu: $1)"; return 1; }
 has(){ grep -qi -- "$2" "$R/$1.xml"; }
+# čeka da se tekst pojavi (WebView ponekad kasni s opisom ekrana), pa spremi sliku i opis
+see(){ local k; for k in 1 2 3 4 5 6 7 8; do shot "$1" 2; has "$1" "$2" && return 0; done; return 1; }
 ver(){ adb shell dumpsys package $PKG | grep -o 'versionCode=[0-9]*' | head -1; }
 
 TO=300 adb wait-for-device; adb shell input keyevent 82; adb logcat -c
 adb shell settings put global verifier_verify_adb_installs 0; adb shell settings put global package_verifier_enable 0
-log "Android $(adb shell getprop ro.build.version.release), boot $(adb shell getprop sys.boot_completed)"
+log "Android $(adb shell getprop ro.build.version.release), WebView $(adb shell dumpsys webviewupdate | grep -o "Current WebView package.*" | head -1)"
 TO=180 adb install -r "$T/v3.apk"; check "instalirana verzija 3" '[ "$(ver)" = versionCode=3 ]'
-adb shell am start -W -n $PKG/.MainActivity; shot 01-pokrenuta 8
-check "aplikacija se otvorila (Moj popis)" 'has 01-pokrenuta "Moj popis"'
+adb shell am start -W -n $PKG/.MainActivity; sleep 4
+check "aplikacija se otvorila (Moj popis)" 'see 01-pokrenuta "Moj popis"'
 
 # 1. primljena poveznica (gumb na web stranici šalje zaducan://import?p=…)
 P=$(python3 android/test/poveznica.py)
-adb shell am start -W -a android.intent.action.VIEW -d "zaducan://import?p=$P"; shot 02-primljen 5
-check "prikazan primljeni popis" 'has 02-primljen "Primljen popis: Od Ivice"'
-tap "Spremi kao novi popis"; shot 03-spremljen 3
-check "spremljen kao novi popis s namirnicama" 'has 03-spremljen "Od Ivice" && has 03-spremljen "Čokolada" && has 03-spremljen "Pekara"'
+adb shell am start -W -a android.intent.action.VIEW -d "zaducan://import?p=$P"; 
+check "prikazan primljeni popis" 'see 02-primljen "Primljen popis: Od Ivice"'
+tap "Spremi kao novi popis"
+check "spremljen kao novi popis s namirnicama" 'see 03-spremljen "Pekara" && has 03-spremljen "Od Ivice" && has 03-spremljen "Čokolada" && ! has 03-spremljen "Primljen popis"'
 
 # 2. slanje
 for i in 1 2 3 4; do adb shell input swipe 540 1900 540 500 300; sleep 1; done
-tap "Pošalji popis"; shot 04-slanje 4
-check "otvoren Androidov izbornik za slanje s tekstom popisa" 'has 04-slanje "Od Ivice" && has 04-slanje "android:id/\|chooser\|resolver\|intentresolver"'
+tap "Pošalji popis"
+check "otvoren Androidov izbornik za slanje s tekstom popisa" 'see 04-slanje "Sharing text\|Dijeljenje" && has 04-slanje "Za dućan: Od Ivice"'
 adb shell input keyevent 4; sleep 2
 
 # 3. ažuriranje: pri otvaranju vidi verziju 4, preuzme je i otvori instalaciju
-(cd "$T/posluzitelj" && python3 -m http.server 8000 >"$R/posluzitelj.log" 2>&1 &) ; sleep 2
-adb shell am force-stop $PKG; adb shell am start -W -n $PKG/.MainActivity; shot 05-nova-verzija 8
-check "gumb za novu verziju" 'has 05-nova-verzija "Nova verzija aplikacije test 4"'
-tap "Dodirni za ažuriranje"; shot 06-prvi-put 8
-if has 06-prvi-put "Settings\|Postavke"; then          # prvi put: Android traži dopuštenje za instalaciju iz ove aplikacije
-  tap "Settings"; shot 07-dopustenje 3
-  tap "Allow from this source"; sleep 2; adb shell input keyevent 4; shot 08-instalacija 4
-else cp "$R/06-prvi-put.png" "$R/08-instalacija.png"; cp "$R/06-prvi-put.xml" "$R/08-instalacija.xml"; fi
-check "Androidov prozor za ažuriranje" 'has 08-instalacija "update"'
-tap "Update"; sleep 20
+python3 -m http.server 8000 --directory "$T/posluzitelj" </dev/null >"$R/posluzitelj.log" 2>&1 & SRV=$!
+trap 'kill $SRV 2>/dev/null' EXIT; sleep 2
+adb shell am force-stop $PKG; adb shell am start -W -n $PKG/.MainActivity
+check "gumb za novu verziju" 'see 05-nova-verzija "Nova verzija aplikacije test 4"'
+tap "Dodirni za ažuriranje"
+if see 06-prvi-put "isn.t allowed to install\|Settings"; then          # prvi put: Android traži dopuštenje za instalaciju iz ove aplikacije
+  log "OK      prvi put Android traži dopuštenje (Settings)"
+  tap "Settings"; see 07-dopustenje "Allow from this source"
+  tap "Allow from this source"; sleep 3
+  for k in 1 2 3; do has_now=$(adb shell dumpsys activity activities | grep -c "topResumedActivity.*settings"); [ "$has_now" = 0 ] && break; adb shell input keyevent 4; sleep 3; done
+fi
+check "Androidov prozor za ažuriranje" 'see 08-instalacija "update this app"'
+tap "Update"; sleep 25; shot 08b-gotovo 1
 check "nakon ažuriranja verzija 4" '[ "$(ver)" = versionCode=4 ]'
 adb shell am start -W -n $PKG/.MainActivity; shot 09-nakon-azuriranja 8
-check "popis ostao nakon ažuriranja" 'has 09-nakon-azuriranja "Od Ivice"'
+check "popis ostao nakon ažuriranja" 'see 09-nakon-azuriranja "Od Ivice"'
 check "nakon ažuriranja nema gumba za novu verziju" '! has 09-nakon-azuriranja "Nova verzija aplikacije"'
 
 adb logcat -d -v brief chromium:I AndroidRuntime:E PackageInstaller:I ActivityTaskManager:I '*:S' > "$R/logcat.txt"

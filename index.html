@@ -49,9 +49,9 @@ if(/\/za-ducan\/$/.test(location.pathname)) history.replaceState(null, "", "inde
 }
 
 :root{color-scheme:dark;   /* uvijek crna pozadina, bijela slova */
- --bg:light-dark(#ffffff,#000000);--ink:light-dark(#000000,#ffffff);
- --line:light-dark(#000000,#ffffff);--soft:light-dark(#f0f0f0,#1c1c1c);
- --done:light-dark(#555555,#b0b0b0);--ok:light-dark(#006b2d,#1f9d55);--warn:light-dark(#b00020,#ff7a85);
+ /* obične boje, ne light-dark(): stariji WebView (Android bez ažuriranja) light-dark() ne zna i ostane bez okvira */
+ --bg:#000000;--ink:#ffffff;--line:#ffffff;--soft:#1c1c1c;
+ --done:#b0b0b0;--ok:#1f9d55;--warn:#ff7a85;
  --fs:26px}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:none;text-size-adjust:none}
