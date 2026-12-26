@@ -1,5 +1,5 @@
 #!/bin/bash
-# Slaže za-ducan.apk bez Android Studija (isto kao bela/android/izradi.sh).
+# Slaže za-ducan.apk bez Android Studija (isto kao android/izradi.sh u repozitoriju bela).
 # Treba: apt-get install aapt apksigner zipalign dalvik-exchange, JDK 17+.
 #   KLJUC=/put/do/za-ducan.keystore LOZINKA=... android/izradi.sh
 # Ključ se NE sprema u repozitorij. Bez istog ključa nova verzija se ne može instalirati preko stare.

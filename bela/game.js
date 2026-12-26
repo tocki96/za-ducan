@@ -1,6 +1,6 @@
 /* Prikaz i tijek igre. Pravila su u engine.js, slike karata u cards.js. */
 {
-const VERSION = "2.8";                          // isti broj je u index.html, sw.js, verzija.json i AndroidManifest.xml (provjerava test.js)
+const VERSION = "2.9";                          // isti broj je u index.html, sw.js, verzija.json i AndroidManifest.xml (provjerava test.js)
 const $ = id => document.getElementById(id), B = Bela, KEY = "bela-igra-1", NETKEY = "bela-mreza-1", OPT = "bela-postavke-1";
 const load = k => { try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } };
 const store = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
@@ -435,7 +435,7 @@ if(app){
   const n = v => String(v).split(".").reduce((a, x) => a * 1000 + (+x || 0), 0);
   const check = () => {
     if(document.visibilityState !== "visible" || Date.now() - checked < 6e5) return; checked = Date.now(); asked = false;
-    fetch(Net.apk.replace("Bela.apk", "verzija.json"), { cache: "no-store" }).then(r => r.json()).then(j => {
+    fetch(Net.from + "verzija.json", { cache: "no-store" }).then(r => r.json()).then(j => {
       if(!/^\d+\.\d+$/.test(j.v) || n(j.v) <= n(VERSION)) return;
       newer = j.v; need = j.n; if(state === 2){ state = 0; O.seen = newer; save(); }      // već je probana i ne radi: ostaje samo gumb
       if(!$("home").hidden && $("set").hidden && !$("dlg").open) home();
