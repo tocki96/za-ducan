@@ -12,7 +12,7 @@ rm -rf "$W/o" "$W/r" "$W/a"; mkdir -p "$W/o" "$W/r" "$W/a/www/cards/h" "$W/a/www
 javac --release 8 -Xlint:-options -cp "$W/$SDK.jar" -d "$W/o" src/hr/bela/igra/*.java
 javac -nowarn -cp "$W/o" -d "$W/t" test/HubTest.java && java -cp "$W/o:$W/t" hr.bela.igra.HubTest
 dalvik-exchange --dex --min-sdk-version=24 --output="$W/classes.dex" "$W/o"
-cp ../{index.html,engine.js,cards.js,inet.js,net.js,game.js,manifest.webmanifest,icon-192.png,icon-512.png,apple-touch-icon.png} "$W/a/www/"
+cp ../{index.html,engine.js,solo.js,cards.js,inet.js,net.js,uci.js,game.js,manifest.webmanifest,icon-192.png,icon-512.png,apple-touch-icon.png} "$W/a/www/"
 cp ../fonts/* "$W/a/www/fonts/"; cp ../cards/*.webp ../cards/*.txt "$W/a/www/cards/"; cp ../cards/h/*.webp "$W/a/www/cards/h/"
 rm -f "$W/u.apk"; aapt package -f -M AndroidManifest.xml -S res -A "$W/a" -I "$W/sys.jar" -0 webp -0 woff2 -F "$W/u.apk"
 (cd "$W" && aapt add u.apk classes.dex >/dev/null); zipalign -f 4 "$W/u.apk" "$W/z.apk"

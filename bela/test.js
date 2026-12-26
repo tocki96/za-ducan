@@ -86,8 +86,8 @@ for(let g = 0; g < 12; g++){
   }
   assert.strictEqual(S.phase, "over");
 }
-// partner zvao na mus: dečka igra, devetku čuva dok je dečko vani
-const mus = (h, o) => Array.from({ length: 15 }, () => B.chooseCard(Object.assign({ me: 2, hand: cs(h), trump: 0, caller: 0, forced: true, trick: [], done: [], pts: [0, 0], won: [0, 0], bela: -1, shown: [], declPts: [0, 0] }, o), 1));
+// partner zvao na mus: ne podigrava, a devetku čuva dok je dečko vani
+const mus = (h, o, l = 1) => Array.from({ length: 15 }, () => B.chooseCard(Object.assign({ me: 2, hand: cs(h), trump: 0, caller: 0, forced: true, trick: [], done: [], pts: [0, 0], won: [0, 0], bela: -1, shown: [], declPts: [0, 0] }, o), l));
 assert(mus("H 9,H 7,B 7,B 8,Z 7,Z 8,Ž 7,Ž 9").every(c => c !== C("H 9")));
 assert(mus("H 9,H 7,H 8,H 10,H Q,H K,H A,Ž 9").every(c => c !== C("H 9")));
 assert(mus("H 8,H 7,B 7,B 8,Z 7,Z 8,Ž 7,Ž 9").every(c => c >> 3));                                          // na mus ne podigrava ni mali adut
@@ -95,7 +95,18 @@ const jack = { shown: [{ p: 0, cards: cs("H 10,H D,H Q") }, { p: 2, cards: [] }]
 assert(mus("H 8,H 7,B 7,B 8,Z 7,Z 8,Ž 7,Ž 9", jack).every(c => c >> 3 === 0));                               // osim ako je partner pokazao zvanje s dečkom aduta
 assert(mus("H 8,H 7,B 7,B 8,Z 7,Z 8,Ž 7,Ž 9", { shown: [{ p: 0, cards: cs("H Q,H K,H A") }] }).every(c => c >> 3));   // zvanje bez dečka nije dovoljno
 assert(mus("H 8,H 9,B A,B 8,Z A,Z 8,Ž 7,Ž 9", { forced: false }).every(c => c === C("H 8")));                // zvao sam od sebe: podigraj, ali ne devetkom
-assert(mus("H D,H 7,B 7,B A,Z 7,Z 8,Ž 7,Ž 9").every(c => c === C("H D")));
+// na mus adut podigrava samo tko ima dečka, devetku i asa aduta; vrijedi za partnera i za oba protivnika, svatko gleda svoje karte
+for(const me of [1, 2, 3]){
+  for(const h of ["H D,H 7,B 7,B 8,Z 7,Z 8,Ž 7,Ž 9", "H 9,H 7,B 7,B A,Z 7,Z 8,Ž 7,Ž 9", "H A,H 8,B 7,B 8,Z 7,Z 8,Ž 7,Ž 9", "H K,H 8,B 7,B 8,Z 7,Z 8,Ž 7,Ž 9"]) for(const l of [1, 3]) assert(mus(h, { me }, l).every(c => c >> 3), `${me}: ${h}`);
+  assert(mus("H D,H 9,H A,H 7,B A,B 10,Z A,Z 10", { me }, 2).some(c => c >> 3 === 0), "s tri najjača aduta smije: " + me);
+}
+// niz do asa koji nije adut: as ide odmah, i kad je zvao partner ili protivnik; ako je ta boja adut, pravilo ne vrijedi
+for(const caller of [0, 1, 2, 3]) for(const h of ["Z Q,Z K,Z A,H 7,H 8,B 7,B 8,Ž 9", "Z D,Z Q,Z K,Z A,H 7,H D,B 8,Ž 9"]){
+  assert(mus(h, { caller, forced: false }, 2).every(c => c === C("Z A")), caller + ": " + h);
+  if(caller & 1) assert(mus(h, { caller, forced: true, trump: 2 }, 2).every(c => c !== C("Z A")), "adut: " + h);
+}
+assert.deepStrictEqual(B.topRun({ hand: cs("Z A,H 7"), trump: 0, me: 2, done: [[{ p: 2, c: C("Z K") }, { p: 2, c: C("Z Q") }]] }), [C("Z A")]);      // vrijedi i kad su baba i kralj već odigrani
+assert.deepStrictEqual(B.topRun({ hand: cs("Z A,Z K,H 7"), trump: 0, me: 2, done: [] }), []);
 
 // partnerovi znakovi: povučen as, as bačen na naš štih, niža karta iz pokazanog zvanja; vrijede dok mu boju ne vratim
 const T4 = (first, s) => cs(s).map((c, i) => ({ p: (first + i) & 3, c }));
@@ -163,7 +174,7 @@ function match(lv, dealer, at = [10, 10]){
 /* Broj verzije mora svugdje biti isti, inače preglednik ili aplikacija ne prepoznaju novu verziju. */
 {
   const f = n => require("fs").readFileSync(__dirname + "/" + n, "utf8"), { v, n: level } = JSON.parse(f("verzija.json"));
-  assert.deepStrictEqual(f("index.html").match(/\?v=[\d.]+/g), Array(5).fill("?v=" + v));
+  assert.deepStrictEqual(f("index.html").match(/\?v=[\d.]+/g), Array(7).fill("?v=" + v));
   assert(f("game.js").includes(`VERSION = "${v}"`) && f("sw.js").includes(`V = "${v}"`) && f("android/AndroidManifest.xml").includes(`versionName="${v}"`));
   assert(f("android/src/hr/bela/igra/MainActivity.java").includes(`int LEVEL = ${level};`));      // inače se aplikacija ne bi znala ažurirati
 }
@@ -173,6 +184,11 @@ function match(lv, dealer, at = [10, 10]){
   assert.deepStrictEqual(k, Object.keys(B.LEVEL).map(Number).sort((a, b) => a - b));
   k.forEach((x, i) => assert(!i || (B.LEVEL[x].n > B.LEVEL[k[i - 1]].n && B.LEVEL[x].b >= B.LEVEL[k[i - 1]].b)));
 }
+/* Dijeljenje je pravedno: svako mjesto za stolom jednako često dobije svaku kartu (granica: šansa za lažnu uzbunu je oko 1 : 100 000). */
+{
+  const N = 20000, S = B.newGame(), k = new Float64Array(128); for(let i = 0; i < N; i++){ B.nextDeal(S); S.hands.forEach((h, p) => h.concat(S.talon[p]).forEach(c => k[p * 32 + c]++)); }
+  const chi = k.reduce((s, x) => s + (x - N / 4) ** 2 / (N / 4), 0); assert(chi > 45 && chi < 163, "nepravedno dijeljenje: " + chi);
+}
 module.exports = { match };
 if(require.main === module){
   const n = +process.argv[2] || 20, pairs = [[2, 1], [2.5, 2], [3, 2.5], [3, 1]], one = process.argv[3];
@@ -181,7 +197,8 @@ if(require.main === module){
     console.log(`razina ${a} protiv ${b}: ${w}/${n} pobjeda | dijeljenja ${stats.deals}, padova ${(100 * stats.fell / stats.deals).toFixed(0)} %, zvano na mus ${(100 * stats.forced / stats.deals).toFixed(0)} %, najsporiji potez ${maxMs.toFixed(0)} ms`);
   } else {
     let left = pairs.length; process.exitCode = 1;
-    pairs.forEach((_, i) => require("child_process").execFile(process.execPath, [__filename, n, i], (e, out, err) => {
+    const jobs = pairs.map((_, i) => [__filename, n, i]).concat(["2", "3", "o"].map(m => [__dirname + "/test-solo.js", n, m])); left = jobs.length;
+    jobs.forEach(a => require("child_process").execFile(process.execPath, a, (e, out, err) => {
       console.log(e ? err : out.trim().split("\n").pop()); if(e) left = -1;
       if(!--left){ process.exitCode = 0; console.log("Sve provjere prošle."); }
     }));
