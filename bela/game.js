@@ -1,6 +1,6 @@
 /* Prikaz i tijek igre. Pravila su u engine.js, slike karata u cards.js. */
 {
-const VERSION = "3.5";                          // isti broj je u index.html, sw.js, verzija.json i AndroidManifest.xml (provjerava test.js)
+const VERSION = "3.6";                          // isti broj je u index.html, sw.js, verzija.json i AndroidManifest.xml (provjerava test.js)
 const $ = id => document.getElementById(id), B = Bela, L = B.L, w = Tekst.w, KEY = "bela-igra-1", NETKEY = "bela-mreza-1", OPT = "bela-postavke-1";
 const load = k => { try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } };
 const store = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
@@ -286,8 +286,8 @@ $("dlg").addEventListener("close", () => { if($("dlg").open) return; clearTimeou
 /* Bodovi obiju strana: koliko se upisuje, od čega, i koliko je to ukupno. */
 function tally(r, lost){
   const rows = [[L("Štihovi", "Tricks"), r.tricks], [L("Zvanja", "Melds"), r.decl], ["Bela", r.bela], [L("Štiglja", "Sweep"), [0, 1].map(i => r.sweep === i ? 90 : 0)]].filter(x => x[1][0] || x[1][1]);
-  if(lost !== undefined) rows.push([lost ? L("Prelazi nama", "Goes to us") : L("Prelazi njima", "Goes to them"), [0, 1].map(i => (i === lost ? "–" : "+") + r.raw[lost])]);
-  return `<div class="res">${[0, 1].map(i => `<section class="rc${i ? "" : " us"}"><h2>${us(i)}<b>+${r.final[i]}</b></h2><dl>${rows.map(([t, a]) => `<div><dt>${t}</dt><dd>${a[i]}</dd></div>`).join("")}</dl>${bar(S.scores[i])}<p class="sum"><span>${L("Ukupno", "Total")}</span><span>${S.scores[i]}</span></p></section>`).join("")}</div>`;
+  if(lost !== undefined) rows.push([lost ? [L("Od njih", "From them"), L("Idu nama", "To us")] : [L("Idu njima", "To them"), L("Od nas", "From us")], [0, 1].map(i => (i === lost ? "–" : "+") + r.raw[lost])]);
+  return `<div class="res">${[0, 1].map(i => `<section class="rc${i ? "" : " us"}"><h2>${us(i)}<b>+${r.final[i]}</b></h2><dl>${rows.map(([t, a]) => `<div><dt>${Array.isArray(t) ? t[i] : t}</dt><dd>${a[i]}</dd></div>`).join("")}</dl>${bar(S.scores[i])}<p class="sum"><span>${L("Ukupno", "Total")}</span><span>${S.scores[i]}</span></p></section>`).join("")}</div>`;
 }
 /* Svatko za sebe: tablica po igraču. */
 function soloResult(ms){
@@ -295,7 +295,7 @@ function soloResult(ms){
   const wins = L(w ? N(w) + " dobiva" : "Dobivaš", w ? N(w) + " wins" : "You win"), win = wins + (done ? L(" meč ", " the match ") + score(S.match) : L(" partiju", " the game")); let h;
   if(r){
     const cols = [[L("Štihovi", "Tricks"), r.tricks.map((x, i) => x + r.tossed[i])], [L("Zvanja", "Melds"), r.decl.map((x, i) => x + r.bela[i])], [L("Štiglja", "Sweep"), r.raw.map((_, i) => r.sweep === i ? 90 : 0)]].filter(x => x[1].some(Boolean));
-    h = `<h1>${over ? win : r.sweep >= 0 ? r.sweep ? L("Štiglja, sve nosi ", "Clean sweep for ") + N(r.sweep) : L("Štiglja, sve je tvoje", "Clean sweep, all yours") : c ? N(c) + (r.fell ? L(" pada", " fails") : L(" prolazi", " makes it")) : r.fell ? L("Padaš", "You fail") : L("Prolaziš", "You make it")}</h1><p>${calls(c)} ${acc(S.trump)} ${Cards.icon(S.trump)}.${r.fell ? S.mode === "3" ? L(" Zvač mora imati više od druge dvojice zajedno. Inače piše 0, a ostali pišu svoje.", " Whoever chooses trump needs more than the other two together. Otherwise they score 0 and the others keep their own points.") : L(" Tko zove, mora imati više od polovice bodova; inače sve ide drugome.", " Whoever chooses trump needs more than half of the points; otherwise everything goes to the other player.") : ""}</p>
+    h = `<h1>${over ? win : r.sweep >= 0 ? r.sweep ? L("Štiglja, sve nosi ", "Clean sweep for ") + N(r.sweep) : L("Štiglja, sve je tvoje", "Clean sweep, all yours") : c ? N(c) + (r.fell ? L(" pada", " fails") : L(" prolazi", " makes it")) : r.fell ? L("Padaš", "You fail") : L("Prolaziš", "You make it")}</h1><p>${calls(c)} ${acc(S.trump)} ${Cards.icon(S.trump)}.</p>
 <table class="mv so"><thead><tr><th class="lt">${L("Igrač", "Player")}</th>${cols.map(x => `<th>${x[0]}</th>`).join("")}<th>${L("Piše", "Scores")}</th><th>${L("Ukupno", "Total")}</th></tr></thead><tbody>${ps().map(p => `<tr${p ? "" : ' class="us"'}><td class="lt">${N(p)}</td>${cols.map(x => `<td>${x[1][p]}</td>`).join("")}<td><b>+${r.final[p]}</b></td><td><b>${S.scores[p]}</b></td></tr>`).join("")}</tbody></table>${r.tossed[c] ? `<p>${L(`U štihove je ubrojeno i ${r.tossed[c]} iz karata koje je odbacio zvač.`, `Tricks include ${r.tossed[c]} from the discarded cards.`)}</p>` : ""}`;
   } else h = `<h1>Belot! ${win}</h1><p>${L("Svih osam karata iste boje odmah donosi pobjedu.", "All eight cards of one suit win at once.")}</p>`;
   if(over && !done) h += `<h2>${L("Meč", "Match")}: ${ps().map(p => `${N(p)} ${S.match[p]}`).join(", ")}</h2><p>${L("Meč dobiva tko ima tri dobivene partije i barem dvije više od ostalih.", "The match goes to whoever wins three games and at least two more than the others.")}</p>`;
@@ -303,12 +303,12 @@ function soloResult(ms){
 }
 function result(ms){
   if(solo()) return soloResult(ms);
-  const over = S.phase === "over", [a, b] = S.match, done = over && B.matchOver(S.match), won = (S.winner ? L("Oni su dobili ", "They won ") : L("Dobili smo ", "We won ")) + (done ? L("meč", "the match") + ` ${a} : ${b}` : L("partiju", "the game")) + (S.winner ? "" : "!"), r = S.result;
+  const over = S.phase === "over", [a, b] = S.match, done = over && B.matchOver(S.match), won = (S.winner ? L("Dobili su ", "They won ") : L("Dobili smo ", "We won ")) + (done ? L("meč", "the match") + ` ${a} : ${b}` : L("partiju", "the game")) + (S.winner ? "" : "!"), r = S.result;
   const ours = r && B.team(S.caller) === 0, good = over ? !S.winner : r.final[0] > r.final[1]; sound(good ? "win" : "lose");
   let h;
   const lost = r ? [0, 1].find(i => r.raw[i] > r.final[i]) : undefined;      // strana čiji bodovi prelaze drugoj (pad ili štiglja)
-  if(r) h = `<h1>${over ? won : r.fell ? ours ? L("Pali smo", "We failed") : L("Oni su pali", "They failed") : r.sweep === 0 ? L("Štiglja! Sve je naše", "Clean sweep! All ours") : r.sweep === 1 ? L("Štiglja, sve je njihovo", "Clean sweep, all theirs") : ours ? L("Prošli smo", "We made it") : L("Oni su prošli", "They made it")}</h1>
-<p>${calls(S.caller)} ${acc(S.trump)} ${Cards.icon(S.trump)}.${r.fell ? L(" Tko zove, mora imati više od polovice bodova; inače sve ide drugoj strani.", " The side that chooses trump needs more than half of the points; otherwise everything goes to the other side.") : lost !== undefined && r.decl[lost] ? L(` Štiglja nosi i zvanja druge strane, pa ${lost ? `njihovih ${r.decl[1]} prelazi nama` : `naših ${r.decl[0]} prelazi njima`}.`, ` A clean sweep also takes the other side’s melds, so ${lost ? `their ${r.decl[1]} goes to us` : `our ${r.decl[0]} goes to them`}.`) : ""}</p>
+  if(r) h = `<h1>${over ? won : r.fell ? ours ? L("Pali smo", "We failed") : L("Pali su", "They failed") : r.sweep === 0 ? L("Štiglja! Sve je naše", "Clean sweep! All ours") : r.sweep === 1 ? L("Štiglja, sve je njihovo", "Clean sweep, all theirs") : ours ? L("Prošli smo", "We made it") : L("Prošli su", "They made it")}</h1>
+<p>${calls(S.caller)} ${acc(S.trump)} ${Cards.icon(S.trump)}.${!r.fell && lost !== undefined && r.decl[lost] ? L(` Štiglja nosi i zvanja druge strane, pa ${lost ? `njihovih ${r.decl[1]} prelazi nama` : `naših ${r.decl[0]} prelazi njima`}.`, ` A clean sweep also takes the other side’s melds, so ${lost ? `their ${r.decl[1]} goes to us` : `our ${r.decl[0]} goes to them`}.`) : ""}</p>
 ${tally(r, lost)}`;
   else h = `<h1>Belot! ${won}</h1><p>${L("Svih osam karata iste boje odmah donosi pobjedu.", "All eight cards of one suit win at once.")}</p>`;
   if(over && !done) h += `<h2>${L("Meč: mi", "Match: us")} ${a}, ${L("vi", "them")} ${b}</h2><p>${a === b && a > 1 ? L("Neriješeno je, pa meč dobiva tko povede za dvije partije.", "It is a tie, so the match goes to whoever leads by two games.") : a + b > 4 ? L(`${a > b ? "Nama" : "Njima"} za meč treba još jedna dobivena partija.`, `${a > b ? "We" : "They"} need one more game to win the match.`) : L("Meč je do tri dobivene partije.", "The match is played to three games won.")}</p>`;
