@@ -61,7 +61,7 @@ public class MainActivity extends Activity implements Hub.Events {
   private BluetoothAdapter bt;
   private final Hub hub = new Hub(this);
   private BluetoothServerSocket server;
-  private volatile BluetoothSocket joining;
+  private final Dial dial = new Dial(600);
   private int job = 0;                 // što se nastavlja nakon dopuštenja i uključivanja Bluetootha
   private String target = "";
   private boolean listening = false;
@@ -300,27 +300,16 @@ public class MainActivity extends Activity implements Hub.Events {
     bt.cancelDiscovery();                             // traženje usporava i ruši spajanje
     hub.dropAll();
     final BluetoothDevice d = bt.getRemoteDevice(target);
-    Thread t = new Thread("bela-spaja"){ @Override public void run(){
-      for(int i = 0; i < 2; i++){
-        BluetoothSocket s = null;
-        try{
-          s = d.createInsecureRfcommSocketToServiceRecord(TABLE); joining = s; s.connect();
-          if(joining != s){ s.close(); return; }       // u međuvremenu je odustao
-          joining = null; attach(s); return;
-        }catch(IOException e){
-          if(s != null) try{ s.close(); }catch(IOException x){ /* svejedno */ }
-          if(joining != s) return;
-          try{ Thread.sleep(600); }catch(InterruptedException x){ return; }
-        }
-      }
-      joining = null; emit("fail", 0, "join");
-    } };
-    t.setDaemon(true); t.start();
+    dial.start(new Dial.Line<BluetoothSocket>(){
+      @Override public BluetoothSocket make() throws IOException { return d.createInsecureRfcommSocketToServiceRecord(TABLE); }
+      @Override public void connect(BluetoothSocket s) throws IOException { s.connect(); }
+      @Override public void done(BluetoothSocket s) throws IOException { attach(s); }
+      @Override public void failed(){ emit("fail", 0, "join"); }
+    });
   }
 
   private void stopAll(){
-    BluetoothSocket j = joining; joining = null;
-    if(j != null) try{ j.close(); }catch(IOException e){ /* svejedno */ }
+    dial.cancel();
     if(server != null){ try{ server.close(); }catch(IOException e){ /* svejedno */ } server = null; }
     if(listening){ unregisterReceiver(found); listening = false; try{ bt.cancelDiscovery(); }catch(SecurityException e){ /* dopuštenje oduzeto */ } }
     hub.dropAll();

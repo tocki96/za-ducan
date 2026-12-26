@@ -1,6 +1,6 @@
 /* Prikaz i tijek igre. Pravila su u engine.js, slike karata u cards.js. */
 {
-const VERSION = "2.7";                          // isti broj je u index.html, sw.js, verzija.json i AndroidManifest.xml (provjerava test.js)
+const VERSION = "2.8";                          // isti broj je u index.html, sw.js, verzija.json i AndroidManifest.xml (provjerava test.js)
 const $ = id => document.getElementById(id), B = Bela, KEY = "bela-igra-1", NETKEY = "bela-mreza-1", OPT = "bela-postavke-1";
 const load = k => { try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } };
 const store = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };

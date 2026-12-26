@@ -100,6 +100,7 @@ ${size(kind) < 3 ? "" : `<p>${n ? "Za zamjenu mjesta dodirni dva mjesta." : "Pra
 
 /* Događaji iz aplikacije. */
 self.btEvent = (type, id, data) => {
+  if(type === "open" && !net() && Net.role !== "host" && view !== "join") return bt().drop(id);      // spojilo se tek nakon što je igrač odustao
   if(!view) return;
   if(type === "net"){ up = data === "up"; if(["wait", "join", "hush"].includes(view)) draw(); else if(view === "play" && !up && Net.role === "host") G.toast("Nema veze s internetom. Spajam se ponovno…"); return; }
   if(type === "quiet"){ if(Net.role === "guest" && (view === "play" || view === "in")){ was = view; view = "hush"; draw(); } return; }
