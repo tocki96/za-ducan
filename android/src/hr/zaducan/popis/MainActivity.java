@@ -4,6 +4,7 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.net.Uri;
@@ -21,15 +22,28 @@ import android.webkit.WebViewClient;
 import org.json.JSONObject;
 
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.util.ArrayList;
 import java.util.Locale;
+import java.util.regex.Pattern;
 
 /** Popis iz mape assets (www/), na adresi https://za-ducan.local/. Stranica Android vidi kao window.ZaDucan. */
 @SuppressLint("SetJavaScriptEnabled")
 public class MainActivity extends Activity {
   private static final String HOST = "za-ducan.local";
   private static final int SPEAK = 1;
+  /** Odavde se uzimaju apk.json (broj zadnje verzije) i za-ducan.apk. */
+  private static final String UPD = "https://tocki96.github.io/za-ducan/";
+  private static final Pattern LIST = Pattern.compile("[zj][A-Za-z0-9_-]{2,6000}");
+  private long lastCheck = 0;
+  private volatile boolean downloading = false;
 
   private WebView web;
   private TextToSpeech tts;
@@ -52,7 +66,7 @@ public class MainActivity extends Activity {
       }
     });
     setContentView(web);
-    web.loadUrl("https://" + HOST + "/index.html");            // popis je u localStorage, pa ga stranica sama vrati
+    web.loadUrl(page(getIntent()));            // popis je u localStorage, pa ga stranica sama vrati
     tts = new TextToSpeech(this, new TextToSpeech.OnInitListener(){
       @Override public void onInit(int s){
         if(s != TextToSpeech.SUCCESS){ ttsState = -1; return; }
@@ -61,6 +75,24 @@ public class MainActivity extends Activity {
         tts.setSpeechRate(0.85f);
       }
     });
+  }
+
+  /** Primljeni popis: zaducan://import?p=… (gumb na web stranici) ili …/za-ducan/#p=… */
+  private String page(Intent i){
+    Uri u = i == null ? null : i.getData();
+    String p = u == null ? null : "zaducan".equals(u.getScheme()) ? u.getQueryParameter("p")
+      : u.getFragment() != null && u.getFragment().startsWith("p=") ? u.getFragment().substring(2) : null;
+    return "https://" + HOST + "/index.html" + (p != null && LIST.matcher(p).matches() ? "#p=" + p : "");
+  }
+  @Override protected void onNewIntent(Intent i){
+    super.onNewIntent(i); setIntent(i);
+    String url = page(i);
+    if(url.contains("#p=")) web.loadUrl(url);       // ista stranica, mijenja se samo #, pa popis ostaje
+  }
+
+  @Override protected void onResume(){
+    super.onResume();
+    if(lastCheck != 0 && System.currentTimeMillis() - lastCheck > 6 * 3600_000L) checkUpdate();   // ako dugo stoji otvorena
   }
 
   /** Veličina slova prati postavku mobitela; stranica to izmjeri i složi da sve stane. */
@@ -123,11 +155,66 @@ public class MainActivity extends Activity {
     if(r != null && !r.isEmpty()) web.evaluateJavascript("window.zdHeard && zdHeard(" + JSONObject.quote(r.get(0)) + ")", null);
   }
 
+  /* ---------- nova verzija: apk.json → gumb na stranici → preuzimanje → Androidov prozor "Ažuriraj" ---------- */
+  private int versionCode(){
+    try{ return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode; }catch(PackageManager.NameNotFoundException e){ return 0; }
+  }
+  private void js(final String code){ runOnUiThread(new Runnable(){ @Override public void run(){ if(!isDestroyed()) web.evaluateJavascript(code, null); } }); }
+  private void state(String msg, boolean busy){ js("window.zdUpdateState && zdUpdateState(" + JSONObject.quote(msg) + "," + busy + ")"); }
+  private static HttpURLConnection get(String url) throws IOException {
+    HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+    c.setConnectTimeout(10000); c.setReadTimeout(20000); c.setUseCaches(false);
+    if(c.getResponseCode() != 200){ c.disconnect(); throw new IOException("HTTP " + c.getResponseCode()); }
+    return c;
+  }
+  private void checkUpdate(){
+    lastCheck = System.currentTimeMillis();
+    new Thread("provjera-verzije"){ @Override public void run(){
+      try{
+        HttpURLConnection c = get(UPD + "apk.json?t=" + System.currentTimeMillis());
+        ByteArrayOutputStream b = new ByteArrayOutputStream();
+        try(InputStream in = c.getInputStream()){ byte[] buf = new byte[4096]; for(int n; (n = in.read(buf)) > 0 && b.size() < 65536;) b.write(buf, 0, n); }
+        JSONObject j = new JSONObject(b.toString("UTF-8"));
+        if(j.optInt("v") > versionCode()) js("window.zdUpdate && zdUpdate(" + j.toString() + ")");
+      }catch(Exception e){ /* nema interneta: probat će se kod idućeg otvaranja */ }
+    } }.start();
+  }
+  private void update(){
+    if(downloading) return;
+    downloading = true;
+    new Thread("preuzimanje"){ @Override public void run(){
+      File part = new File(getCacheDir(), "upd.part"), apk = Apk.file(MainActivity.this);
+      try{
+        state("Preuzimam novu verziju…", true);
+        HttpURLConnection c = get(UPD + "za-ducan.apk?t=" + System.currentTimeMillis());
+        long total = c.getContentLength(), got = 0; int shown = -1;
+        try(InputStream in = c.getInputStream(); OutputStream out = new FileOutputStream(part)){
+          byte[] buf = new byte[16384];
+          for(int n; (n = in.read(buf)) > 0;){
+            out.write(buf, 0, n); got += n;
+            int pct = total > 0 ? (int)(got * 100 / total) : -1;
+            if(pct / 10 != shown / 10){ shown = pct; state("Preuzimam novu verziju… " + pct + " %", true); }
+          }
+        }
+        PackageInfo pi = getPackageManager().getPackageArchiveInfo(part.getPath(), 0);
+        if(pi == null || !getPackageName().equals(pi.packageName) || pi.versionCode <= versionCode()) throw new IOException("nije nova verzija");
+        if(!part.renameTo(apk)) throw new IOException("rename");
+        runOnUiThread(new Runnable(){ @Override public void run(){
+          state("Dodirni Ažuriraj u prozoru koji se otvorio.", false);
+          try{
+            startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(Apk.URI, Apk.TYPE).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
+          }catch(ActivityNotFoundException e){ state("Ovaj mobitel ne može instalirati aplikaciju.", false); }
+        } });
+      }catch(Exception e){
+        part.delete();
+        state("Preuzimanje nije uspjelo. Provjeri internet pa dodirni ovdje ponovno.", false);
+      }finally{ downloading = false; }
+    } }.start();
+  }
+
   /* ---------- pozivi sa stranice ---------- */
   private final class Bridge {
-    @JavascriptInterface public int version(){
-      try{ return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode; }catch(PackageManager.NameNotFoundException e){ return 0; }
-    }
+    @JavascriptInterface public int version(){ return versionCode(); }
     @JavascriptInterface public boolean has(String pkg){ return getPackageManager().getLaunchIntentForPackage(pkg) != null; }
     @JavascriptInterface public boolean speak(String text){
       if(ttsState < 0) return false;
@@ -137,6 +224,13 @@ public class MainActivity extends Activity {
     @JavascriptInterface public void keepOn(final boolean on){ runOnUiThread(new Runnable(){ @Override public void run(){
       if(on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
       else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    } }); }
+    @JavascriptInterface public void checkUpdate(){ MainActivity.this.checkUpdate(); }
+    @JavascriptInterface public void update(){ MainActivity.this.update(); }
+    /** Poslati popis: Androidov izbornik (WhatsApp, Viber, Gmail, SMS…). */
+    @JavascriptInterface public void share(final String title, final String text){ runOnUiThread(new Runnable(){ @Override public void run(){
+      Intent s = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text).putExtra(Intent.EXTRA_SUBJECT, title);
+      startActivity(Intent.createChooser(s, "Pošalji popis"));
     } }); }
     @JavascriptInterface public void listen(){ runOnUiThread(new Runnable(){ @Override public void run(){ MainActivity.this.listen(); } }); }
   }

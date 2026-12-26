@@ -1,0 +1,40 @@
+# Isprobava Android aplikaciju Za dućan u emulatoru (Android 14). Slike ekrana i zapisi idu u granu za-ducan-test-rezultati.
+name: Za dućan – Android test
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, "claude/za-ducan-*"]
+    paths: [android/**, index.html, .github/workflows/za-ducan-android.yml]
+permissions:
+  contents: write
+jobs:
+  emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Alati za slaganje
+        run: sudo apt-get update -q && sudo apt-get install -y -q aapt apksigner zipalign dalvik-exchange
+      - name: Probne verzije 3 i 4
+        run: android/test/slozi.sh
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: bash android/test/emulator.sh
+      - name: Rezultati u granu za-ducan-test-rezultati
+        if: always()
+        run: |
+          cd /tmp/zd-test/rez 2>/dev/null || exit 0
+          git init -q -b r && git add -A
+          git -c user.name=github-actions -c user.email=actions@github.com commit -qm "Rezultati za ${GITHUB_SHA::7} (${GITHUB_REF_NAME})"
+          git push -fq "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" r:za-ducan-test-rezultati

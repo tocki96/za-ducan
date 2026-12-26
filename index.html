@@ -135,7 +135,11 @@ h2{font-size:.78em;margin:1.3em 2px .2em}
 .shops{display:grid;grid-template-columns:repeat(auto-fill,minmax(7.5em,1fr));gap:.45em;margin-top:.5em}
 .shops a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:max(52px,3em);padding:.3em .5em;border:3px solid var(--line);border-radius:.6em;background:var(--bg);color:var(--ink);text-decoration:none;font-size:1.1em;overflow-wrap:anywhere}
 .shops a.mine{background:var(--ink);color:var(--bg)}
-a.allcat{display:flex;align-items:center;justify-content:center;text-align:center;min-height:max(52px,3em);margin-top:.6em;padding:.3em .6em;border:3px solid var(--line);border-radius:.6em;background:#ffd400;color:#000;text-decoration:none;font-size:1.1em}
+.allcat{display:flex;width:100%;align-items:center;justify-content:center;text-align:center;min-height:max(52px,3em);margin-top:.6em;padding:.3em .6em;border:3px solid var(--line);border-radius:.6em;background:#ffd400;color:#000;text-decoration:none;font-size:1.1em}
+#primSadrzaj{font-size:1.25em;margin:.3em 0 .6em}
+#primSadrzaj b{display:block;margin-top:.4em}
+#primSadrzaj div{font-weight:400}
+#primljeno .big{width:100%;min-height:max(52px,3em);font-size:1.15em;margin-top:.4em}
 .note{font-weight:400;font-size:max(13px,.5em);margin:1.2em 2px 0;color:var(--done)}
 
 #toast{position:fixed;left:.45em;right:.45em;top:50%;max-width:736px;margin:0 auto;background:#000;color:#fff;border:4px solid #ffd400;border-radius:.6em;padding:.6em .5em .6em .8em;display:flex;align-items:center;flex-wrap:wrap;gap:.5em;font-size:.82em;z-index:9;transform:translateY(-50%) scale(.96);opacity:0;visibility:hidden;transition:opacity .2s,transform .2s,visibility .2s;box-shadow:0 .3em 1.5em rgba(0,0,0,.5)}
@@ -165,7 +169,14 @@ a.allcat{display:flex;align-items:center;justify-content:center;text-align:cente
 </header>
 
 <main>
-<a id="novaVerzija" class="allcat" href="https://tocki96.github.io/za-ducan/za-ducan.apk" hidden>Nova verzija aplikacije. Dodirni za preuzimanje.</a>
+<button id="novaVerzija" class="allcat" type="button" hidden>Nova verzija aplikacije. Dodirni za ažuriranje.</button>
+<div id="primljeno" class="panel" hidden>
+ <h3 id="primNaslov">Primljen popis</h3>
+ <div id="primSadrzaj"></div>
+ <button class="big" type="button" id="primSpremi">Spremi kao novi popis</button>
+ <a class="allcat" id="primApp" hidden>Imam aplikaciju Za dućan: otvori u njoj</a>
+ <div class="line"><button class="sm" type="button" id="primOdustani">Odustani</button></div>
+</div>
  <div id="listsPanel" class="panel" hidden>
   <h3>Moji popisi</h3>
   <p>Svaki popis se sprema sam. Dodirni ime da ga otvoriš. „Kopiraj” napravi isti popis bez kvačica, npr. za tjednu kupovinu.</p>
@@ -205,6 +216,7 @@ a.allcat{display:flex;align-items:center;justify-content:center;text-align:cente
  <div class="chips" id="chips"></div>
 
  <div class="tools">
+  <button id="posalji" type="button">Pošalji popis</button>
   <button id="obrisi" type="button">Obriši kupljeno</button>
   <button id="ponovno" type="button">Kupi ponovno (makni kvačice)</button>
   <button id="citaj" type="button" hidden>Pročitaj popis naglas</button>
@@ -675,6 +687,7 @@ if(!SR && APP){
 
 /* tipka Natrag na Androidu: prvo zatvori otvoreni prozor, tek onda izađi */
 window.onBack = () => {
+  if(!$("primljeno").hidden){ closeIncoming(); return true; }
   if(!$("listsPanel").hidden){ showLists(false); return true; }
   if(!$("akcije").hidden){ showAkcije(false); return true; }
   if(!$("newStore").hidden){ closeStorePanel(); return true; }
@@ -682,9 +695,100 @@ window.onBack = () => {
   return false;
 };
 
-/* aplikacija: ima li novija verzija za preuzeti */
-if(APP) fetch("https://tocki96.github.io/za-ducan/apk.json", { cache: "no-store" })
-  .then(r => r.json()).then(j => { if(j.v > APP.version()) $("novaVerzija").hidden = false; }).catch(() => {});
+/* aplikacija: pri otvaranju Android pogleda apk.json; ako ima novija verzija, gumb je preuzme i otvori instalaciju */
+if(APP){
+  window.zdUpdate = j => {
+    const b = $("novaVerzija"); b.hidden = false; b.disabled = false;
+    b.textContent = `Nova verzija aplikacije${j.ime ? " " + j.ime : ""}${j.novo ? ": " + j.novo : ""}. Dodirni za ažuriranje.`;
+  };
+  window.zdUpdateState = (msg, busy) => { const b = $("novaVerzija"); b.hidden = false; b.textContent = msg; b.disabled = !!busy; };
+  $("novaVerzija").addEventListener("click", () => APP.update());
+  APP.checkUpdate();
+}
+
+/* ---------- slanje popisa: tekst za poruku + poveznica u kojoj je cijeli popis (bez poslužitelja) ---------- */
+const SITE = "https://tocki96.github.io/za-ducan/";
+const PKG = "hr.zaducan.popis";
+const b64u = {
+  enc: u8 => { let s = ""; for(const b of u8) s += String.fromCharCode(b); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); },
+  dec: t => Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0))
+};
+const squeeze = async (u8, S) => new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new S("deflate-raw"))).arrayBuffer());
+const openItems = () => curItems().filter(i => !i.done);
+async function packList(){
+  const its = openItems();
+  const used = [...new Set(its.map(i => validStore(i.store)).filter(Boolean))];
+  const raw = new TextEncoder().encode(JSON.stringify({ n: curList().name, s: used.map(storeName), i: its.map(i => [i.name, i.qty || 1, used.indexOf(validStore(i.store))]) }));
+  if(window.CompressionStream) try{ return "z" + b64u.enc(await squeeze(raw, CompressionStream)); }catch(e){}
+  return "j" + b64u.enc(raw);
+}
+async function unpackList(t){
+  const raw = b64u.dec(t.slice(1));
+  const d = JSON.parse(new TextDecoder().decode(t[0] === "z" ? await squeeze(raw, DecompressionStream) : raw));
+  const s = (Array.isArray(d.s) ? d.s : []).slice(0, 50).map(x => cap(String(x ?? "").trim()).slice(0, 40));
+  const i = (Array.isArray(d.i) ? d.i : []).slice(0, 300).map(x => Array.isArray(x) ? x : [])
+    .map(([n, q, k]) => ({ name: cap(String(n ?? "").replace(/\s+/g, " ").trim()).slice(0, 80), qty: Math.max(1, Math.min(99, parseInt(q) || 1)), store: Number.isInteger(k) && s[k] ? k : -1 }))
+    .filter(x => x.name);
+  return { name: cap(String(d.n ?? "").trim()).slice(0, 40) || "Primljen popis", stores: s, items: i };
+}
+const groupLines = (storeNames, its, fmt) => [...storeNames.map((n, k) => [n, its.filter(i => i.store === k)]), ["Bilo koji dućan", its.filter(i => i.store === -1)]]
+  .filter(([, l]) => l.length).map(([n, l]) => fmt(n, l));
+function listMessage(){
+  const its = openItems(), used = [...new Set(its.map(i => validStore(i.store)).filter(Boolean))];
+  const flat = its.map(i => ({ name: i.name, qty: i.qty || 1, store: used.indexOf(validStore(i.store)) }));
+  return `Za dućan: ${curList().name}\n\n` + groupLines(used.map(storeName), flat, (n, l) => n + ":\n" + l.map(i => "• " + i.name + (i.qty > 1 ? " × " + i.qty : "")).join("\n")).join("\n\n");
+}
+$("posalji").addEventListener("click", async () => {
+  if(!openItems().length) return toast("Popis je prazan. Nema što poslati.");
+  const text = listMessage() + "\n\nOtvori popis u aplikaciji Za dućan:\n" + SITE + "#p=" + await packList();
+  const title = "Popis za dućan: " + curList().name;
+  if(APP) return APP.share(title, text);
+  if(navigator.share) try{ await navigator.share({ title, text }); return; }catch(e){ if(e.name === "AbortError") return; }
+  try{ await navigator.clipboard.writeText(text); toast("Popis je kopiran. Zalijepi ga u poruku."); }catch(e){ toast("Ovaj preglednik ne može slati popis."); }
+});
+
+/* primanje: poveznica …/za-ducan/#p=… (u aplikaciji stiže kao zaducan://import?p=…) */
+let incoming = null;
+async function checkIncoming(){
+  const m = location.hash.match(/^#p=([zj][A-Za-z0-9_-]{2,6000})$/);
+  if(!m) return;
+  history.replaceState(null, "", location.pathname + location.search);
+  try{ incoming = await unpackList(m[1]); }catch(e){ incoming = null; return toast("Poveznica s popisom nije ispravna."); }
+  if(!incoming.items.length){ incoming = null; return toast("Primljeni popis je prazan."); }
+  $("primNaslov").textContent = "Primljen popis: " + incoming.name;
+  $("primSadrzaj").innerHTML = groupLines(incoming.stores, incoming.items, (n, l) => `<b>${esc(n)}</b>` + l.map(i => `<div>${esc(i.name)}${i.qty > 1 ? " × " + i.qty : ""}</div>`).join("")).join("");
+  const a = $("primApp");
+  a.hidden = !!APP || !/Android/i.test(navigator.userAgent);
+  a.href = `intent://import?p=${m[1]}#Intent;scheme=zaducan;package=${PKG};S.browser_fallback_url=${encodeURIComponent(SITE + "#p=" + m[1])};end`;
+  showLists(false); showAkcije(false);
+  $("primljeno").hidden = false; scrollTo({ top: 0 });
+}
+function closeIncoming(){ incoming = null; $("primljeno").hidden = true; }
+$("primOdustani").addEventListener("click", closeIncoming);
+$("primSpremi").addEventListener("click", () => {
+  const d = incoming; if(!d) return;
+  realize();
+  const taken = new Set(listsView().map(l => norm(l.name)));
+  let name = d.name;
+  for(let k = 1; taken.has(norm(name)); k++) name = `${d.name} (primljen${k > 1 ? " " + k : ""})`.slice(0, 50);
+  const l = { id: uid(), name, order: nextOrder() };
+  let order = stores.reduce((m, x) => Math.max(m, x.order ?? 0), 0);
+  const fresh = [];
+  const ids = d.stores.map(n => {
+    const ex = stores.find(s => norm(s.name) === norm(n)) || fresh.find(s => norm(s.name) === norm(n));
+    if(ex) return ex.id;
+    const s = { id: uid() + fresh.length, name: n, order: ++order }; fresh.push(s); return s.id;
+  });
+  const now = Date.now();
+  closeIncoming();
+  if(fresh.length) putStores(fresh);
+  putLists([l]);
+  putItems(d.items.map((x, k) => ({ id: uid() + k, name: x.name, qty: x.qty, done: false, store: x.store >= 0 ? ids[x.store] : ANY, list: l.id, t: now + k })));
+  openList(l.id);
+  toast(`Spremljeno: ${name}`);
+});
+addEventListener("hashchange", checkIncoming);
+checkIncoming();
 
 /* ---------- start ---------- */
 setSize(size);
