@@ -181,7 +181,7 @@ function sample(V, D, need, rnd){
     const strict = tries < 50, h = lists(n + 1), left = need.concat(out); let ok = true;
     const opts = c => D.known[c] >= 0 ? [D.known[c]] : left.map((_, p) => p).filter(p => need[p] || p === n ? left[p] && !(strict && p < n && D.no[p][c]) : false);
     for(const [c, o] of shuffle(free.slice(), rnd).map(c => [c, opts(c)]).sort((a, b) => a[1].length - b[1].length)){
-      let sum = 0; const w = o.map(p => { let x = left[p]; if(V.caller >= 0){ if(p === V.caller && suit(c) === V.trump) x *= 2; if(p === n && V.mode === "3") x *= suit(c) === V.trump ? .05 : rank(c) === 7 ? .1 : 1; } sum += x; return x; });
+      let sum = 0; const w = o.map(p => { let x = left[p]; if(V.caller >= 0){ if(p === V.caller && suit(c) === V.trump) x *= 2; if(D.dry && D.dry.some(d => d.p === p && d.s === suit(c) && rank(c) !== 7)) x *= .1; if(p === n && V.mode === "3") x *= suit(c) === V.trump ? .05 : rank(c) === 7 ? .1 : 1; } sum += x; return x; });
       if(!(sum > 0)){ ok = false; break; }
       let r = rnd() * sum, i = 0; while(i < w.length - 1 && (r -= w[i]) >= 0) i++;
       if(!left[o[i]]){ ok = false; break; }
@@ -199,13 +199,13 @@ function hidden(V, rnd){
 }
 const none = () => ({ no: Array.from({ length: 4 }, () => new Uint8Array(32)), seen: new Uint8Array(32), known: new Int8Array(32).fill(-1) });
 const clock = () => typeof performance !== "undefined" ? performance.now() : Date.now();
-const copy = a => a.map(x => x.slice());
+const copy = a => a.map(x => x.slice()), alone = p => p;
 
 function chooseCard(V, level = 3, ms = 250, rnd = Math.random){
   const t = V.trump, n = V.n, L = legal(V.hand, V.trick, t); if(L.length === 1) return L[0];
   const open = V.mode === "o", D = open ? null : B.deduce(V), gone = new Uint8Array(32), sum = L.map(() => 0), end = clock() + ms; let runs = 0;
   for(const tr of V.done.concat([V.trick])) for(const x of tr) gone[x.c] = 1;
-  if(D) for(const c of V.tossed) D.seen[c] = gone[c] = 1;
+  if(D){ for(const c of V.tossed) D.seen[c] = gone[c] = 1; D.dry = B.dry(V, alone); }
   const need = V.size.map((x, p) => p === V.me ? 0 : x);
   for(let i = 0; i < LEVEL[level].n && (i < 4 || clock() < end); i++){
     let h, down; if(open){ h = V.up.map(u => u.filter(c => c >= 0)); down = hidden(V, rnd); } else { h = sample(V, D, need, rnd); if(!h) break; h[V.me] = V.hand.slice(); }
@@ -220,6 +220,9 @@ function chooseCard(V, level = 3, ms = 250, rnd = Math.random){
   }
   let k = 0; const val = i => sum[i] - points(L[i], t) * 1e-3; for(let i = 1; i < L.length; i++) if(val(i) > val(k)) k = i;
   if(!open && !V.trick.length) for(const c of B.topRun(V)){ const a = L.indexOf(c); if(!V.done.length || val(a) >= val(k) - ACE * runs) return c; }      // niz do asa: as ide odmah
+  if(!open && !V.trick.length && (suit(L[k]) !== t || V.caller !== V.me)){       // kome je na mojeg asa pala desetka, nema više te boje: neka troši adut
+    const low = B.drain(V, D, alone).map(c => L.indexOf(c)).filter(a => a >= 0); if(low.length){ const a = low.reduce((x, y) => val(y) > val(x) ? y : x); if(val(a) >= val(k) - B.FORCE * runs) return L[a]; }
+  }
   return L[k];
 }
 /* Koje bih dvije karte odbacio: aduti i asevi ostaju, a nezaštićena desetka radije ide u moje bodove. */

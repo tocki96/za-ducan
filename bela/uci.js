@@ -39,6 +39,7 @@ function why(V, c, side){
   const top = [0, 1, 2, 3, 4, 5, 6, 7].every(r => { const x = B.suit(c) * 8 + r; return seen.has(x) || B.power(x, t) < B.power(c, t); });
   if(!V.trick.length){
     if(isT) return V.caller === V.me ? "Vuci adute: kad ih drugi potroše, više ti ne mogu sjeći." : V.caller === mate ? "Partner je zvao, pa mu podigraj adut." : "Adut je ovdje sigurniji od ostalih karata.";
+    if(B.drain(V, B.deduce(V), side).includes(c)) return "Protivniku je na asa pala desetka, pa te boje vjerojatno više nema. Igraj je opet, da mora potrošiti adut.";
     return top ? "To je najjača preostala karta te boje. Može je uzeti samo adut." : B.points(c, t) ? "Po procjeni ti ova karta sada najviše donosi." : "Počni malom kartom, a jake čuvaj.";
   }
   const b = B.best(V.trick, t), end = V.trick.length === n - 1, wins = x => B.best(V.trick.concat([{ p: V.me, c: x }]), t).c === x;

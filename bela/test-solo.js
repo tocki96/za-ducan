@@ -42,6 +42,12 @@ eq([[3, 0, 0], [3, 2, 0], [4, 2, 1], [2, 1, 0], [3, 1], [3, 2], [4, 2]].map(G.ma
   assert(V.every(v => v.hands.slice(1).flat().every(c => c === -1))); G.declare(S, true); assert([0, 1, 2].every(k => S.phase !== "declare" || G.seatView(S, k).decl.flat().length === 0));
   const O = G.newGame("o", 701, 0), v = G.seatView(O, 1); eq(v.up, [O.up[1], O.up[0]]); assert(v.down.flat().every(c => c === 99));
 }
+// na mojeg asa protivniku je pala desetka: vodim tu boju opet, manjom kartom
+for(const mode of ["3", "2"]){
+  const n = +mode, done = [cs(n > 2 ? "Z A,Z 10,Z 7" : "Z A,Z 10").map((c, p) => ({ p, c }))], h = cs("Z 9,Z Q,B 7,B 9,B D,Ž 8,Ž D,Ž 7,B 8"), z = () => Array(n).fill(0), pts = z(), won = z(); pts[0] = 21; won[0] = 1;
+  const V = { me: 0, mode, n, first: 0, must: false, hand: h, trump: 0, caller: 1, trick: [], done, pts, won, bela: -1, shown: [], decl: z(), tossed: [], size: Array(n).fill(9), moved: [], up: null, down: null };
+  const m = Array.from({ length: 20 }, (_, i) => G.chooseCard(V, i & 1 ? 1 : 2)).filter(c => c === C("Z 9")).length; assert(m > 14, `desetka na asu, ${mode}: ${m}/20`);
+}
 /* Potez ovisi samo o onome što igrač vidi: zamijenim skrivene karte pa mora ispasti isto. */
 const R = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 let swapped = 0;
