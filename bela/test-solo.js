@@ -5,6 +5,7 @@ const [n, only] = [+process.argv[2] || 20, process.argv[3]];
 
 // bodovanje: u troje zvač piše 0, a ostali samo svoje; u dvoje sve ide drugome; treba više od svih ostalih zajedno
 const f = (tr, toss, won, decl, bela, c, all) => { const r = G.settle(tr, toss, won, decl, bela, c, all); return [r.final, r.fell]; };
+eq(f([162, 0], [0, 0], [10, 0], [0, 270], [0, 0], 0, 10), [[522, 0], false]);       // tko nosi sve štihove, ne može pasti
 eq(f([70, 50, 32], [10, 0, 0], [4, 3, 3], [0, 0, 0], [0, 0, 0], 0, 10), [[0, 50, 32], true]);
 eq(f([72, 50, 30], [10, 0, 0], [4, 3, 3], [0, 0, 0], [0, 0, 0], 0, 10), [[82, 50, 30], false]);
 eq(f([71, 50, 31], [10, 0, 0], [4, 3, 3], [0, 0, 0], [0, 0, 0], 0, 10), [[0, 50, 31], true]);                 // 81 : 81 je pad
@@ -33,6 +34,20 @@ eq([[3, 0, 0], [3, 2, 0], [4, 2, 1], [2, 1, 0], [3, 1], [3, 2], [4, 2]].map(G.ma
 {
   const S = G.newGame("o", 701, 1), a = cs("H K,H 7,B 7,B 8,Z 7,Z 8,Ž 7,Ž 8"); Object.assign(S, { trump: 0, caller: 0, phase: "play", turn: 0 }); S.hands[0] = a.concat(C("H Q")); assert(G.isBela(S, C("H K"))); S.hands[0] = a; assert(!G.isBela(S, C("H K")));
 }
+// pogled s drugog mobitela: svatko je sam sebi 0, tuđe karte i odbačeno ne piše, a zvanja tek kad se zna čije vrijedi
+{
+  const S = G.newGame("3", 701, 0); eq([S.turn, G.allowed(S, 1, { k: "bid", t: -1 }), G.allowed(S, 2, { k: "bid", t: 1 }), G.allowed(S, 1, { k: "bid", t: 1 })], [1, false, false, true]); G.bid(S, 1); const h = S.hands[1];
+  for(const cs of [[h[0]], [h[0], h[0]], [h[0], S.hands[2][0]], "ab", null]) assert(!G.allowed(S, 1, { k: "toss", cs })); assert(!G.allowed(S, 0, { k: "toss", cs: S.hands[0].slice(0, 2) }) && G.allowed(S, 1, { k: "toss", cs: h.slice(0, 2) }));
+  G.toss(S, h.slice(0, 2)); const V = [0, 1, 2].map(k => G.seatView(S, k)); eq(V.map(v => v.caller), [1, 0, 2]); eq(V.map(v => v.dealer), [0, 2, 1]); eq(V.map(v => v.tossed.length), [0, 2, 0]); eq(V.map(v => v.hands[0]), S.hands);
+  assert(V.every(v => v.hands.slice(1).flat().every(c => c === -1))); G.declare(S, true); assert([0, 1, 2].every(k => S.phase !== "declare" || G.seatView(S, k).decl.flat().length === 0));
+  const O = G.newGame("o", 701, 0), v = G.seatView(O, 1); eq(v.up, [O.up[1], O.up[0]]); assert(v.down.flat().every(c => c === 99));
+}
+// na mojeg asa protivniku je pala desetka: vodim tu boju opet, manjom kartom
+for(const mode of ["3", "2"]){
+  const n = +mode, done = [cs(n > 2 ? "Z A,Z 10,Z 7" : "Z A,Z 10").map((c, p) => ({ p, c }))], h = cs("Z 9,Z Q,B 7,B 9,B D,Ž 8,Ž D,Ž 7,B 8"), z = () => Array(n).fill(0), pts = z(), won = z(); pts[0] = 21; won[0] = 1;
+  const V = { me: 0, mode, n, first: 0, must: false, hand: h, trump: 0, caller: 1, trick: [], done, pts, won, bela: -1, shown: [], decl: z(), tossed: [], size: Array(n).fill(9), moved: [], up: null, down: null };
+  const m = Array.from({ length: 20 }, (_, i) => G.chooseCard(V, i & 1 ? 1 : 2)).filter(c => c === C("Z 9")).length; assert(m > 14, `desetka na asu, ${mode}: ${m}/20`);
+}
 /* Potez ovisi samo o onome što igrač vidi: zamijenim skrivene karte pa mora ispasti isto. */
 const R = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 let swapped = 0;
@@ -44,7 +59,7 @@ function blind(S, p, seed){
     const seen = new Set(S.hands[p].concat(p === S.caller ? S.tossed : [], S.done.flat().map(x => x.c), S.trick.map(x => x.c))), pool = B.shuffle([...Array(32).keys()].filter(c => !seen.has(c)));
     if(S.phase === "play" && S.declW >= 0) return; for(const x of q) X.hands[x] = X.hands[x].map(() => pool.pop()); X.talon = X.talon.map(t => t.map(() => pool.pop())); if(p !== S.caller) X.tossed = X.tossed.map(() => pool.pop());
   }
-  swapped++; eq(same(X), same(S));
+  swapped++; eq(same(X), same(S)); eq(JSON.stringify(G.seatView(X, p)), JSON.stringify(G.seatView(S, p)));      // ni na drugi mobitel ne odlazi ništa što taj igrač ne smije vidjeti
 }
 const LV = Object.keys(B.LEVEL).map(Number), out = [];
 for(const mode of only ? [only] : Object.keys(G.MODE)){

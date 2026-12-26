@@ -137,6 +137,7 @@ a.big{display:grid;place-items:center}
 .tricks figure{margin:0;text-align:center;font-size:14px}.tricks figcaption{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tricks .w img{outline:3px solid var(--gold);border-radius:6%/4%}.tricks .w{color:var(--gold)}
 .via,dialog .gap{margin-top:12px}.code{font-weight:800;letter-spacing:.14em;text-transform:uppercase}b.code{font-size:26px;color:var(--gold);white-space:nowrap;user-select:text;-webkit-user-select:text}
 .seats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.kd{margin:12px 0 10px}.kd button{padding:0 4px}.kd .off{opacity:.45}
 .seats button,.seats div{background:#ffffff1a;min-height:56px;padding:6px 14px;border-radius:14px;text-align:left;font-size:18px;font-weight:800;overflow:hidden;text-overflow:ellipsis}
 .seats small{display:block;font-size:14px;font-weight:600;color:var(--soft)}.seats .sel{outline:3px solid var(--gold)}
 input{font:inherit;font-size:18px;color:#fff;background:var(--deep);border:0;border-radius:12px;width:100%;min-height:46px;padding:0 14px;user-select:text;-webkit-user-select:text}
@@ -171,7 +172,7 @@ dialog p a{color:var(--gold)}
  #plane::before{inset:26px 12px 8px;border-radius:120px}
  .p1,.p3{top:max(23%,76px)}.s1,.s3{top:calc(max(23%,76px) + 34px)}.card,.sign{top:62%}.say{max-width:calc(46*var(--vw))}
  .mo{--ow:min(calc((100*var(--vw) - 40px)/4),calc(10.5*var(--vh)));--oh:calc(var(--ow)*var(--r)*1.5)}#app.mo{--tw:calc(min(calc(20*var(--vw)),calc(9.6*var(--vh)))*var(--z))}
- .ls.w{grid-template-columns:repeat(4,minmax(0,60px));gap:5px 10px}.opp{grid-template-columns:repeat(4,var(--ow));row-gap:0}.opp :nth-child(n+5){margin-top:calc(var(--ow)*var(--r)*-.5)}.mo .card,.mo .sign{top:75%}.mo .p2 .av{display:none}.mo .p2{padding:6px 14px}
+ .kd{display:grid;grid-template-columns:1fr 1fr}.ls.w{grid-template-columns:repeat(4,minmax(0,60px));gap:5px 10px}.opp{grid-template-columns:repeat(4,var(--ow));row-gap:0}.opp :nth-child(n+5){margin-top:calc(var(--ow)*var(--r)*-.5)}.mo .card,.mo .sign{top:75%}.mo .p2 .av{display:none}.mo .p2{padding:6px 14px}
  .mo #act.bid #btn button{flex:1 1 21%;padding:5px 2px;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center}.mo #act.bid #btn .main{flex-basis:90%}
  #hand{flex-wrap:wrap;align-content:flex-end;gap:0 6px}#hand .br{display:block;flex-basis:100%;height:0}#hand .r2{margin-top:calc(var(--cw)*(.86 - var(--r)))}
  #btn{flex-wrap:wrap}#btn button{flex:1 1 40%}#act.ask{width:calc(calc(100*var(--vw)) - 16px)}
@@ -196,12 +197,12 @@ dialog p a{color:var(--gold)}
 <div id="set" class="scr" hidden></div>
 <dialog id="dlg"></dialog>
 <!-- ?v= je broj verzije: stara spremljena kopija igre tako nikad ne podmetne stari kod novoj stranici -->
-<script src="engine.js?v=2.6"></script>
-<script src="solo.js?v=2.6"></script>
-<script src="cards.js?v=2.6"></script>
-<script src="inet.js?v=2.6"></script>
-<script src="net.js?v=2.6"></script>
-<script src="uci.js?v=2.6"></script>
-<script src="game.js?v=2.6"></script>
+<script src="engine.js?v=2.7"></script>
+<script src="solo.js?v=2.7"></script>
+<script src="cards.js?v=2.7"></script>
+<script src="inet.js?v=2.7"></script>
+<script src="net.js?v=2.7"></script>
+<script src="uci.js?v=2.7"></script>
+<script src="game.js?v=2.7"></script>
 </body>
 </html>
