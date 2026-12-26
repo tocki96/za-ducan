@@ -185,7 +185,7 @@ function gain(h, used, c){
   return v + (FOUR[rank(c)] && [0, 8, 16, 24].every(x => h.includes(x + rank(c))) ? FOUR[rank(c)] : 0);
 }
 /* Odigra dijeljenje do kraja brzim pravilom i vrati koliko je igrač me bolji od prosjeka ostalih. W: h, down (samo otvorena), up, trick, turn, pts, won, gone. */
-function rollout(V, W, t, caller, dp, bp, tossed, rnd){
+function rollout(V, W, t, caller, dp, bp, tossed, rnd, tally){
   const { n, me, mode } = V, all = MODE[mode].tricks, open = mode === "o", used = open ? W.used.slice() : null; if(open){ dp = dp.slice(); bp = bp.slice(); } let { trick, turn } = W, done = W.won.reduce((a, b) => a + b, 0), moved = W.moved || [];
   while(done < all){
     while(trick.length < n){
@@ -200,7 +200,7 @@ function rollout(V, W, t, caller, dp, bp, tossed, rnd){
     for(const { p, i } of moved){ const c = W.down[p][i]; if(c >= 0){ W.up[p][i] = c; W.down[p][i] = -1; W.h[p].push(c); dp[p] += gain(W.h[p], used, c); if(suit(c) === t && (rank(c) === 5 || rank(c) === 6) && W.h[p].includes(t * 8 + 11 - rank(c))) bp[p] = 20; } }
     W.won[turn]++; done++; trick = []; moved = []; if(done === all) W.pts[turn] += 10;
   }
-  const f = settle(W.pts, tossed, W.won, dp, bp, caller, all).final; return f[me] * (1 + 1 / (n - 1)) - f.reduce((a, b) => a + b, 0) / (n - 1);
+  const r = settle(W.pts, tossed, W.won, dp, bp, caller, all), f = r.final; if(tally && r.fell) tally.fell++; return f[me] * (1 + 1 / (n - 1)) - f.reduce((a, b) => a + b, 0) / (n - 1);
 }
 /* Nasumična, ali moguća podjela karata koje ne vidim. need: koliko koji igrač treba; ostatak ne igra ili ga je odbacio zvač. */
 function sample(V, D, need, rnd){
@@ -231,10 +231,14 @@ const clock = () => typeof performance !== "undefined" ? performance.now() : Dat
 const copy = a => a.map(x => x.slice()), alone = p => p;
 
 function chooseCard(V, level = 3, ms = 250, rnd = Math.random){
-  const t = V.trump, n = V.n, L = legal(V.hand, V.trick, t); if(L.length === 1) return L[0];
-  const open = V.mode === "o", D = open ? null : B.deduce(V), gone = new Uint8Array(32), sum = L.map(() => 0), end = clock() + ms; let runs = 0;
+  const t = V.trump, n = V.n, open = V.mode === "o", D = open ? null : B.deduce(V), gone = new Uint8Array(32), foe = !open && !V.trick.length && V.me !== V.caller; let L = legal(V.hand, V.trick, t);
   for(const tr of V.done.concat([V.trick])) for(const x of tr) gone[x.c] = 1;
+  const boss = c => { for(let x = t * 8; x < t * 8 + 8; x++) if(!gone[x] && !V.hand.includes(x) && power(x, t) > power(c, t)) return false; return true; };
+  if(foe) L = B.foeLead(V, L, D, boss);                 // zvaču ne podigravam adut, isto pravilo kao u četvero; u otvorenoj se karte vide, pa odlučuje procjena
+  if(!open) L = B.cutLow(V, L, p => V.me === V.caller || p === V.caller);      // u troje suigraču protiv zvača smijem dati bodove
+  if(L.length === 1) return L[0];
   if(D){ for(const c of V.tossed) D.seen[c] = gone[c] = 1; D.dry = B.dry(V, alone); }
+  const sum = L.map(() => 0), tally = L.map(() => ({ fell: 0 })), end = clock() + ms; let runs = 0;
   const need = V.size.map((x, p) => p === V.me ? 0 : x), decl = V.decl.slice(), used = new Uint8Array(32);
   if(open) V.up.forEach((u, p) => { const x = fresh(u.filter(c => c >= 0), V.called[p]); decl[p] += Math.min(300, total(x)); for(const c of inRun(V.called[p].concat(x))) used[c] = 1; });      // i ono što se vidi, a još nije zvano
   for(let i = 0; i < LEVEL[level].n && (i < 4 || clock() < end); i++){
@@ -245,10 +249,11 @@ function chooseCard(V, level = 3, ms = 250, rnd = Math.random){
       const W = { h: copy(h), trick: V.trick.concat([{ p: V.me, c }]), turn: (V.me + 1) % n, pts: V.pts.slice(), won: V.won.slice(), gone: gone.slice() };
       W.h[V.me].splice(W.h[V.me].indexOf(c), 1); W.gone[c] = 1;
       if(open){ W.used = used; W.up = copy(V.up); W.down = copy(down); const i = V.up[V.me].indexOf(c); W.up[V.me][i] = -1; W.moved = V.moved.concat({ p: V.me, i }); }
-      sum[k] += rollout(V, W, t, V.caller, decl, bp, tossed, rnd);
+      sum[k] += rollout(V, W, t, V.caller, decl, bp, tossed, rnd, tally[k]);
     });
   }
   let k = 0; const val = i => sum[i] - points(L[i], t) * 1e-3; for(let i = 1; i < L.length; i++) if(val(i) > val(k)) k = i;
+  if(foe && suit(L[k]) === t){ const ok = B.foeLead(V, L, D, boss, tally[k].fell > runs / 2); if(!ok.includes(L[k])) k = L.map((_, i) => i).filter(i => ok.includes(L[i])).reduce((a, b) => val(b) > val(a) ? b : a); }
   if(!open && !V.trick.length) for(const c of B.topRun(V)){ const a = L.indexOf(c); if(!V.done.length || val(a) >= val(k) - ACE * runs) return c; }      // niz do asa: as ide odmah
   if(!open && !V.trick.length && (suit(L[k]) !== t || V.caller !== V.me)){       // kome je na mojeg asa pala desetka, nema više te boje: neka troši adut
     const low = B.drain(V, D, alone).map(c => L.indexOf(c)).filter(a => a >= 0); if(low.length){ const a = low.reduce((x, y) => val(y) > val(x) ? y : x); if(val(a) >= val(k) - B.FORCE * runs) return L[a]; }
