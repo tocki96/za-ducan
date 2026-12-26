@@ -66,6 +66,9 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linejoin:round;strok
 .dl{position:absolute;right:12px;top:calc(100% - 3px);display:flex;align-items:center;gap:5px;background:#fff;color:var(--deep);border-radius:8px;padding:1px 7px;font:800 13px/1.3 Nunito,sans-serif}
 .p0 .dl{top:auto;bottom:calc(100% - 3px)}.p2 .dl{top:50%;right:auto;left:calc(100% - 8px);transform:translateY(-50%)}
 .dl span{display:flex}.dl i{width:10px;height:14px;border-color:#fff}.dl i:last-child{margin-right:0}
+/* koliko je sekundi ostalo za potez, samo u igri preko interneta */
+.cd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 6px;border-radius:15px;background:var(--gold);color:var(--deep);font:800 18px/1 Nunito,sans-serif}.cd.low{background:#d8402c;color:#fff}
+.pl .cd{position:absolute;left:4px;top:50%;transform:translateY(-50%);width:36px;height:36px;padding:0;border-radius:50%}.p1 .cd,.p3 .cd{left:50%;top:-17px;transform:translate(-50%,-50%)}#msg .cd{margin-right:8px;vertical-align:middle}
 .card{position:absolute;left:50%;top:59%;width:var(--tw);margin:calc(var(--tw)*var(--r)*-.5) 0 0 calc(var(--tw)*-.5);filter:drop-shadow(0 2px 2px #0006)}
 .t0{transform:translateY(27%)}.t2{transform:translateY(-27%)}.t1{transform:translate(104%,0)}.t3{transform:translate(-104%,0)}
 @keyframes in0{from{transform:translateY(170%)}}@keyframes in2{from{transform:translateY(-150%)}}@keyframes in1{from{transform:translate(260%,0)}}@keyframes in3{from{transform:translate(-260%,0)}}
@@ -175,6 +178,7 @@ dialog p a{color:var(--gold)}
  #plane::before{inset:26px 12px 8px;border-radius:120px}
  .p1,.p3{top:max(23%,76px)}.s1,.s3{top:calc(max(23%,76px) + 34px)}.card,.sign{top:62%}.say{max-width:calc(46*var(--vw))}
  .mo{--ow:min(calc((100*var(--vw) - 40px)/4),calc(10.5*var(--vh)));--oh:calc(var(--ow)*var(--r)*1.5)}#app.mo{--tw:calc(min(calc(20*var(--vw)),calc(9.6*var(--vh)))*var(--z))}
+ .mo .p2 .cd{left:calc(100% + 8px)}.mo .p2 .dl~.cd{left:calc(100% + 96px)}
  .kd{display:grid;grid-template-columns:1fr 1fr}.ls.w{grid-template-columns:repeat(4,minmax(0,60px));gap:5px 10px}.opp{grid-template-columns:repeat(4,var(--ow));row-gap:0}.opp :nth-child(n+5){margin-top:calc(var(--ow)*var(--r)*-.5)}.mo .card,.mo .sign{top:75%}.mo .p2 .av{display:none}.mo .p2{padding:6px 14px}
  .mo #act.bid #btn button{flex:1 1 21%;padding:5px 2px;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center}.mo #act.bid #btn .main{flex-basis:90%}
  #hand{flex-wrap:wrap;align-content:flex-end;gap:0 6px}#hand .br{display:block;flex-basis:100%;height:0}#hand .r2{margin-top:calc(var(--cw)*(.86 - var(--r)))}
@@ -184,7 +188,10 @@ dialog p a{color:var(--gold)}
  .rc{padding:8px 11px 11px}.rc h2 b{font-size:27px}.scr{background:radial-gradient(circle at 50% 28%,#2a9a62 0,var(--felt) 24%,var(--bg) 60%) border-box}
 }
 /* mali uspravni zaslon i uključeni savjeti: boje idu u jedan red, da okvir ne prekrije gumbe iznad stola */
+@media(max-height:430px) and (orientation:landscape){#act.bid:has(.tp){left:calc(50% + 66px);max-width:calc(calc(100*var(--vw)) - 324px)}#act.bid:has(.tp) #btn{gap:6px}#act.bid:has(.tp) #btn button{padding:4px 9px;font-size:16px}}      /* uz savjet je okvir viši: neka stane desno od rezultata */
+@media(max-width:760px) and (max-height:430px) and (orientation:landscape){#act.bid:has(.tp){max-width:calc(calc(100*var(--vw)) - 278px);padding:8px 8px 10px}#act.bid:has(.tp) #btn{gap:4px}#act.bid:has(.tp) #btn button{padding:4px 7px;font-size:15px}}
 @media(max-height:700px) and (orientation:portrait){#act.bid:has(.tp){padding:8px 10px 10px}#act.bid:has(.tp) #btn{gap:6px}#act.bid:has(.tp) #btn button{flex:1 1 21%;min-height:46px;padding:3px 2px;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center}#act.bid:has(.tp) #btn .main{flex-basis:90%;font-size:17px}#act.bid .tp{font-size:15px;margin-top:3px}}
+@media(max-height:600px) and (orientation:portrait){#act.bid:has(.cd){padding:8px 10px 10px}#act.bid:has(.cd) #btn{gap:6px}#act.bid:has(.cd) #btn button{flex:1 1 21%;min-height:46px;padding:3px 2px;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center}#act.bid:has(.cd) #btn .main{flex-basis:90%;font-size:17px}}
 @media(max-width:380px) and (orientation:portrait){.so th,.so td{padding-left:2px;padding-right:2px}.so{font-size:15px}#side{grid-template-columns:206px minmax(0,1fr)}#score{padding:6px 10px 10px}#tr{padding:6px 9px;gap:7px;font-size:15px}#tr .ic{width:22px;height:22px}#act:not(.ask){padding:7px 9px}#msg{font-size:15px}}
 @media(max-width:345px) and (orientation:portrait){#side{grid-template-columns:190px minmax(0,1fr)}#score{padding:6px 8px 10px}#tr{padding:6px 7px;gap:5px;font-size:14px}#tr .ic{width:18px;height:18px}#act:not(.ask){padding:6px 7px}#msg{font-size:14px}}
 @media(max-height:700px) and (orientation:portrait){#home{gap:12px}.hero{--h:calc(15*var(--vw))}.hero h1{font-size:64px}#nav{gap:8px}.mo{--ow:min(calc((100*var(--vw) - 40px)/4),calc(8*var(--vh)))}.mo #act.bid{padding:8px 10px 10px}.mo #act.bid #btn{gap:6px}.mo #tip{font-size:14px;padding:5px 10px}.mo #act.bid #btn button,.mo #act.bid #btn .main{flex:1 1 0;font-size:13px;min-width:0}#app{--tw:calc(min(calc(25*var(--vw)),calc(12*var(--vh)))*var(--z))}.p1 .av,.p3 .av{display:none}.p1,.p3{padding:5px 12px;border-radius:14px}.card,.sign{top:66%}}
@@ -204,13 +211,13 @@ dialog p a{color:var(--gold)}
 <div id="set" class="scr" hidden></div>
 <dialog id="dlg"></dialog>
 <!-- ?v= je broj verzije: stara spremljena kopija igre tako nikad ne podmetne stari kod novoj stranici -->
-<script src="engine.js?v=3.4"></script>
-<script src="solo.js?v=3.4"></script>
-<script src="cards.js?v=3.4"></script>
-<script src="inet.js?v=3.4"></script>
-<script src="tekst.js?v=3.4"></script>
-<script src="net.js?v=3.4"></script>
-<script src="uci.js?v=3.4"></script>
-<script src="game.js?v=3.4"></script>
+<script src="engine.js?v=3.5"></script>
+<script src="solo.js?v=3.5"></script>
+<script src="cards.js?v=3.5"></script>
+<script src="inet.js?v=3.5"></script>
+<script src="tekst.js?v=3.5"></script>
+<script src="net.js?v=3.5"></script>
+<script src="uci.js?v=3.5"></script>
+<script src="game.js?v=3.5"></script>
 </body>
 </html>

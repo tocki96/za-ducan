@@ -121,14 +121,15 @@ function settle(tricks, tossed, won, decl, bela, caller, all){
 
 /* ---------- igra na više mobitela ----------
    Stol kako ga vidi igrač k (on je tada 0): tuđe karte, neotkrivene karte i ono što je zvač odbacio ne šalju se, nego samo koliko ih je. */
-function seatView(S, k){
+function seatView(S, k, all){
   const n = S.n, seat = p => p < 0 ? p : (p - k + n) % n, rot = a => B.turned(a, k), cards = tr => tr.map(x => ({ p: seat(x.p), c: x.c })), R = S.result, open = S.mode === "o";
   const log = x => ({ f: rot(x.f), fell: x.fell, caller: seat(x.caller), trump: x.trump });
   return { v: 2, mode: S.mode, n, target: S.target, phase: S.phase, trump: S.trump, dealer: seat(S.dealer), first: seat(S.first), turn: seat(S.turn), caller: seat(S.caller), declW: seat(S.declW), bela: seat(S.bela), winner: seat(S.winner),
-    match: rot(S.match), scores: rot(S.scores), pts: rot(S.pts), won: rot(S.won), bids: S.bids.map(b => ({ p: seat(b.p), t: b.t })), trick: cards(S.trick), done: S.done.filter(tr => best(tr, S.trump).p === k).map(cards),
-    hands: rot(S.hands).map((h, i) => i && !open ? h.map(() => -1) : h.slice()), talon: rot(S.talon).map(h => h.map(() => -1)), tossed: S.caller === k ? S.tossed.slice() : [],
-    up: open ? rot(S.up).map(h => h.slice()) : undefined, down: open ? rot(S.down).map(h => h.map(c => c < 0 ? -1 : 99)) : undefined,             // 99: ispod je karta, ali ne piše koja
-    declO: S.declO && { p: seat(S.declO.p), same: S.declO.same }, decl: rot(S.decl.map((d, p) => open || p === S.declW ? d : [])), skip: open ? lists(n).map((x, i) => i ? x : S.skip[k].slice()) : undefined, history: S.history.map(log), past: (S.past || []).map(g => ({ t: g.t, f: rot(g.f), h: g.h.map(log) })),
+    match: rot(S.match), scores: rot(S.scores), pts: rot(S.pts), won: rot(S.won), bids: S.bids.map(b => ({ p: seat(b.p), t: b.t })), trick: cards(S.trick), done: S.done.filter(tr => all || best(tr, S.trump).p === k).map(cards),
+    hands: rot(S.hands).map((h, i) => i && !open && !all ? h.map(() => -1) : h.slice()), talon: rot(S.talon).map(h => all ? h.slice() : h.map(() => -1)), tossed: all || S.caller === k ? S.tossed.slice() : [],
+    up: open ? rot(S.up).map(h => h.slice()) : undefined, down: open ? rot(S.down).map(h => h.map(c => all || c < 0 ? c : 99)) : undefined,             // 99: ispod je karta, ali ne piše koja
+    declO: S.declO && { p: seat(S.declO.p), same: S.declO.same }, decl: rot(S.decl.map((d, p) => all || open || p === S.declW ? d : [])), skip: open ? lists(n).map((x, i) => i && !all ? x : S.skip[(i + k) % n].slice()) : undefined,
+    ...(all ? { original: S.original && rot(S.original), asked: S.asked, counted: S.counted, moved: S.moved.map(x => ({ p: seat(x.p), i: x.i })) } : {}), history: S.history.map(log), past: (S.past || []).map(g => ({ t: g.t, f: rot(g.f), h: g.h.map(log) })),
     result: R && { tricks: rot(R.tricks), tossed: rot(R.tossed), decl: rot(R.decl), bela: rot(R.bela), raw: rot(R.raw), final: rot(R.final), sweep: seat(R.sweep), fell: R.fell, caller: seat(R.caller) } };
 }
 /* Smije li igrač p sada povući potez a? */
