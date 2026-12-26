@@ -378,19 +378,19 @@ function renderEdit(){
 
 /* ---------- toast s "Vrati" ---------- */
 let undoFn = null, tTimer = 0;
-function toast(msg, undo){
+function toast(msg, undo, ms){
   undoFn = undo || null;
   $("tmsg").textContent = msg;
   $("vrati").hidden = !undo;
   $("toast").classList.add("show");
   clearTimeout(tTimer);
-  tTimer = setTimeout(() => $("toast").classList.remove("show"), undo ? 15000 : 3000);
+  tTimer = setTimeout(() => $("toast").classList.remove("show"), ms || (undo ? 15000 : 3000));
 }
-function removeItems(list, msg){
+function removeItems(list, msg, ms){
   if(!list.length) return;
   const copy = list.map(i => ({ ...i }));
   dropItems(copy.map(i => i.id));
-  toast(msg, () => putItems(copy));
+  toast(msg, () => putItems(copy), ms);
 }
 
 /* ---------- radnje ---------- */
@@ -590,7 +590,7 @@ document.addEventListener("change", e => {
   }
 });
 
-$("obrisi").addEventListener("click", () => { const d = curItems().filter(i => i.done); removeItems(d, `Obrisano kupljeno: ${d.length}`); });
+$("obrisi").addEventListener("click", () => { const d = curItems().filter(i => i.done); removeItems(d, `Obrisano kupljeno: ${d.length}`, 5000); });   // "Vrati" 5 sekundi
 $("ponovno").addEventListener("click", () => {
   const d = curItems().filter(i => i.done).map(i => ({ ...i })), now = Date.now();
   putItems(d.map((i, k) => ({ ...i, done: false, t: now + k })));
