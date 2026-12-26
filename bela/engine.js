@@ -1,4 +1,4 @@
-/* Pravila bele i računalni igrači. Bez ikakvog prikaza, pa se može testirati: node bela/test.js
+/* Pravila bele i računalni igrači. Bez ikakvog prikaza, pa se može testirati: node test.js
    Karta je broj 0–31: boja*8 + jačina (0=7, 1=8, 2=9, 3=10, 4=dečko, 5=baba, 6=kralj, 7=as).
    Igrači: 0 = ti, 1 = desni, 2 = partner, 3 = lijevi. Igra se udesno, tj. 0→1→2→3. */
 (function(root){

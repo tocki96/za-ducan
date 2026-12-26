@@ -4,7 +4,9 @@
 {
 /* Stol može biti u četvero, u troje, u dvoje ili otvoren (vrste su u game.js). Mjesta se broje udesno od domaćina, on je 0. */
 const VER = 2, WHO = { "": ["Ti", "Desni protivnik", "Partner", "Lijevi protivnik"], 3: ["Ti", "Desni protivnik", "Lijevi protivnik"], 2: ["Ti", "Protivnik"], o: ["Ti", "Protivnik"] };
-const size = k => WHO[k].length, free = k => k ? size(k) > 2 ? [1, 2] : [1] : [2, 1, 3], SITE = "https://tocki96.github.io/za-ducan/bela/", APK = SITE + "Bela.apk";
+const size = k => WHO[k].length, free = k => k ? size(k) > 2 ? [1, 2] : [1] : [2, 1, 3], SITE = "https://tocki96.github.io/bela/", APK = SITE + "Bela.apk";
+/* Odakle aplikacija čita ima li nove verzije. One do 2.8 smiju čitati samo staru adresu, pa na njoj ostaje kopija igre (stara-adresa.sh). */
+const FROM = window.BelaBT ? window.BelaBT.site ? window.BelaBT.site() : "https://tocki96.github.io/za-ducan/bela/" : SITE;
 const FAIL = { web: "Ovaj preglednik ne podržava igru preko interneta. Ažuriraj ga pa probaj opet.", none: "Ovaj mobitel nema Bluetooth.", perm: "Bez dopuštenja za uređaje u blizini ne mogu se spojiti. Uključi ga u postavkama aplikacije.", off: "Bluetooth je isključen.", host: "Stol se nije uspio otvoriti. Isključi i uključi Bluetooth pa probaj opet.", scan: "Traženje nije uspjelo. Isključi i uključi Bluetooth pa probaj opet.", join: "Spajanje nije uspjelo. Provjeri je li stol na tom mobitelu otvoren i jeste li blizu." };
 let G, seen = [], scanning = false, phone = "", sel = 0, view = "", link = 0, addr = "", past = {}, ending = 0;
 let kind = "", via = "net", up = false, was = "", typed = "", asks = false, lock = null;                    // up: ima li veze s posrednikom; was: što je bilo prije zastoja
@@ -16,7 +18,7 @@ const post = (id, m) => bt().send(id, JSON.stringify(m));
 const each = f => [1, 2, 3].forEach(p => Net.seat[p] && f(Net.seat[p].id, p));
 
 const Net = self.Net = {
-  role: "", seat: [], names: [], apk: APK, site: SITE,
+  role: "", seat: [], names: [], apk: APK, site: SITE, from: FROM,
   init(g){ G = g; if(!G.opt.uid){ G.opt.uid = Math.random().toString(36).slice(2, 12); G.save(); } via = window.BelaBT && G.opt.via === "bt" ? "bt" : "net"; },
   invited(){ const m = /^#stol=(.+)/.exec(location.hash); if(m && !view && !G.playing()){ typed = self.Inet.tidy(decodeURIComponent(m[1])); via = "net"; view = "code"; asks = true; draw(); } },
   name: p => Net.role === "guest" ? Net.names[p] || "?" : Net.seat[p] ? Net.seat[p].name : G.opt.names[kind ? BelaSolo.MODE[kind].at[p] : p],

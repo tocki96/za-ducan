@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bela</title>
+<script>/* Stara adresa (za-ducan/bela) ostaje samo za ikone i aplikacije koje su s nje instalirane; ostali idu na novu, zajedno sa šifrom stola. */
+if(location.pathname.startsWith("/za-ducan/") && !navigator.standalone && !matchMedia("(display-mode: standalone)").matches) location.replace("/bela/" + location.search + location.hash);</script>
 <meta name="claude:search" content="Bela (Belot), hrvatska kartaška igra za jednog igrača s računalnim partnerom protiv dva računalna igrača. Zove se adut, prijavljuju se zvanja i igra do 1001. Ovalni zeleni stol, pločice igrača sa strane, zapis s napretkom do cilja, dva špila s bojama mađarica, tri težine, zvuk, radi bez interneta. Croatian Belote card game.">
 <meta name="theme-color" content="#0b3f29">
 <meta name="mobile-web-app-capable" content="yes">
@@ -197,12 +199,12 @@ dialog p a{color:var(--gold)}
 <div id="set" class="scr" hidden></div>
 <dialog id="dlg"></dialog>
 <!-- ?v= je broj verzije: stara spremljena kopija igre tako nikad ne podmetne stari kod novoj stranici -->
-<script src="engine.js?v=2.8"></script>
-<script src="solo.js?v=2.8"></script>
-<script src="cards.js?v=2.8"></script>
-<script src="inet.js?v=2.8"></script>
-<script src="net.js?v=2.8"></script>
-<script src="uci.js?v=2.8"></script>
-<script src="game.js?v=2.8"></script>
+<script src="engine.js?v=2.9"></script>
+<script src="solo.js?v=2.9"></script>
+<script src="cards.js?v=2.9"></script>
+<script src="inet.js?v=2.9"></script>
+<script src="net.js?v=2.9"></script>
+<script src="uci.js?v=2.9"></script>
+<script src="game.js?v=2.9"></script>
 </body>
 </html>

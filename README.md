@@ -7,11 +7,7 @@ Popis za kupovinu za mobitel, s vrlo velikim slovima i jakim kontrastom.
 - Radi bez interneta; popis se sprema samo na mobitelu (u pregledniku)
 
 ## Bela
-U mapi `bela/` je zasebna aplikacija: kartaška igra bela protiv računala (adresa stranice + `bela/`), sa svojom ikonom i `sw.js`.
-Provjera pravila: `node bela/test.js`. Kod svake izmjene igre povećaj broj verzije na svim mjestima koja ta provjera nabroji.
-Igra s prijateljima preko interneta (`bela/inet.js`) radi u pregledniku i u aplikaciji: šifrirane poruke idu preko javnih MQTT posrednika, bez vlastitog poslužitelja. `bela/Bela.mobileconfig` je iPhone profil koji samo stavlja ikonu igre na početni zaslon.
-Aplikaciju za iPhone `bela/Bela.ipa` (izvor u `bela/ios/`) slaže i isprobava `.github/workflows/iphone.yml` na GitHubovom Macu kad se promijeni igra ili `bela/ios/`. Nije potpisana, pa se na iPhone stavlja programom kao što je Sideloadly.
-Igra preko Bluetootha radi samo u Android aplikaciji `bela/Bela.apk` (izvor u `bela/android/`, slaže se s `bela/android/izradi.sh`). Kod svake izmjene igre APK treba ponovno složiti i povećati `versionCode`: aplikacija pri otvaranju pita za novu verziju i iz tog APK-a uzme samo igru. Ako se promijeni i dio pisan u Javi koji igra treba, povećaj `LEVEL` u `MainActivity.java` i `n` u `bela/verzija.json`, pa će tražiti instalaciju cijelog APK-a. Ažuriranje isprobava `.github/workflows/android.yml` u emulatoru. Ključ za potpis nije u repozitoriju.
+Preseljena u repozitorij [bela](https://github.com/tocki96/bela), adresa https://tocki96.github.io/bela/. Mapa `bela/` ovdje je samo kopija gotove igre: preglednik preusmjeri na novu adresu, a ikone na početnom zaslonu i aplikacije za Android do verzije 2.8 odavde uzimaju nove verzije. Ne mijenja se ručno, nego je osvježi `stara-adresa.sh` iz repozitorija bela. Ne briši je dok netko još ima staru aplikaciju.
 
 ## Slagalice
 Preseljene u repozitorij [slagalice](https://github.com/tocki96/slagalice), adresa https://tocki96.github.io/slagalice/. Mapa `slagalice/` ovdje samo preusmjerava staru adresu.
@@ -22,7 +18,7 @@ Preseljene u repozitorij [slagalice](https://github.com/tocki96/slagalice), adre
 3. Otvaraj je s ikone.
 
 ### Android aplikacija (APK)
-`za-ducan.apk` (izvor u `android/`, slaže se s `android/izradi.sh`, isto kao Bela). Preuzimanje: adresa stranice + `za-ducan.apk`.
+`za-ducan.apk` (izvor u `android/`, slaže se s `android/izradi.sh`). Preuzimanje: adresa stranice + `za-ducan.apk`.
 Stranica je spakirana u aplikaciju, pa radi bez interneta. Čitanje naglas, diktiranje i „Drži ekran upaljen” idu preko Androida (`window.ZaDucan`), a 360 Promo se otvara izravno ako je instaliran.
 Izmjene u `index.html` ne stižu u aplikaciju same od sebe: treba ponovno složiti APK, povećati `versionCode` u `android/AndroidManifest.xml` i isti broj upisati u `apk.json`. Tada aplikacija na vrhu pokaže „Nova verzija aplikacije”. Ključ za potpis nije u repozitoriju.
 Popis u aplikaciji i popis u Chromeu su odvojeni.

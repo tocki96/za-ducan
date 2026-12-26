@@ -1,6 +1,6 @@
 /* Aplikacija radi i bez interneta. Stranica se uvijek prvo pokuša skinuti nova
    (da se vide popravci), a ako nema signala, otvori se spremljena kopija. */
-const V = "2.8", CACHE = "bela-" + V;            // kod svake izmjene povećaj broj verzije
+const V = "2.9", HERE = new URL("./", location).pathname, CACHE = `bela-${V}-${HERE}`;            // kod svake izmjene povećaj broj verzije
 const FILES = ["./", "index.html", ...["engine", "solo", "cards", "inet", "net", "uci", "game"].map(f => `${f}.js?v=${V}`), "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png",
   "fonts/n600.woff2", "fonts/n600-ext.woff2", "fonts/n800.woff2", "fonts/n800-ext.woff2",
   ...[0, 1, 2, 3].map(n => `cards/boja${n}.webp`), ...[...Array(32).keys()].flatMap(n => [`cards/${n}.webp`, `cards/h/${n}.webp`])];
@@ -9,7 +9,7 @@ self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith("bela-") && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k.startsWith("bela-") && (k.endsWith("-" + HERE) || (!k.includes("/") && HERE !== "/bela/"))).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener("fetch", e => {
   const req = e.request;
