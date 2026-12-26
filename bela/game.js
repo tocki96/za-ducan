@@ -1,6 +1,6 @@
 /* Prikaz i tijek igre. Pravila su u engine.js, slike karata u cards.js. */
 {
-const VERSION = "3.2";                          // isti broj je u index.html, sw.js, verzija.json i AndroidManifest.xml (provjerava test.js)
+const VERSION = "3.3";                          // isti broj je u index.html, sw.js, verzija.json i AndroidManifest.xml (provjerava test.js)
 const $ = id => document.getElementById(id), B = Bela, L = B.L, w = Tekst.w, KEY = "bela-igra-1", NETKEY = "bela-mreza-1", OPT = "bela-postavke-1";
 const load = k => { try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } };
 const store = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
@@ -126,7 +126,7 @@ const board = p => places(p).map(i => { const c = S.up[p][i], un = S.down[p][i] 
 const myMelds = () => isOpen() ? BelaSolo.melds(S, 0, askMeld) : [];
 const meldTxt = a => a.map(d => `${w(d.name).toLowerCase()} (${d.v})`).join(", ");
 /* Savjet za potez koji je na meni. Računa se jednom po potezu, iz istih podataka koje vidim i ja, i to tek kad se stol nacrta. */
-const tipId = () => !S || S.turn || sent || hold || !playing || !["bid", "toss", "declare", "play"].includes(S.phase) ? "" : [S.mode, S.phase, S.history.length, S.scores, S.bids.length, S.done.length, S.trick.length, S.hands[0], isOpen() && myMelds().length].join();
+const tipId = () => !S || S.turn || sent || hold || !playing || !["bid", "toss", "declare", "play"].includes(S.phase) ? "" : [O.lang, S.mode, S.phase, S.history.length, S.scores, S.bids.length, S.done.length, S.trick.length, S.hands[0], isOpen() && myMelds().length].join();
 function advise(){
   const id = tipId(); if(!id || tipFor === id) return id ? tip : null;
   clearTimeout(tipT); tipT = setTimeout(() => { if(tipId() === id && tipFor !== id){ tipFor = id; think(); render(); } }, 80); return null;

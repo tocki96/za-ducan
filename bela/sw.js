@@ -1,6 +1,6 @@
 /* Aplikacija radi i bez interneta. Stranica se uvijek prvo pokuša skinuti nova
    (da se vide popravci), a ako nema signala, otvori se spremljena kopija. */
-const V = "3.2", HERE = new URL("./", location).pathname, CACHE = `bela-${V}-${HERE}`;            // kod svake izmjene povećaj broj verzije
+const V = "3.3", HERE = new URL("./", location).pathname, CACHE = `bela-${V}-${HERE}`;            // kod svake izmjene povećaj broj verzije
 const FILES = ["./", "index.html", ...["engine", "solo", "cards", "inet", "tekst", "net", "uci", "game"].map(f => `${f}.js?v=${V}`), "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png",
   "fonts/n600.woff2", "fonts/n600-ext.woff2", "fonts/n800.woff2", "fonts/n800-ext.woff2",
   ...[0, 1, 2, 3].map(n => `cards/boja${n}.webp`), ...[...Array(32).keys()].flatMap(n => [`cards/${n}.webp`, `cards/hrv/${n}.webp`])];
