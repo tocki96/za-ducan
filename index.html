@@ -214,6 +214,9 @@ h2{font-size:.78em;margin:1.3em 2px .2em}
   <div class="podsat"><button type="button" data-podm="-15">− 15 min</button><span></span><button type="button" data-podm="15">+ 15 min</button></div>
   <p id="podRecenica" aria-live="polite"></p>
   <button class="big" type="button" id="podPostavi">Postavi podsjetnik</button>
+  <div id="podTocno" hidden><p><b>Podsjetnik je postavljen.</b> Android ga može javiti i koju minutu kasnije. Da stigne točno na vrijeme, dodirni „Dopusti točno vrijeme” i uključi <b>Dopusti postavljanje alarma i podsjetnika</b>, pa se vrati natrag.</p>
+   <button class="big" type="button" id="podTocnoDa">Dopusti točno vrijeme</button>
+   <div class="line"><button class="sm" type="button" id="podTocnoNe">Ne treba</button></div></div>
   <div id="podIskljuceno" hidden><p>Obavijesti za Za dućan su isključene, pa podsjetnik ne može stići. Uključi ih, pa se vrati i dodirni Postavi podsjetnik.</p>
    <button class="big" type="button" id="podPostavke">Uključi obavijesti</button></div>
   <div class="line"><button class="sm" type="button" id="podZatvori">Zatvori</button></div>
@@ -789,7 +792,7 @@ function renderPod(){
 }
 function showPod(on){
   $("podsjetnik").hidden = !on;
-  $("podIskljuceno").hidden = true;
+  $("podIskljuceno").hidden = $("podTocno").hidden = true;
   if(on){
     const at = reminders()[cur];
     if(at && at > Date.now()){ const d = new Date(at); pod = { day: dayIdx(at), min: d.getHours() * 60 + d.getMinutes() }; }
@@ -799,12 +802,16 @@ function showPod(on){
 }
 function setReminder(at){
   const r = APP.remind(cur, at);
-  if(r === "ok") return reminderSet(at);
+  if(r === "ok" || r === "tocno") return reminderSet(at, r === "tocno");
   if(r === "pitam") return;                       // Android pita za dopuštenje; odgovor u zdReminded
   if(r === "iskljuceno"){ $("podIskljuceno").hidden = false; $("podIskljuceno").scrollIntoView({ block: "center" }); return; }
   toast("Podsjetnik nije postavljen. Pokušaj ponovno.");
 }
-function reminderSet(at){ showPod(false); render(); toast("Podsjetnik postavljen: " + whenText(at)); }
+function reminderSet(at, askExact){
+  toast("Podsjetnik postavljen: " + whenText(at));
+  if(!askExact){ showPod(false); render(); return; }
+  render(); renderPod(); $("podTocno").hidden = false; $("podTocno").scrollIntoView({ block: "center" });   // ponudi dopuštenje za točno vrijeme (jednom)
+}
 if(REM){
   $("podsjeti").hidden = false;
   $("podsjeti").addEventListener("click", () => showPod(true));
@@ -819,8 +826,10 @@ if(REM){
     if(d){ pod.day = +d.dataset.podd; renderPod(); }
     if(m){ pod.min = (pod.min + +m.dataset.podm + 1440) % 1440; renderPod(); }
   });
-  window.zdReminded = ok => {
-    if(ok) return reminderSet(dayAt(pod.day, pod.min));
+  $("podTocnoDa").addEventListener("click", () => { APP.exactSettings(); showPod(false); });
+  $("podTocnoNe").addEventListener("click", () => { APP.exactNo(); showPod(false); });
+  window.zdReminded = (ok, askExact) => {
+    if(ok) return reminderSet(dayAt(pod.day, pod.min), !!askExact);
     $("podIskljuceno").hidden = false; $("podIskljuceno").scrollIntoView({ block: "center" });
   };
   document.addEventListener("visibilitychange", () => { if(!document.hidden){ render(); if(!$("podsjetnik").hidden) renderPod(); } });   // podsjetnik je u međuvremenu stigao

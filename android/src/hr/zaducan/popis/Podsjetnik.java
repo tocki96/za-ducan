@@ -55,9 +55,26 @@ public class Podsjetnik extends BroadcastReceiver {
   private static void schedule(Context c, String list, long at){
     AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
     PendingIntent pi = alarm(c, list);
-    // točno u minutu kad smije (Android 12–13: SCHEDULE_EXACT_ALARM, 13+: USE_EXACT_ALARM), inače koju minutu kasnije
-    if(Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+    // točno u minutu ako je dopušteno "Alarmi i podsjetnici" (Android 12+), inače koju minutu kasnije
+    if(!exact(c)) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
     else am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+  }
+
+  static boolean exact(Context c){ return Build.VERSION.SDK_INT < 31 || ((AlarmManager) c.getSystemService(Context.ALARM_SERVICE)).canScheduleExactAlarms(); }
+  /** Treba li pitati za "Alarmi i podsjetnici": samo jednom, i samo ako nije već dopušteno. */
+  static boolean askExact(Context c){ return !exact(c) && !prefs(c).getBoolean("pitao_tocno", false); }
+  static void askedExact(Context c){ prefs(c).edit().putBoolean("pitao_tocno", true).apply(); }
+  /** Svi zakazani ponovno (nakon paljenja, ažuriranja, promjene dopuštenja za točno vrijeme). Propušteni stignu odmah,
+   *  osim ako su stariji od 12 sati. */
+  static void rescheduleAll(Context c){
+    long now = System.currentTimeMillis();
+    SharedPreferences p = prefs(c);
+    for(Map.Entry<String, ?> e : p.getAll().entrySet()){
+      if(!e.getKey().startsWith("r:") || !(e.getValue() instanceof Long)) continue;
+      String list = e.getKey().substring(2); long at = (Long) e.getValue();
+      if(at < now - 12 * 3600_000L) p.edit().remove(e.getKey()).apply();
+      else schedule(c, list, Math.max(at, now + 5_000));
+    }
   }
 
   static void channel(Context c){
@@ -116,18 +133,8 @@ public class Podsjetnik extends BroadcastReceiver {
     return new Notification.Builder(c).setPriority(Notification.PRIORITY_HIGH).setDefaults(Notification.DEFAULT_ALL);
   }
 
-  /** Nakon paljenja mobitela i nakon ažuriranja aplikacije: zakazani podsjetnici ponovno. Propušteni (mobitel je bio
-   *  ugašen) stignu odmah, osim ako su stariji od 12 sati. */
+  /** Nakon paljenja mobitela, ažuriranja aplikacije i kad se dopusti točno vrijeme: zakazani podsjetnici ponovno. */
   public static final class Ponovo extends BroadcastReceiver {
-    @Override public void onReceive(Context c, Intent i){
-      long now = System.currentTimeMillis();
-      SharedPreferences p = prefs(c);
-      for(Map.Entry<String, ?> e : p.getAll().entrySet()){
-        if(!e.getKey().startsWith("r:") || !(e.getValue() instanceof Long)) continue;
-        String list = e.getKey().substring(2); long at = (Long) e.getValue();
-        if(at < now - 12 * 3600_000L) p.edit().remove(e.getKey()).apply();
-        else schedule(c, list, Math.max(at, now + 5_000));
-      }
-    }
+    @Override public void onReceive(Context c, Intent i){ rescheduleAll(c); }
   }
 }

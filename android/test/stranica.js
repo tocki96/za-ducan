@@ -20,13 +20,14 @@ async function ctx(b, mock, opts){
     window.shared = null; window.calls = [];
     if(mock === "app"){
       delete window.webkitSpeechRecognition; delete window.SpeechRecognition;
-      window.ZaDucan = { version: () => 9, versionName: () => "1.8", has: () => false, speak: () => (calls.push("speak"), false), keepOn: o => calls.push("keepOn:" + o), listen: () => calls.push("listen"),
+      window.ZaDucan = { version: () => 10, versionName: () => "1.9", has: () => false, speak: () => (calls.push("speak"), false), keepOn: o => calls.push("keepOn:" + o), listen: () => calls.push("listen"),
         checkUpdate: () => { calls.push("check"); setTimeout(() => zdUpdate({ v: 5, ime: "1.4", novo: "probno" }), 50); },
         update: () => { calls.push("update"); zdUpdateState("Preuzimam novu verziju… 40 %", true); },
         share: (t, x) => { shared = { title: t, text: x }; },
-        remind: (l, at) => { rcalls.push("remind:" + l); const a = window.remindAnswer || "ok"; if(a === "ok") rems[l] = at; return a; },
+        remind: (l, at) => { rcalls.push("remind:" + l); const a = window.remindAnswer || "ok"; if(a === "ok" || a === "tocno") rems[l] = at; return a; },
         unremind: l => { rcalls.push("unremind:" + l); delete rems[l]; }, reminders: () => JSON.stringify(rems),
-        state: j => { lastState = JSON.parse(j); }, notifSettings: () => rcalls.push("settings") };
+        state: j => { lastState = JSON.parse(j); }, notifSettings: () => rcalls.push("settings"),
+        exactSettings: () => rcalls.push("exact"), exactNo: () => rcalls.push("exactNo") };
       window.rems = {}; window.rcalls = []; window.lastState = null;
     }else{
       navigator.share = async d => { window.shared = d; };
@@ -126,7 +127,7 @@ const msg = p => p.textContent("#tmsg");
   const p = await ctx(b, "app"); pages.push(p);
   await p.goto("https://za-ducan.local/index.html"); await p.waitForTimeout(300);
   ok((await p.textContent("#novaVerzija")).includes("1.4: probno"), "gumb nove verzije");
-  ok((await p.textContent("#verzija")) === "Verzija 1.8", "u aplikaciji dolje piše Verzija 1.8");
+  ok((await p.textContent("#verzija")) === "Verzija 1.9", "u aplikaciji dolje piše Verzija 1.9");
   await p.evaluate(() => scrollTo(0, document.body.scrollHeight)); await p.evaluate(() => zdUpdate({ v: 5, ime: "1.4" }));
   ok(await p.$eval("#novaVerzija", e => { const r = e.getBoundingClientRect(); return r.height > 0 && r.top >= 0 && r.bottom <= innerHeight; }), "gumb nove verzije se vidi i kad je popis spušten");
   ok(await p.$eval("#verzija", e => { const r = e.getBoundingClientRect(); return r.right > innerWidth - 40; }), "verzija je u desnom kutu");
@@ -178,6 +179,14 @@ const msg = p => p.textContent("#tmsg");
   await q.evaluate(() => remindAnswer = "iskljuceno"); await q.click("#podsjeti"); await q.click("#podPostavi");
   ok(await q.isVisible("#podIskljuceno"), "isključene obavijesti: objašnjenje");
   ok(await q.evaluate(() => onBack()) === true && await q.isHidden("#podsjetnik"), "Natrag zatvara podsjetnik");
+  await q.evaluate(() => remindAnswer = "tocno"); await q.click("#podsjeti"); await q.click('[data-podq="1,540"]');
+  ok(await q.isVisible("#podTocno") && (await msg(q)) === "Podsjetnik postavljen: sutra u 9:00" && (await txt("#podInfo")) === "Podsjetnik: sutra u 9:00", "postavljen, nudi dopuštenje za točno vrijeme");
+  await q.click("#podTocnoDa"); ok((await q.evaluate(() => rcalls)).includes("exact") && await q.isHidden("#podsjetnik"), "Dopusti točno vrijeme: Androidove postavke");
+  await q.click("#podsjeti"); await q.click('[data-podq="1,1020"]'); await q.click("#podTocnoNe");
+  ok((await q.evaluate(() => rcalls)).includes("exactNo") && await q.isHidden("#podsjetnik") && (await txt("#podInfo")) === "Podsjetnik: sutra u 17:00", "Ne treba: podsjetnik ostaje");
+  await q.evaluate(() => remindAnswer = "pitam"); await q.click("#podsjeti"); await q.click('[data-podq="1,540"]'); await q.evaluate(() => zdReminded(true, true));
+  ok(await q.isVisible("#podTocno"), "nakon dopuštenja za obavijesti nudi i točno vrijeme");
+  await q.evaluate(() => onBack());
   await q.evaluate(() => remindAnswer = "ok");
   await q.click('[data-chip="Kruh"]'); await q.click('[data-chip="Jaja"]'); await q.click('[data-chip="Jaja"]');
   ok(JSON.stringify(await q.evaluate(() => lastState.main)) === JSON.stringify({ n: "Moj popis", o: ["Kruh", "Jaja × 2"] }), "Androidu sažetak za obavijest: " + JSON.stringify(await q.evaluate(() => lastState)));

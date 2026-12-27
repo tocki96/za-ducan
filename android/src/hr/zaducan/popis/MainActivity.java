@@ -109,6 +109,7 @@ public class MainActivity extends Activity {
 
   @Override protected void onResume(){
     super.onResume();
+    Podsjetnik.rescheduleAll(this);          // npr. upravo dopušteno točno vrijeme
     if(installerShown){ installerShown = false; String j = updateInfo; if(j != null) js("window.zdUpdate && zdUpdate(" + j + ")"); }   // odustala je od instalacije
     // svaki povratak na ekran (aplikacija zna danima stajati u pozadini); neuspjela provjera (bez interneta) ponovi se
     if(ready && System.currentTimeMillis() - lastOk > 30_000L) checkUpdate();
@@ -186,14 +187,21 @@ public class MainActivity extends Activity {
     }
     if(!Podsjetnik.allowed(this)) return "iskljuceno";
     Podsjetnik.set(this, list, at);
-    return "ok";
+    return Podsjetnik.askExact(this) ? "tocno" : "ok";     // "tocno": postavljen, a stranica nudi dopuštenje za točno vrijeme
   }
   @Override public void onRequestPermissionsResult(int code, String[] perms, int[] res){
     if(code != NOTIF) return;
     boolean ok = res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED && pendingList != null && Podsjetnik.allowed(this);
     if(ok) Podsjetnik.set(this, pendingList, pendingAt);
     pendingList = null;
-    js("window.zdReminded && zdReminded(" + ok + ")");
+    js("window.zdReminded && zdReminded(" + ok + "," + (ok && Podsjetnik.askExact(this)) + ")");
+  }
+  /** Androidov ekran "Alarmi i podsjetnici" za ovu aplikaciju (Android 12+). */
+  private void exactSettings(){
+    Podsjetnik.askedExact(this);
+    if(Build.VERSION.SDK_INT < 31) return;
+    try{ startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + getPackageName()))); }
+    catch(ActivityNotFoundException e){ /* nema tog ekrana */ }
   }
   private void notifSettings(){
     Intent i = Build.VERSION.SDK_INT >= 26
@@ -297,6 +305,8 @@ public class MainActivity extends Activity {
     @JavascriptInterface public void unremind(String list){ if(list != null && Podsjetnik.ID.matcher(list).matches()) Podsjetnik.cancel(MainActivity.this, list); }
     @JavascriptInterface public String reminders(){ return Podsjetnik.all(MainActivity.this); }
     @JavascriptInterface public void state(String json){ Podsjetnik.state(MainActivity.this, json); }
+    @JavascriptInterface public void exactSettings(){ runOnUiThread(new Runnable(){ @Override public void run(){ MainActivity.this.exactSettings(); } }); }
+    @JavascriptInterface public void exactNo(){ Podsjetnik.askedExact(MainActivity.this); }
     @JavascriptInterface public void notifSettings(){ runOnUiThread(new Runnable(){ @Override public void run(){ MainActivity.this.notifSettings(); } }); }
     @JavascriptInterface public void listen(){ runOnUiThread(new Runnable(){ @Override public void run(){ MainActivity.this.listen(); } }); }
   }

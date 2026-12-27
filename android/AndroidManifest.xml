@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="hr.zaducan.popis" android:versionCode="9" android:versionName="1.8">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="hr.zaducan.popis" android:versionCode="10" android:versionName="1.9">
   <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34"/>
   <uses-permission android:name="android.permission.INTERNET"/>
   <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
   <!-- podsjetnik: obavijest u odabrano vrijeme, i nakon ponovnog paljenja mobitela -->
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
   <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
-  <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32"/>
-  <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
+  <!-- točno vrijeme podsjetnika: korisnica ga sama dopusti ("Alarmi i podsjetnici"); bez toga podsjetnik stigne koju minutu kasnije.
+       NE USE_EXACT_ALARM: Android ga daje sam, Google ga dopušta samo budilicama, a Play Protect je 1.8 zbog toga označio rizičnom -->
+  <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
   <queries>
     <package android:name="com.promo360.promo360"/>
     <intent><action android:name="android.speech.RecognitionService"/></intent>
@@ -27,7 +28,8 @@
     </activity>
     <receiver android:name=".Podsjetnik" android:exported="false"/>
     <receiver android:name=".Podsjetnik$Ponovo" android:exported="true">
-      <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/></intent-filter>
+      <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+        <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"/></intent-filter>
     </receiver>
     <provider android:name=".Apk" android:authorities="hr.zaducan.popis.apk" android:exported="false" android:grantUriPermissions="true"/>
   </application>

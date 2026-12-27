@@ -135,6 +135,13 @@ for i in 1 2 3 4 5 6; do adb shell input swipe 540 1900 540 300 200; done
 tap "Podsjeti me"; sleep 2; tap "Sutra ujutro (9:00)"
 check "podsjetnik: Android pita za obavijesti" 'see 17-dopustenje "send you notifications"'
 tap "Allow"
+check "APK ne traži USE_EXACT_ALARM (zbog njega je Play Protect 1.8 označio rizičnom)" '! aapt dump badging "$T/pravi-trenutni.apk" | grep -q USE_EXACT_ALARM'
+check "podsjetnik: nudi dopuštenje za točno vrijeme" 'see 17-tocno "Dopusti točno vrijeme"'
+tap "Dopusti točno vrijeme"
+check "Androidov ekran Alarmi i podsjetnici" 'see 17-alarmi "Allow setting alarms and reminders"'
+tap "Allow setting alarms and reminders"; sleep 2; shot 17-alarmi-ukljuceno 1
+adb shell input keyevent 4; sleep 3
+check "točno vrijeme dopušteno" 'adb shell cmd appops get $PKG SCHEDULE_EXACT_ALARM | grep -qi allow'
 check "podsjetnik postavljen, piše na popisu" 'see 17-postavljen "Podsjetnik: sutra u 9:00"'
 check "podsjetnik: Android ima zakazan alarm" alarm
 adb reboot; TO=300 adb wait-for-device
