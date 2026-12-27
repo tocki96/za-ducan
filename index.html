@@ -206,6 +206,7 @@ h2{font-size:.78em;margin:1.3em 2px .2em}
  <div id="podsjetnik" class="panel" hidden>
   <h3 id="podNaslov">Podsjetnik</h3>
   <div id="podSad" hidden><p id="podSadTxt"></p><div class="line"><button class="sm del" type="button" id="podMakni">Makni podsjetnik</button></div></div>
+  <div id="podIzbor">
   <button class="big" type="button" data-podq="1,540">Sutra ujutro (9:00)</button>
   <button class="big" type="button" data-podq="1,1020">Sutra popodne (17:00)</button>
   <p><b>Ili odaberi dan i sat:</b></p>
@@ -214,6 +215,7 @@ h2{font-size:.78em;margin:1.3em 2px .2em}
   <div class="podsat"><button type="button" data-podm="-15">− 15 min</button><span></span><button type="button" data-podm="15">+ 15 min</button></div>
   <p id="podRecenica" aria-live="polite"></p>
   <button class="big" type="button" id="podPostavi">Postavi podsjetnik</button>
+  </div>
   <div id="podTocno" hidden><p><b>Podsjetnik je postavljen.</b> Android ga može javiti i koju minutu kasnije. Da stigne točno na vrijeme, dodirni „Dopusti točno vrijeme” i uključi <b>Dopusti postavljanje alarma i podsjetnika</b>, pa se vrati natrag.</p>
    <button class="big" type="button" id="podTocnoDa">Dopusti točno vrijeme</button>
    <div class="line"><button class="sm" type="button" id="podTocnoNe">Ne treba</button></div></div>
@@ -792,7 +794,7 @@ function renderPod(){
 }
 function showPod(on){
   $("podsjetnik").hidden = !on;
-  $("podIskljuceno").hidden = $("podTocno").hidden = true;
+  $("podIskljuceno").hidden = $("podTocno").hidden = true; $("podIzbor").hidden = false;
   if(on){
     const at = reminders()[cur];
     if(at && at > Date.now()){ const d = new Date(at); pod = { day: dayIdx(at), min: d.getHours() * 60 + d.getMinutes() }; }
@@ -808,9 +810,10 @@ function setReminder(at){
   toast("Podsjetnik nije postavljen. Pokušaj ponovno.");
 }
 function reminderSet(at, askExact){
-  toast("Podsjetnik postavljen: " + whenText(at));
-  if(!askExact){ showPod(false); render(); return; }
-  render(); renderPod(); $("podTocno").hidden = false; $("podTocno").scrollIntoView({ block: "center" });   // ponudi dopuštenje za točno vrijeme (jednom)
+  if(!askExact){ showPod(false); render(); toast("Podsjetnik postavljen: " + whenText(at)); return; }
+  // ponudi dopuštenje za točno vrijeme (jednom): samo objašnjenje i dva gumba, bez izbornika i bez obavijesti preko toga
+  $("toast").classList.remove("show");
+  render(); renderPod(); $("podSad").hidden = true; $("podIzbor").hidden = true; $("podTocno").hidden = false; scrollTo({ top: 0 });
 }
 if(REM){
   $("podsjeti").hidden = false;
