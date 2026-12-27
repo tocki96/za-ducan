@@ -1,0 +1,19 @@
+Android 14, WebView Current WebView package (name, version): (com.google.android.webview, 113.0.5672.136)
+OK      instalirana verzija 3
+OK      aplikacija se otvorila (Moj popis)
+OK      dolje piše broj verzije (1.5)
+OK      prikazan primljeni popis
+OK      spremljen kao novi popis s namirnicama
+OK      otvoren Androidov izbornik za slanje s tekstom popisa
+OK      povratak na ekran: gumb za novu verziju (ponovljena provjera)
+        (nema na ekranu: Dodirni za ažuriranje)
+GREŠKA  Androidov prozor za ažuriranje (06)
+        (nema na ekranu: Update)
+GREŠKA  nakon ažuriranja verzija 4
+OK      popis ostao nakon ažuriranja
+GREŠKA  nakon ažuriranja nema gumba za novu verziju
+        (zatvoren prozor preko ekrana: No thanks)
+OK      iz Chroma u aplikaciju: primljeni popis
+OK      verzija 1.1 vidi novu verziju na stranici
+PRESKOČENO  pravo ažuriranje s GitHub Pagesa (na stranici je verzija 5, u repozitoriju 6; ide nakon objave)
+UKUPNO: IMA GREŠAKA

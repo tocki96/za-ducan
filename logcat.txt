@@ -1,0 +1,804 @@
+--------- beginning of system
+I/ActivityManager(  522): Start proc 1698:com.google.android.as/u0a125 for service {com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiContentCaptureService}
+W/ActivityTaskManager(  522): Current config: {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2274) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.2 s.49 fontWeightAdjustment=0} unchanged for IME proc com.google.android.inputmethod.latin
+W/ActivityTaskManager(  522): Current config: {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2274) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.2 s.49 fontWeightAdjustment=0} unchanged for IME proc com.google.android.inputmethod.latin
+W/ActivityManager(  522): Slow operation: 51ms so far, now at startProcess: done starting proc!
+W/ActivityManager(  522): Slow operation: 95ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  522): Slow operation: 99ms so far, now at startProcess: building log message
+I/ActivityManager(  522): Start proc 1726:com.google.android.googlequicksearchbox:interactor/u0a132 for service {com.google.android.googlequicksearchbox/com.google.android.voiceinteraction.GsaVoiceInteractionService}
+W/ActivityManager(  522): Slow operation: 100ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  522): Slow operation: 100ms so far, now at startProcess: done updating pids map
+I/ActivityTaskManager(  522): Loading recents for user 0 into memory.
+I/ActivityManager(  522): User 0 state changed from RUNNING_UNLOCKING to RUNNING_UNLOCKED
+I/ActivityManager(  522): Start proc 1748:com.android.emulator.multidisplay/1000 for added application com.android.emulator.multidisplay
+I/ActivityTaskManager(  522): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.googlesdksetup/.DefaultActivity (has extras)} with LAUNCH_MULTIPLE from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0
+W/ActivityManager(  522): Slow operation: 117ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  522): Slow operation: 117ms so far, now at startProcess: building log message
+I/ActivityManager(  522): Start proc 1769:com.android.carrierdefaultapp/u0a106 for broadcast {com.android.carrierdefaultapp/com.android.carrierdefaultapp.CarrierDefaultBroadcastReceiver}
+W/ActivityManager(  522): Slow operation: 117ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  522): Slow operation: 117ms so far, now at startProcess: done updating pids map
+W/ActivityManager(  522): Slow operation: 68ms so far, now at startProcess: returned from zygote!
+W/ActivityManager(  522): Slow operation: 70ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  522): Slow operation: 71ms so far, now at startProcess: building log message
+I/ActivityManager(  522): Start proc 1789:com.android.printspooler/u0a104 for service {com.android.printspooler/com.android.printspooler.model.PrintSpoolerService}
+W/ActivityManager(  522): Slow operation: 71ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  522): Slow operation: 71ms so far, now at startProcess: done updating pids map
+W/ActivityManager(  522): Slow operation: 53ms so far, now at startProcess: returned from zygote!
+W/ActivityManager(  522): Slow operation: 92ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  522): Slow operation: 92ms so far, now at startProcess: building log message
+I/ActivityManager(  522): Start proc 1790:com.google.android.googlesdksetup/u0a157 for top-activity {com.google.android.googlesdksetup/com.google.android.googlesdksetup.DefaultActivity}
+W/ActivityManager(  522): Slow operation: 92ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  522): Slow operation: 93ms so far, now at startProcess: done updating pids map
+W/ActivityManager(  522): Slow operation: 77ms so far, now at startProcess: asking zygote to start proc
+W/ActivityManager(  522): Slow operation: 94ms so far, now at startProcess: returned from zygote!
+W/ActivityManager(  522): Slow operation: 97ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  522): Slow operation: 97ms so far, now at startProcess: building log message
+I/ActivityManager(  522): Start proc 1794:com.google.android.apps.youtube.music/u0a156 for service {com.google.android.apps.youtube.music/com.google.android.apps.youtube.music.mediabrowser.MusicBrowserService}
+W/ActivityManager(  522): Slow operation: 97ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  522): Slow operation: 99ms so far, now at startProcess: done updating pids map
+W/ActivityManager(  522): Slow operation: 57ms so far, now at startProcess: returned from zygote!
+W/ActivityManager(  522): Slow operation: 62ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  522): Slow operation: 62ms so far, now at startProcess: building log message
+I/ActivityManager(  522): Start proc 1802:com.google.android.googlequicksearchbox:search/u0a132 for service {com.google.android.googlequicksearchbox/com.google.android.apps.gsa.staticplugins.mediabrowser.PodcastsMediaBrowserService}
+W/ActivityManager(  522): Slow operation: 63ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  522): Slow operation: 63ms so far, now at startProcess: done updating pids map
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10131. pid: 1697
+W/ActivityManager(  522): Slow operation: 124ms so far, now at startProcess: returned from zygote!
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 1000. pid: 1748
+I/ActivityManager(  522): com.google.android.devicelockcontroller is exempt from freezer
+W/ActivityManager(  522): Slow operation: 188ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  522): Slow operation: 188ms so far, now at startProcess: building log message
+I/ActivityManager(  522): Start proc 1811:com.google.android.youtube/u0a139 for service {com.google.android.youtube/com.google.android.apps.youtube.app.extensions.mediabrowser.impl.MainAppMediaBrowserService}
+W/ActivityManager(  522): Slow operation: 188ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  522): Slow operation: 188ms so far, now at startProcess: done updating pids map
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10157. pid: 1790
+I/ActivityManager(  522): Start proc 1843:com.google.android.devicelockcontroller/u0a182 for broadcast {com.google.android.devicelockcontroller/com.android.devicelockcontroller.receivers.LockedBootCompletedReceiver}
+W/ActivityManager(  522): Slow operation: 51ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  522): Slow operation: 55ms so far, now at startProcess: done updating pids map
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10106. pid: 1769
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10104. pid: 1789
+I/ActivityManager(  522): com.android.managedprovisioning is exempt from freezer
+I/ActivityManager(  522): Start proc 1908:com.android.managedprovisioning/u0a98 for broadcast {com.android.managedprovisioning/com.android.managedprovisioning.ota.PreBootListener}
+I/ActivityManager(  522): Start proc 1968:com.android.keychain/1000 for service {com.android.keychain/com.android.keychain.KeyChainService}
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10098. pid: 1908
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10182. pid: 1843
+I/ActivityManager(  522): Start proc 2015:com.google.process.gapps/u0a131 for content provider {com.google.android.gsf/com.google.android.gsf.settings.GoogleSettingsProvider}
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10176. pid: 1684
+I/ActivityManager(  522): Start proc 2057:com.android.providers.calendar/u0a89 for broadcast {com.android.providers.calendar/com.android.providers.calendar.CalendarUpgradeReceiver}
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10125. pid: 1698
+I/ActivityManager(  522): Start proc 2073:com.google.android.as.oss/u0a122 for service {com.google.android.as.oss/com.google.android.apps.miphone.astrea.grpc.AstreaGrpcService}
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 1000. pid: 1968
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10132. pid: 1726
+W/ActivityManager(  522): Slow operation: 83ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  522): Slow operation: 83ms so far, now at startProcess: building log message
+I/ActivityManager(  522): Start proc 2097:android.process.media/u0a85 for content provider {com.android.providers.media/com.android.providers.media.LegacyMediaProvider}
+W/ActivityManager(  522): Slow operation: 83ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  522): Slow operation: 83ms so far, now at startProcess: done updating pids map
+W/ActivityManager(  522): Slow operation: 56ms so far, now at startProcess: returned from zygote!
+W/ActivityManager(  522): Slow operation: 105ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  522): Slow operation: 105ms so far, now at startProcess: building log message
+I/ActivityManager(  522): Start proc 2104:com.google.android.partnersetup/u0a124 for broadcast {com.google.android.partnersetup/com.google.android.partnersetup.PhoneStateReceiver}
+W/ActivityManager(  522): Slow operation: 105ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  522): Slow operation: 105ms so far, now at startProcess: done updating pids map
+I/ActivityManager(  522): Start proc 2119:com.google.android.contacts/u0a153 for content provider {com.google.android.contacts/com.google.android.apps.contacts.othercontacts.OtherContactsProvider}
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10131. pid: 2015
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10089. pid: 2057
+I/ActivityTaskManager(  522): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10139. pid: 1811
+I/ActivityTaskManager(  522): Config changes=20000400 {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h866dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.2 s.63 fontWeightAdjustment=0}
+W/ActivityTaskManager(  522): Current config: {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2274) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.2 s.63 fontWeightAdjustment=0} unchanged for IME proc com.google.android.inputmethod.latin
+W/ActivityManager(  522): Unable to start service Intent { cmp=com.google.android.as/aig } U=0: not found
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10122. pid: 2073
+W/ActivityManager(  522): Slow operation: 62ms so far, now at startProcess: returned from zygote!
+W/ActivityManager(  522): Slow operation: 62ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  522): Slow operation: 62ms so far, now at startProcess: building log message
+I/ActivityManager(  522): Start proc 2302:com.google.android.gm/u0a142 for content provider {com.google.android.gm/com.android.exchange.provider.ExchangeDirectoryProvider}
+W/ActivityManager(  522): Slow operation: 62ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  522): Slow operation: 63ms so far, now at startProcess: done updating pids map
+I/ActivityManager(  522): Start proc 2377:com.android.localtransport/1000 for service {com.android.localtransport/com.android.localtransport.LocalTransportService}
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10132. pid: 1802
+W/ActivityManager(  522): Slow operation: 178ms so far, now at startProcess: returned from zygote!
+W/ActivityManager(  522): Slow operation: 247ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  522): Slow operation: 247ms so far, now at startProcess: building log message
+I/ActivityManager(  522): Start proc 2417:com.android.imsserviceentitlement/u0a117 for broadcast {com.android.imsserviceentitlement/com.android.imsserviceentitlement.ImsEntitlementReceiver}
+W/ActivityManager(  522): Slow operation: 247ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  522): Slow operation: 247ms so far, now at startProcess: done updating pids map
+I/ActivityTaskManager(  522): Config changes=80000000 {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h866dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.103 fontWeightAdjustment=0}
+W/ActivityTaskManager(  522): Current config: {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h866dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.103 fontWeightAdjustment=0} unchanged for IME proc com.google.android.inputmethod.latin
+W/ActivityTaskManager(  522): Current config: {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h866dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.103 fontWeightAdjustment=0} unchanged for IME proc com.google.android.inputmethod.latin
+--------- beginning of main
+W/chromium( 1811): [1227/001258.789380:WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+W/ActivityManager(  522): Slow operation: 149ms so far, now at attachApplicationLocked: immediately before bindApplication
+W/ActivityManager(  522): Slow operation: 149ms so far, now at attachApplicationLocked: immediately after bindApplication
+W/ActivityManager(  522): Slow operation: 149ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+I/ActivityTaskManager(  522): Config changes=20000400 {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.145 fontWeightAdjustment=0}
+W/ActivityTaskManager(  522): Current config: {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h866dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.145 fontWeightAdjustment=0} unchanged for IME proc com.google.android.inputmethod.latin
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 1000. pid: 2377
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10124. pid: 2104
+I/ActivityManager(  522): Broadcasting: Intent { act=com.android.emulator.multidisplay.START flg=0x400000 cmp=com.android.emulator.multidisplay/.MultiDisplayServiceReceiver }
+I/ActivityManager(  522): Enqueued broadcast Intent { act=com.android.emulator.multidisplay.START flg=0x400000 cmp=com.android.emulator.multidisplay/.MultiDisplayServiceReceiver }: 0
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10117. pid: 2417
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10153. pid: 2119
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10085. pid: 2097
+I/ActivityManager(  522): Background started FGS: Allowed [callingPackage: com.google.android.apps.wellbeing; callingUid: 10119; uidState: BFGS; uidBFSL: [BFSL]; intent: Intent { cmp=com.google.android.apps.wellbeing/com.google.apps.tiktok.concurrent.InternalForegroundService (has extras) }; code:BACKGROUND_ACTIVITY_PERMISSION; tempAllowListReason:<4fe5e2c android.intent.action.LOCKED_BOOT_COMPLETED/u0,reasonCode:LOCKED_BOOT_COMPLETED,duration:20000,callingUid:1000>; targetSdkVersion:33; callerTargetSdkVersion:33; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+I/ActivityManager(  522): Broadcast completed: result=0
+I/ActivityManager(  522): Start proc 2631:com.android.externalstorage/u0a84 for broadcast {com.android.externalstorage/com.android.externalstorage.MountReceiver}
+I/ActivityManager(  522): Start proc 2689:com.android.chrome/u0a150 for service {com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService}
+I/ActivityManager(  522): Start proc 2731:com.google.android.dialer/u0a128 for broadcast {com.google.android.dialer/com.android.dialer.theme.base.ThemeSettingReceiver}
+W/ActivityManager(  522): Slow operation: 126ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  522): Slow operation: 127ms so far, now at startProcess: done updating pids map
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10084. pid: 2631
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10150. pid: 2689
+W/ActivityTaskManager(  522): Duplicate finish request for r=ActivityRecord{87d82e5 u0 com.google.android.googlesdksetup/.DefaultActivity t6 f}}
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10156. pid: 1794
+W/ActivityManager(  522): Slow operation: 134ms so far, now at startProcess: returned from zygote!
+W/ActivityManager(  522): Slow operation: 225ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  522): Slow operation: 226ms so far, now at startProcess: building log message
+I/ActivityManager(  522): Start proc 2915:com.google.android.apps.wallpaper/u0a161 for content provider {com.google.android.apps.wallpaper/com.google.android.apps.wallpaper.provider.RecentWallpapersProvider}
+W/ActivityManager(  522): Slow operation: 226ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  522): Slow operation: 226ms so far, now at startProcess: done updating pids map
+I/ActivityManager(  522): Start proc 2942:com.google.android.webview:webview_service/u0a134 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+I/ActivityTaskManager(  522): Displayed com.google.android.apps.nexuslauncher/.NexusLauncherActivity for user 0: +6s379ms
+W/ActivityManager(  522): Slow operation: 342ms so far, now at startProcess: returned from zygote!
+W/ActivityManager(  522): Slow operation: 421ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  522): Slow operation: 422ms so far, now at startProcess: building log message
+I/ActivityManager(  522): Start proc 2999:com.google.android.tts/u0a149 for service {com.google.android.tts/com.google.android.apps.speech.tts.googletts.service.GoogleTtsService}
+W/ActivityManager(  522): Slow operation: 422ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  522): Slow operation: 422ms so far, now at startProcess: done updating pids map
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10128. pid: 2731
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10161. pid: 2915
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10142. pid: 2302
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10134. pid: 2942
+W/ActivityManager(  522): Slow operation: 78ms so far, now at startProcess: returned from zygote!
+W/ActivityManager(  522): Slow operation: 84ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  522): Slow operation: 84ms so far, now at startProcess: building log message
+I/ActivityManager(  522): Start proc 3199:com.google.android.documentsui/u0a99 for broadcast {com.google.android.documentsui/com.android.documentsui.PreBootReceiver}
+W/ActivityManager(  522): Slow operation: 84ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  522): Slow operation: 85ms so far, now at startProcess: done updating pids map
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10149. pid: 2999
+W/ActivityManager(  522): Slow operation: 79ms so far, now at startProcess: returned from zygote!
+W/ActivityManager(  522): Slow operation: 79ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  522): Slow operation: 79ms so far, now at startProcess: building log message
+I/ActivityManager(  522): Start proc 3224:com.google.android.gms.unstable/u0a131 for service {com.google.android.gms/com.google.android.gms.droidguard.DroidGuardService}
+W/ActivityManager(  522): Slow operation: 79ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  522): Slow operation: 81ms so far, now at startProcess: done updating pids map
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10099. pid: 3199
+I/ActivityManager(  522): Posting BOOT_COMPLETED user #0
+W/ActivityManager(  522): Slow operation: 99ms so far, now at startProcess: returned from zygote!
+W/ActivityManager(  522): Slow operation: 108ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  522): Slow operation: 108ms so far, now at startProcess: building log message
+I/ActivityManager(  522): Start proc 3311:com.android.traceur/u0a116 for broadcast {com.android.traceur/com.android.traceur.Receiver}
+W/ActivityManager(  522): Slow operation: 109ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  522): Slow operation: 109ms so far, now at startProcess: done updating pids map
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10116. pid: 3311
+I/ActivityManager(  522): Start proc 3383:com.google.android.onetimeinitializer/u0a126 for broadcast {com.google.android.onetimeinitializer/com.google.android.onetimeinitializer.OneTimeInitializerReceiver}
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10126. pid: 3383
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10131. pid: 3224
+W/ActivityManager(  522): Slow operation: 104ms so far, now at startProcess: returned from zygote!
+W/ActivityManager(  522): Slow operation: 112ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  522): Slow operation: 112ms so far, now at startProcess: building log message
+I/ActivityManager(  522): Start proc 3535:com.android.camera2/u0a147 for broadcast {com.android.camera2/com.android.camera.SetActivitiesCameraReceiver}
+W/ActivityManager(  522): Slow operation: 113ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  522): Slow operation: 113ms so far, now at startProcess: done updating pids map
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10147. pid: 3535
+W/ActivityManager(  522): Slow operation: 208ms so far, now at startProcess: returned from zygote!
+W/ActivityManager(  522): Slow operation: 210ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  522): Slow operation: 210ms so far, now at startProcess: building log message
+I/ActivityManager(  522): Start proc 3576:com.android.dynsystem/1000 for broadcast {com.android.dynsystem/com.android.dynsystem.BootCompletedReceiver}
+W/ActivityManager(  522): Slow operation: 210ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  522): Slow operation: 211ms so far, now at startProcess: done updating pids map
+I/ActivityManager(  522): Start proc 3603:com.android.intentresolver/u0a92 for broadcast {com.android.intentresolver/com.android.intentresolver.ChooserActivityReEnabler}
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 1000. pid: 3576
+W/ActivityManager(  522): Slow operation: 186ms so far, now at startProcess: returned from zygote!
+W/ActivityManager(  522): Slow operation: 186ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  522): Slow operation: 186ms so far, now at startProcess: building log message
+I/ActivityManager(  522): Start proc 3608:com.android.dynsystem:dynsystem/1000 for service {com.android.dynsystem/com.android.dynsystem.DynamicSystemInstallationService}
+W/ActivityManager(  522): Slow operation: 186ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  522): Slow operation: 186ms so far, now at startProcess: done updating pids map
+W/ActivityManager(  522): Slow operation: 57ms so far, now at finishAttachApplicationInner: after dispatching broadcasts
+I/ActivityManager(  522): Start proc 3659:com.android.nfc/1027 for broadcast {com.android.nfc/com.android.nfc.NfcBootCompletedReceiver}
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 1000. pid: 3608
+I/ActivityManager(  522): reportOnUserCompletedEvent(0): stored=10, eligible=111
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10092. pid: 3603
+I/ActivityManager(  522): com.android.shell is exempt from freezer
+W/ActivityManager(  522): Slow operation: 78ms so far, now at startProcess: returned from zygote!
+I/ActivityManager(  522): Killing 3603:com.android.intentresolver/u0a92 (adj 915): change com.android.intentresolver
+W/ActivityManager(  522): Slow operation: 212ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  522): Slow operation: 212ms so far, now at startProcess: building log message
+I/ActivityManager(  522): Start proc 3688:com.android.shell/2000 for broadcast {com.android.shell/com.android.shell.HeapDumpReceiver}
+W/ActivityManager(  522): Slow operation: 212ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  522): Slow operation: 212ms so far, now at startProcess: done updating pids map
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 1027. pid: 3659
+I/ActivityManager(  522): Killing 3659:com.android.nfc/1027 (adj 905): change com.android.nfc
+I/ActivityManager(  522): Background started FGS: Allowed [callingPackage: com.google.android.inputmethod.latin; callingUid: 10140; uidState: IMPB; uidBFSL: n/a; intent: Intent { cmp=com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.dataservice.superpacks.SuperpacksForegroundTaskService }; code:CURRENT_INPUT_METHOD; tempAllowListReason:<null>; targetSdkVersion:33; callerTargetSdkVersion:33; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+W/ActivityManager(  522): Foreground service started from background can not have location/camera/microphone access: service com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.dataservice.superpacks.SuperpacksForegroundTaskService
+W/ActivityManager(  522): Slow operation: 76ms so far, now at startProcess: asking zygote to start proc
+W/ActivityManager(  522): Slow operation: 77ms so far, now at startProcess: done starting proc!
+W/ActivityManager(  522): Slow operation: 90ms so far, now at startProcess: returned from zygote!
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 2000. pid: 3688
+W/ActivityManager(  522): Slow operation: 192ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  522): Slow operation: 192ms so far, now at startProcess: building log message
+I/ActivityManager(  522): Start proc 3731:com.google.android.configupdater/u0a129 for broadcast {com.google.android.configupdater/com.google.android.configupdater.MainReceiver}
+W/ActivityManager(  522): Slow operation: 192ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  522): Slow operation: 192ms so far, now at startProcess: done updating pids map
+W/ActivityManager(  522): Slow operation: 52ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  522): Slow operation: 53ms so far, now at startProcess: building log message
+I/ActivityManager(  522): Start proc 3750:com.google.android.rkpdapp/u0a172 for service {com.google.android.rkpdapp/com.android.rkpdapp.service.RemoteProvisioningService}
+W/ActivityManager(  522): Slow operation: 53ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  522): Slow operation: 53ms so far, now at startProcess: done updating pids map
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10129. pid: 3731
+I/ActivityManager(  522): com.google.android.packageinstaller is exempt from freezer
+W/ActivityManager(  522): Slow operation: 99ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  522): Slow operation: 99ms so far, now at startProcess: building log message
+I/ActivityManager(  522): Start proc 3848:com.google.android.packageinstaller/u0a94 for broadcast {com.google.android.packageinstaller/com.android.packageinstaller.TemporaryFileManager}
+W/ActivityManager(  522): Slow operation: 100ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  522): Slow operation: 100ms so far, now at startProcess: done updating pids map
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10172. pid: 3750
+I/ActivityManager(  522): Broadcasting: Intent { act=android.intent.action.CLOSE_SYSTEM_DIALOGS flg=0x400000 }
+I/ActivityManager(  522): Enqueued broadcast Intent { act=android.intent.action.CLOSE_SYSTEM_DIALOGS flg=0x400000 }: 0
+E/ActivityManager(  522): Unable to freeze binder for 2302: -11
+I/ActivityManager(  522): Killing 2302:com.google.android.gm/u0a142 (adj 0): change com.google.android.gm
+W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gm/androidx.work.impl.background.systemjob.SystemJobService in 1000ms for connection
+W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gm/com.android.email.job.MigrateDaJob$MigrateDaJobService in 10991ms for connection
+W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gm/com.android.email.job.BootCompletedJob$BootCompletedJobService in 20991ms for connection
+W/ActivityManager(  522): finishReceiver: no app for android.os.BinderProxy@2cd45d8
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10094. pid: 3848
+W/libc    ( 1470): Access denied finding property "ro.hardware.chipname"
+I/ActivityManager(  522): Background started FGS: Allowed [callingPackage: com.google.android.apps.wellbeing; callingUid: 10119; uidState: BTOP; uidBFSL: [BFSL]; intent: Intent { cmp=com.google.android.apps.wellbeing/com.google.apps.tiktok.concurrent.InternalForegroundService (has extras) }; code:BACKGROUND_ACTIVITY_PERMISSION; tempAllowListReason:<2dd53d1 android.intent.action.BOOT_COMPLETED/u0,reasonCode:BOOT_COMPLETED,duration:20000,callingUid:1000>; targetSdkVersion:33; callerTargetSdkVersion:33; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+I/ActivityManager(  522): Start proc 3918:com.google.android.projection.gearhead:shared/u0a123 for broadcast {com.google.android.projection.gearhead/com.google.android.apps.auto.components.app.fzero.FzeroReceiver}
+I/ActivityManager(  522): Start proc 3938:com.google.android.settings.intelligence/u0a118 for broadcast {com.google.android.settings.intelligence/com.google.android.settings.intelligence.modules.battery.impl.usage.BootBroadcastReceiver}
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10123. pid: 3918
+I/ActivityManager(  522): Start proc 3961:com.google.android.gm/u0a142 for broadcast {com.google.android.gm/com.google.android.libraries.internal.growth.growthkit.tiktok.GrowthKitBootCompletedListener_Receiver}
+W/ActivityManager(  522): Unable to start service Intent { act=com.google.android.gms.home.service.START pkg=com.google.android.gms } U=0: not found
+W/ActivityManager(  522): Unbind failed: could not find connection for android.os.BinderProxy@b628633
+E/ActivityManager(  522): Sending non-protected broadcast com.android.settings.battery.action.PERIODIC_JOB_RECHECK from system 1048:com.android.settings/1000 pkg com.android.settings
+E/ActivityManager(  522): java.lang.Throwable
+E/ActivityManager(  522): 	at com.android.server.am.ActivityManagerService.checkBroadcastFromSystem(ActivityManagerService.java:14306)
+E/ActivityManager(  522): 	at com.android.server.am.ActivityManagerService.broadcastIntentLockedTraced(ActivityManagerService.java:15131)
+E/ActivityManager(  522): 	at com.android.server.am.ActivityManagerService.broadcastIntentLocked(ActivityManagerService.java:14370)
+E/ActivityManager(  522): 	at com.android.server.am.ActivityManagerService.broadcastIntentWithFeature(ActivityManagerService.java:15336)
+E/ActivityManager(  522): 	at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:2653)
+E/ActivityManager(  522): 	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2720)
+E/ActivityManager(  522): 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+E/ActivityManager(  522): 	at android.os.Binder.execTransact(Binder.java:1275)
+W/libc    ( 3224): Access denied finding property "persist.adb.tls_server.enable"
+W/libc    ( 3224): Access denied finding property "service.adb.tls.port"
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10118. pid: 3938
+E/ActivityManager(  522): Unable to freeze binder for 3938: -11
+I/ActivityManager(  522): Killing 3938:com.google.android.settings.intelligence/u0a118 (adj 0): change com.google.android.settings.intelligence
+W/ActivityManager(  522): finishReceiver: no app for android.os.BinderProxy@ba22893
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10142. pid: 3961
+I/ActivityManager(  522): Broadcast completed: result=0
+W/ActivityManager(  522): Slow operation: 55ms so far, now at startProcess: returned from zygote!
+W/ActivityManager(  522): Slow operation: 64ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  522): Slow operation: 64ms so far, now at startProcess: building log message
+I/ActivityManager(  522): Start proc 4142:com.google.android.settings.intelligence/u0a118 for broadcast {com.google.android.settings.intelligence/com.google.android.settings.intelligence.modules.contextualcards.impl.JobBootBroadcastReceiver}
+W/ActivityManager(  522): Slow operation: 65ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  522): Slow operation: 65ms so far, now at startProcess: done updating pids map
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10118. pid: 4142
+W/libc    ( 1048): Access denied finding property "ro.vendor.aware_available"
+W/ActivityTaskManager(  522): callingPackage for (uid=2000, pid=4266) has no WPC
+I/ActivityTaskManager(  522): START u0 {flg=0x10000000 cmp=hr.zaducan.popis/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+W/ActivityManager(  522): Slow operation: 143ms so far, now at startProcess: returned from zygote!
+W/ActivityManager(  522): Slow operation: 196ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  522): Slow operation: 196ms so far, now at startProcess: building log message
+I/ActivityManager(  522): Start proc 4274:hr.zaducan.popis/u0a192 for next-top-activity {hr.zaducan.popis/hr.zaducan.popis.MainActivity}
+W/ActivityManager(  522): Slow operation: 196ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  522): Slow operation: 197ms so far, now at startProcess: done updating pids map
+W/libc    ( 1048): Access denied finding property "ro.vendor.aware_available"
+W/ActivityManager(  522): Slow operation: 132ms so far, now at attachApplicationLocked: immediately before bindApplication
+W/ActivityManager(  522): Slow operation: 132ms so far, now at attachApplicationLocked: immediately after bindApplication
+W/ActivityManager(  522): Slow operation: 132ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+W/ActivityManager(  522): Slow operation: 55ms so far, now at finishAttachApplicationInner: after mServices.attachApplicationLocked
+W/ActivityManager(  522): Slow operation: 83ms so far, now at finishAttachApplicationInner: after dispatching broadcasts
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 4274
+W/ActivityManager(  522): Slow operation: 56ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  522): Slow operation: 57ms so far, now at startProcess: building log message
+I/ActivityManager(  522): Start proc 4320:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {hr.zaducan.popis/org.chromium.content.app.SandboxedProcessService0:0}
+W/ActivityManager(  522): Slow operation: 57ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  522): Slow operation: 57ms so far, now at startProcess: done updating pids map
+W/libc    ( 1048): Access denied finding property "ro.vendor.aware_available"
+W/libc    ( 1048): Access denied finding property "ro.vendor.aware_available"
+W/chromium( 4274): [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
+W/ActivityManager(  522): Slow operation: 71ms so far, now at finishAttachApplicationInner: after mServices.attachApplicationLocked
+W/ActivityManager(  522): Slow operation: 71ms so far, now at finishAttachApplicationInner: after dispatching broadcasts
+I/ActivityManager(  522): Finished processing BOOT_COMPLETED for u0
+W/ActivityManager(  522): Slow operation: 144ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  522): Slow operation: 145ms so far, now at startProcess: building log message
+I/ActivityManager(  522): Start proc 4389:com.google.android.webview:webview_apk/u0a134 for service {com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}
+W/ActivityManager(  522): Slow operation: 145ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  522): Slow operation: 145ms so far, now at startProcess: done updating pids map
+I/ActivityManager(  522): Background started FGS: Allowed [callingPackage: com.google.android.apps.wellbeing; callingUid: 10119; uidState: BTOP; uidBFSL: [BFSL]; intent: Intent { cmp=com.google.android.apps.wellbeing/com.google.apps.tiktok.concurrent.InternalForegroundService (has extras) }; code:BACKGROUND_ACTIVITY_PERMISSION; tempAllowListReason:<2dd53d1 android.intent.action.BOOT_COMPLETED/u0,reasonCode:BOOT_COMPLETED,duration:20000,callingUid:1000>; targetSdkVersion:33; callerTargetSdkVersion:33; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 99000. pid: 4320
+I/ActivityTaskManager(  522): Displayed hr.zaducan.popis/.MainActivity for user 0: +2s974ms
+W/libc    ( 1048): Access denied finding property "ro.vendor.aware_available"
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10134. pid: 4389
+W/libc    ( 1048): Access denied finding property "ro.vendor.aware_available"
+W/libc    ( 3224): Access denied finding property "persist.adb.tls_server.enable"
+W/libc    ( 3224): Access denied finding property "service.adb.tls.port"
+W/libc    ( 3224): Access denied finding property "persist.adb.tls_server.enable"
+W/libc    ( 3224): Access denied finding property "service.adb.tls.port"
+W/libc    ( 1048): Access denied finding property "ro.vendor.aware_available"
+I/ActivityManager(  522): Start proc 4504:com.android.emergency/u0a164 for content provider {com.android.emergency/com.android.emergency.EmergencySearchIndexablesProvider}
+I/ActivityManager(  522): Start proc 4518:com.google.android.apps.messaging/u0a130 for content provider {com.google.android.apps.messaging/com.google.android.apps.messaging.settings.search.MessagesSearchIndexablesProvider}
+W/ActivityManager(  522): Slow operation: 51ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  522): Slow operation: 51ms so far, now at startProcess: building log message
+I/ActivityManager(  522): Start proc 4523:com.google.android.gms.ui/u0a131 for content provider {com.google.android.gms/com.google.android.gms.app.search.GmsSearchIndexablesProvider}
+W/ActivityManager(  522): Slow operation: 51ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  522): Slow operation: 51ms so far, now at startProcess: done updating pids map
+W/ActivityManager(  522): Slow operation: 74ms so far, now at startProcess: returned from zygote!
+W/ActivityManager(  522): Slow operation: 90ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  522): Slow operation: 90ms so far, now at startProcess: building log message
+I/ActivityManager(  522): Start proc 4529:com.google.android.marvin.talkback/u0a138 for content provider {com.google.android.marvin.talkback/com.google.android.accessibility.talkback.preference.search.TalkBackSearchIndexablesProvider}
+W/ActivityManager(  522): Slow operation: 90ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  522): Slow operation: 90ms so far, now at startProcess: done updating pids map
+W/ActivityManager(  522): Slow operation: 89ms so far, now at startProcess: asking zygote to start proc
+W/ActivityManager(  522): Slow operation: 153ms so far, now at startProcess: returned from zygote!
+W/ActivityManager(  522): Slow operation: 268ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  522): Slow operation: 268ms so far, now at startProcess: building log message
+I/ActivityManager(  522): Start proc 4531:com.google.android.healthconnect.controller/u0a177 for content provider {com.google.android.healthconnect.controller/com.android.healthconnect.controller.searchindexables.HealthConnectSearchIndexablesProvider}
+W/ActivityManager(  522): Slow operation: 268ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  522): Slow operation: 269ms so far, now at startProcess: done updating pids map
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10164. pid: 4504
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10177. pid: 4531
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10138. pid: 4529
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10131. pid: 4523
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10130. pid: 4518
+W/libc    ( 3224): Access denied finding property "persist.adb.tls_server.enable"
+W/libc    ( 3224): Access denied finding property "service.adb.tls.port"
+I/ActivityManager(  522): Background started FGS: Allowed [callingPackage: com.google.android.apps.messaging; callingUid: 10130; uidState: CEM ; uidBFSL: n/a; intent: Intent { cmp=com.google.android.apps.messaging/com.google.apps.tiktok.concurrent.InternalForegroundService (has extras) }; code:BACKGROUND_FGS_PERMISSION; tempAllowListReason:<null>; targetSdkVersion:34; callerTargetSdkVersion:34; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+W/ActivityManager(  522): Foreground service started from background can not have location/camera/microphone access: service com.google.android.apps.messaging/com.google.apps.tiktok.concurrent.InternalForegroundService
+W/libc    ( 1470): Access denied finding property "ro.hardware.chipname"
+W/libc    ( 3224): Access denied finding property "persist.adb.tls_server.enable"
+W/libc    ( 3224): Access denied finding property "service.adb.tls.port"
+W/libc    ( 4733): Access denied finding property "ro.product.name_for_attestation"
+W/libc    ( 4733): Access denied finding property "ro.product.brand_for_attestation"
+W/libc    ( 4733): Access denied finding property "ro.product.model_for_attestation"
+W/libc    ( 3224): Access denied finding property "persist.adb.tls_server.enable"
+W/libc    ( 3224): Access denied finding property "service.adb.tls.port"
+W/libc    ( 3224): Access denied finding property "persist.adb.tls_server.enable"
+W/libc    ( 3224): Access denied finding property "service.adb.tls.port"
+W/libc    ( 1048): Access denied finding property "ro.vendor.aware_available"
+W/libc    ( 3224): Access denied finding property "persist.adb.tls_server.enable"
+W/libc    ( 3224): Access denied finding property "service.adb.tls.port"
+W/libc    ( 1048): Access denied finding property "ro.vendor.aware_available"
+W/libc    ( 1048): Access denied finding property "ro.vendor.aware_available"
+W/libc    ( 3224): Access denied finding property "persist.adb.tls_server.enable"
+W/libc    ( 3224): Access denied finding property "service.adb.tls.port"
+W/libc    ( 4894): Access denied finding property "ro.product.name_for_attestation"
+W/libc    ( 4894): Access denied finding property "ro.product.brand_for_attestation"
+W/libc    ( 4894): Access denied finding property "ro.product.model_for_attestation"
+W/libc    ( 3224): Access denied finding property "persist.adb.tls_server.enable"
+W/libc    ( 3224): Access denied finding property "service.adb.tls.port"
+I/ActivityManager(  522): Start proc 4937:com.google.android.googlequicksearchbox/u0a132 for broadcast {com.google.android.googlequicksearchbox/com.google.android.libraries.phenotype.client.stable.PhenotypeUpdateBackgroundBroadcastReceiver}
+W/ActivityManager(  522): Receiver with filter android.content.IntentFilter@538c3b5 already registered for pid 4937, callerPackage is com.google.android.googlequicksearchbox
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10132. pid: 4937
+W/ActivityManager(  522): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/ActivityTaskManager(  522): callingPackage for (uid=2000, pid=5025) has no WPC
+I/ActivityTaskManager(  522): START u0 {act=android.intent.action.VIEW dat=zaducan://import/... flg=0x10000000 cmp=hr.zaducan.popis/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+I/ActivityManager(  522): Background started FGS: Allowed [callingPackage: com.google.android.googlequicksearchbox; callingUid: 10132; uidState: BFGS; uidBFSL: [BFSL]; intent: Intent { cmp=com.google.android.googlequicksearchbox/com.google.android.libraries.mdi.download.foreground.sting.ForegroundDownloadService (has extras) }; code:ACTIVITY_STARTER; tempAllowListReason:<null>; targetSdkVersion:31; callerTargetSdkVersion:31; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+W/libc    ( 3224): Access denied finding property "persist.adb.tls_server.enable"
+W/libc    ( 3224): Access denied finding property "service.adb.tls.port"
+W/libc    ( 5098): Access denied finding property "ro.product.name_for_attestation"
+W/libc    ( 5098): Access denied finding property "ro.product.brand_for_attestation"
+W/libc    ( 5098): Access denied finding property "ro.product.model_for_attestation"
+W/ActivityManager(  522): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/libc    ( 5127): Access denied finding property "ro.product.name_for_attestation"
+W/libc    ( 5127): Access denied finding property "ro.product.brand_for_attestation"
+W/libc    ( 5127): Access denied finding property "ro.product.model_for_attestation"
+W/ActivityManager(  522): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+I/ActivityManager(  522): Start proc 5178:com.google.android.apps.messaging:rcs/u0a130 for service {com.google.android.apps.messaging/com.google.android.ims.service.JibeService}
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10130. pid: 5178
+W/libc    ( 3224): Access denied finding property "persist.adb.tls_server.enable"
+W/libc    ( 3224): Access denied finding property "service.adb.tls.port"
+W/ActivityManager(  522): Unable to start service Intent { act=com.google.android.play.core.splitinstall.BIND_SPLIT_INSTALL_SERVICE pkg=com.android.vending } U=0: not found
+W/libc    ( 3224): Access denied finding property "persist.adb.tls_server.enable"
+W/libc    ( 3224): Access denied finding property "service.adb.tls.port"
+I/ActivityManager(  522): Background started FGS: Allowed [callingPackage: com.google.android.inputmethod.latin; callingUid: 10140; uidState: IMPB; uidBFSL: n/a; intent: Intent { cmp=com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.dataservice.superpacks.SuperpacksForegroundTaskService }; code:CURRENT_INPUT_METHOD; tempAllowListReason:<null>; targetSdkVersion:33; callerTargetSdkVersion:33; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+W/ActivityManager(  522): Foreground service started from background can not have location/camera/microphone access: service com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.dataservice.superpacks.SuperpacksForegroundTaskService
+W/libc    ( 5275): Access denied finding property "ro.product.name_for_attestation"
+W/libc    ( 5275): Access denied finding property "ro.product.brand_for_attestation"
+W/libc    ( 5275): Access denied finding property "ro.product.model_for_attestation"
+W/ActivityManager(  522): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+I/ActivityManager(  522): Start proc 5322:com.google.android.webview/u0a134 for broadcast {com.google.android.webview/com.google.android.libraries.phenotype.client.stable.PhenotypeUpdateBackgroundBroadcastReceiver}
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10134. pid: 5322
+W/ActivityManager(  522): Unable to start service Intent { act=android.settings.hats.START_SERVICE pkg=com.google.android.settings.intelligence (has extras) } U=0: not found
+E/ActivityManager(  522): Unable to freeze binder for 4142: -11
+I/ActivityManager(  522): Killing 4142:com.google.android.settings.intelligence/u0a118 (adj 0): change com.google.android.settings.intelligence
+W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.ComputeNewInferencesJobService in 1000ms for connection
+W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.PruneDatabaseJobService in 11000ms for connection
+W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.RoutinesJobIntentService in 21000ms for connection
+W/libc    ( 1048): Access denied finding property "ro.vendor.aware_available"
+W/libc    ( 1048): Access denied finding property "ro.vendor.aware_available"
+W/libc    ( 1048): Access denied finding property "ro.vendor.aware_available"
+W/libc    ( 1048): Access denied finding property "ro.vendor.aware_available"
+W/libc    ( 1048): Access denied finding property "ro.vendor.aware_available"
+W/libc    ( 1048): Access denied finding property "ro.vendor.aware_available"
+W/libc    ( 1048): Access denied finding property "ro.vendor.aware_available"
+I/ActivityManager(  522): Start proc 5383:com.google.android.settings.intelligence/u0a118 for service {com.google.android.settings.intelligence/com.google.android.settings.intelligence.modules.routines.impl.ComputeNewInferencesJobService}
+W/libc    ( 1048): Access denied finding property "ro.vendor.aware_available"
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10118. pid: 5383
+W/libc    ( 1048): Access denied finding property "ro.vendor.aware_available"
+W/libc    ( 1048): Access denied finding property "ro.vendor.aware_available"
+W/libc    ( 1048): Access denied finding property "ro.vendor.aware_available"
+W/libc    ( 1048): Access denied finding property "ro.vendor.aware_available"
+W/libc    ( 1048): Access denied finding property "ro.vendor.aware_available"
+I/ActivityTaskManager(  522): Activity reported stop, but no longer stopping: ActivityRecord{cdf416 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7} STOPPED
+W/libc    ( 5432): Access denied finding property "ro.product.name_for_attestation"
+W/libc    ( 5432): Access denied finding property "ro.product.brand_for_attestation"
+W/libc    ( 5432): Access denied finding property "ro.product.model_for_attestation"
+W/ActivityManager(  522): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+I/ActivityTaskManager(  522): START u0 {act=android.intent.action.CHOOSER cmp=com.android.intentresolver/.ChooserActivity (has extras)} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+I/ActivityManager(  522): Start proc 5531:com.android.intentresolver/u0a92 for next-top-activity {com.android.intentresolver/com.android.intentresolver.ChooserActivity}
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10092. pid: 5531
+I/ActivityTaskManager(  522): Displayed com.android.intentresolver/.ChooserActivity for user 0: +1s75ms
+W/libc    ( 5602): Access denied finding property "ro.product.name_for_attestation"
+W/libc    ( 5602): Access denied finding property "ro.product.brand_for_attestation"
+W/libc    ( 5602): Access denied finding property "ro.product.model_for_attestation"
+W/ActivityManager(  522): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+I/ActivityManager(  522): Process com.google.android.gms (pid 1470) has died: fg  BFGS
+W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/.icing.service.IndexWorkerService in 1000ms for start-requested
+W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/.chimera.GmsIntentOperationService in 11000ms for start-requested
+W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/.chimera.container.ExternalFileApkService in 21000ms for start-requested
+W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/.nearby.exposurenotification.WakeUpService in 31000ms for connection
+I/ActivityManager(  522): Process com.google.android.gms.persistent (pid 1418) has died: fg  BFGS
+W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/.nearby.sharing.ReceiveSurfaceService in 30975ms for start-requested
+W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/.deviceconnection.service.DeviceConnectionWatcherService in 40975ms for start-requested
+W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentDirectBootAwareApiService in 50975ms for connection
+W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/.nearby.messages.service.NearbyMessagesService in 60975ms for start-requested
+W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/.nearby.exposurenotification.service.ExposureNotificationInternalService in 70975ms for start-requested
+W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentBoundBrokerService in 80975ms for connection
+W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/.location.geocode.GeocodeService in 90975ms for connection
+W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/.gcm.nts.SchedulerService in 100975ms for start-requested
+W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentIntentOperationService in 110975ms for start-requested
+W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/.auth.setup.devicesignals.LockScreenService in 120975ms for start-requested
+W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/com.google.android.location.network.NetworkLocationService in 130975ms for connection
+W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/.gcm.GcmService in 140975ms for start-requested
+W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/.auth.account.authenticator.GoogleAccountAuthenticatorService in 150975ms for connection
+W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/com.google.android.location.fused.FusedLocationService in 160975ms for connection
+W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/.thunderbird.EmergencyPersistentService in 170975ms for start-requested
+W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/.common.stats.GmsCoreStatsService in 180975ms for start-requested
+W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/.location.persistent.LocationPersistentService in 190975ms for start-requested
+W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/.clearcut.debug.ClearcutDebugDumpService in 200975ms for start-requested
+W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/com.google.android.contextmanager.service.ContextManagerService in 210975ms for start-requested
+W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.server.GoogleLocationService in 220975ms for start-requested
+W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.server.HardwareArProviderService in 230975ms for connection
+W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/.nearby.exposurenotification.service.ExposureMatchingService in 240968ms for start-requested
+W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentApiService in 250968ms for connection
+W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/.geotimezone.GeoTimeZoneService in 260968ms for connection
+W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.GoogleLocationManagerService in 270968ms for start-requested
+I/ActivityManager(  522): Start proc 5697:com.google.android.gms.persistent/u0a131 for service {com.google.android.gms/com.google.android.gms.chimera.PersistentBoundBrokerService}
+W/ActivityManager(  522): Rescheduling restart of crashed service com.google.android.gms/.icing.service.IndexWorkerService in 918ms for other
+W/ActivityManager(  522): Rescheduling restart of crashed service com.google.android.gms/.chimera.GmsIntentOperationService in 10918ms for other
+W/ActivityManager(  522): Rescheduling restart of crashed service com.google.android.gms/.chimera.container.ExternalFileApkService in 20918ms for other
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10131. pid: 5697
+I/ActivityManager(  522): Start proc 5760:com.google.android.gms/u0a131 for service {com.google.android.gms/com.google.android.gms.checkin.CheckinApiService}
+I/ActivityManager(  522): Process com.google.android.gms.ui (pid 4523) has died: fg  SVC 
+W/ActivityManager(  522): Scheduling restart of crashed service com.google.android.gms/.chimera.UiIntentOperationService in 1000ms for start-requested
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10131. pid: 5760
+W/ActivityManager(  522): Unable to start service Intent { act=com.google.android.gms.home.service.START pkg=com.google.android.gms } U=0: not found
+W/ActivityManager(  522): Unbind failed: could not find connection for android.os.BinderProxy@264082c
+W/libc    ( 5760): Access denied finding property "ro.hardware.chipname"
+I/ActivityManager(  522): Start proc 5937:com.google.android.gms.ui/u0a131 for service {com.google.android.gms/com.google.android.gms.chimera.UiIntentOperationService}
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10131. pid: 5937
+W/libc    ( 3224): Access denied finding property "persist.adb.tls_server.enable"
+W/libc    ( 3224): Access denied finding property "service.adb.tls.port"
+I/ActivityTaskManager(  522): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=2
+W/ActivityTaskManager(  522): callingPackage for (uid=2000, pid=6031) has no WPC
+I/ActivityTaskManager(  522): START u0 {flg=0x10000000 cmp=hr.zaducan.popis/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=2
+W/libc    ( 6072): Access denied finding property "ro.product.name_for_attestation"
+W/libc    ( 6072): Access denied finding property "ro.product.brand_for_attestation"
+W/libc    ( 6072): Access denied finding property "ro.product.model_for_attestation"
+W/ActivityManager(  522): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/libc    ( 6114): Access denied finding property "ro.product.name_for_attestation"
+W/libc    ( 6114): Access denied finding property "ro.product.brand_for_attestation"
+W/libc    ( 6114): Access denied finding property "ro.product.model_for_attestation"
+W/ActivityManager(  522): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/libc    ( 5760): Access denied finding property "ro.hardware.chipname"
+W/libc    ( 3224): Access denied finding property "persist.adb.tls_server.enable"
+W/libc    ( 3224): Access denied finding property "service.adb.tls.port"
+W/libc    ( 6254): Access denied finding property "ro.product.name_for_attestation"
+W/libc    ( 6254): Access denied finding property "ro.product.brand_for_attestation"
+W/libc    ( 6254): Access denied finding property "ro.product.model_for_attestation"
+W/libc    ( 3224): Access denied finding property "persist.adb.tls_server.enable"
+W/libc    ( 3224): Access denied finding property "service.adb.tls.port"
+W/ActivityManager(  522): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/ActivityManager(  522): Unable to start service Intent { act=com.google.android.gms.drive.ApiService.RESET_AFTER_BOOT flg=0x4 cmp=com.google.android.gms/.drive.api.ApiService (has extras) } U=0: not found
+W/libc    ( 6286): Access denied finding property "ro.product.name_for_attestation"
+W/libc    ( 6286): Access denied finding property "ro.product.brand_for_attestation"
+W/libc    ( 6286): Access denied finding property "ro.product.model_for_attestation"
+W/ActivityManager(  522): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/libc    ( 6348): Access denied finding property "ro.product.name_for_attestation"
+W/libc    ( 6348): Access denied finding property "ro.product.brand_for_attestation"
+W/libc    ( 6348): Access denied finding property "ro.product.model_for_attestation"
+W/ActivityManager(  522): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/libc    ( 6385): Access denied finding property "ro.product.name_for_attestation"
+W/libc    ( 6385): Access denied finding property "ro.product.brand_for_attestation"
+W/libc    ( 6385): Access denied finding property "ro.product.model_for_attestation"
+W/ActivityManager(  522): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/libc    ( 6419): Access denied finding property "ro.product.name_for_attestation"
+W/libc    ( 6419): Access denied finding property "ro.product.brand_for_attestation"
+W/libc    ( 6419): Access denied finding property "ro.product.model_for_attestation"
+W/ActivityManager(  522): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/libc    ( 6452): Access denied finding property "ro.product.name_for_attestation"
+W/libc    ( 6452): Access denied finding property "ro.product.brand_for_attestation"
+W/libc    ( 6452): Access denied finding property "ro.product.model_for_attestation"
+W/ActivityManager(  522): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/libc    ( 6493): Access denied finding property "ro.product.name_for_attestation"
+W/libc    ( 6493): Access denied finding property "ro.product.brand_for_attestation"
+W/libc    ( 6493): Access denied finding property "ro.product.model_for_attestation"
+W/ActivityManager(  522): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/libc    ( 6519): Access denied finding property "ro.product.name_for_attestation"
+W/libc    ( 6519): Access denied finding property "ro.product.brand_for_attestation"
+W/libc    ( 6519): Access denied finding property "ro.product.model_for_attestation"
+W/ActivityManager(  522): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/libc    ( 6544): Access denied finding property "ro.product.name_for_attestation"
+W/libc    ( 6544): Access denied finding property "ro.product.brand_for_attestation"
+W/libc    ( 6544): Access denied finding property "ro.product.model_for_attestation"
+W/ActivityManager(  522): stopServiceToken startId 1163 is last, but have 1 remaining args
+W/ActivityManager(  522): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/libc    ( 6574): Access denied finding property "ro.product.name_for_attestation"
+W/libc    ( 6574): Access denied finding property "ro.product.brand_for_attestation"
+W/libc    ( 6574): Access denied finding property "ro.product.model_for_attestation"
+W/ActivityManager(  522): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/libc    ( 6598): Access denied finding property "ro.product.name_for_attestation"
+W/libc    ( 6598): Access denied finding property "ro.product.brand_for_attestation"
+W/libc    ( 6598): Access denied finding property "ro.product.model_for_attestation"
+W/libc    ( 5760): Access denied finding property "ro.hardware.chipname"
+W/libc    ( 3224): Access denied finding property "persist.adb.tls_server.enable"
+W/libc    ( 3224): Access denied finding property "service.adb.tls.port"
+W/ActivityManager(  522): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/libc    ( 3224): Access denied finding property "persist.adb.tls_server.enable"
+W/libc    ( 3224): Access denied finding property "service.adb.tls.port"
+W/libc    ( 6717): Access denied finding property "ro.product.name_for_attestation"
+W/libc    ( 6717): Access denied finding property "ro.product.brand_for_attestation"
+W/libc    ( 6717): Access denied finding property "ro.product.model_for_attestation"
+W/ActivityManager(  522): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/libc    ( 6743): Access denied finding property "ro.product.name_for_attestation"
+W/libc    ( 6743): Access denied finding property "ro.product.brand_for_attestation"
+W/libc    ( 6743): Access denied finding property "ro.product.model_for_attestation"
+W/ActivityManager(  522): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/libc    ( 6792): Access denied finding property "ro.product.name_for_attestation"
+W/libc    ( 6792): Access denied finding property "ro.product.brand_for_attestation"
+W/libc    ( 6792): Access denied finding property "ro.product.model_for_attestation"
+W/ActivityManager(  522): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/libc    ( 6823): Access denied finding property "ro.product.name_for_attestation"
+W/libc    ( 6823): Access denied finding property "ro.product.brand_for_attestation"
+W/libc    ( 6823): Access denied finding property "ro.product.model_for_attestation"
+W/ActivityManager(  522): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/libc    ( 6847): Access denied finding property "ro.product.name_for_attestation"
+W/libc    ( 6847): Access denied finding property "ro.product.brand_for_attestation"
+W/libc    ( 6847): Access denied finding property "ro.product.model_for_attestation"
+W/ActivityManager(  522): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/libc    ( 6871): Access denied finding property "ro.product.name_for_attestation"
+W/libc    ( 6871): Access denied finding property "ro.product.brand_for_attestation"
+W/libc    ( 6871): Access denied finding property "ro.product.model_for_attestation"
+W/ActivityManager(  522): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/libc    ( 6895): Access denied finding property "ro.product.name_for_attestation"
+W/libc    ( 6895): Access denied finding property "ro.product.brand_for_attestation"
+W/libc    ( 6895): Access denied finding property "ro.product.model_for_attestation"
+W/ActivityManager(  522): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/libc    ( 6924): Access denied finding property "ro.product.name_for_attestation"
+W/libc    ( 6924): Access denied finding property "ro.product.brand_for_attestation"
+W/libc    ( 6924): Access denied finding property "ro.product.model_for_attestation"
+W/ActivityManager(  522): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/libc    ( 6948): Access denied finding property "ro.product.name_for_attestation"
+W/libc    ( 6948): Access denied finding property "ro.product.brand_for_attestation"
+W/libc    ( 6948): Access denied finding property "ro.product.model_for_attestation"
+W/ActivityManager(  522): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/libc    ( 6972): Access denied finding property "ro.product.name_for_attestation"
+W/libc    ( 6972): Access denied finding property "ro.product.brand_for_attestation"
+W/libc    ( 6972): Access denied finding property "ro.product.model_for_attestation"
+W/ActivityManager(  522): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/libc    ( 6992): Access denied finding property "ro.product.name_for_attestation"
+W/libc    ( 6992): Access denied finding property "ro.product.brand_for_attestation"
+W/libc    ( 6992): Access denied finding property "ro.product.model_for_attestation"
+W/ActivityManager(  522): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/libc    ( 7012): Access denied finding property "ro.product.name_for_attestation"
+W/libc    ( 7012): Access denied finding property "ro.product.brand_for_attestation"
+W/libc    ( 7012): Access denied finding property "ro.product.model_for_attestation"
+W/ActivityManager(  522): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/libc    ( 7033): Access denied finding property "ro.product.name_for_attestation"
+W/libc    ( 7033): Access denied finding property "ro.product.brand_for_attestation"
+W/libc    ( 7033): Access denied finding property "ro.product.model_for_attestation"
+W/ActivityManager(  522): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/libc    ( 7053): Access denied finding property "ro.product.name_for_attestation"
+W/libc    ( 7053): Access denied finding property "ro.product.brand_for_attestation"
+W/libc    ( 7053): Access denied finding property "ro.product.model_for_attestation"
+W/ActivityManager(  522): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/libc    ( 3224): Access denied finding property "persist.adb.tls_server.enable"
+W/libc    ( 3224): Access denied finding property "service.adb.tls.port"
+W/libc    ( 7085): Access denied finding property "ro.product.name_for_attestation"
+W/libc    ( 7085): Access denied finding property "ro.product.brand_for_attestation"
+W/libc    ( 7085): Access denied finding property "ro.product.model_for_attestation"
+W/ActivityManager(  522): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/libc    ( 3224): Access denied finding property "persist.adb.tls_server.enable"
+W/libc    ( 7105): Access denied finding property "ro.product.name_for_attestation"
+W/libc    ( 7105): Access denied finding property "ro.product.brand_for_attestation"
+W/libc    ( 7105): Access denied finding property "ro.product.model_for_attestation"
+W/libc    ( 3224): Access denied finding property "service.adb.tls.port"
+W/ActivityManager(  522): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/libc    ( 7143): Access denied finding property "ro.product.name_for_attestation"
+W/libc    ( 7143): Access denied finding property "ro.product.brand_for_attestation"
+W/libc    ( 7143): Access denied finding property "ro.product.model_for_attestation"
+W/ActivityManager(  522): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/ActivityTaskManager(  522): callingPackage for (uid=2000, pid=7170) has no WPC
+I/ActivityTaskManager(  522): START u0 {flg=0x10000000 cmp=hr.zaducan.popis/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+W/libc    ( 7186): Access denied finding property "ro.product.name_for_attestation"
+W/libc    ( 7186): Access denied finding property "ro.product.brand_for_attestation"
+W/libc    ( 7186): Access denied finding property "ro.product.model_for_attestation"
+W/ActivityManager(  522): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/libc    ( 7210): Access denied finding property "ro.product.name_for_attestation"
+W/libc    ( 7210): Access denied finding property "ro.product.brand_for_attestation"
+W/libc    ( 7210): Access denied finding property "ro.product.model_for_attestation"
+W/ActivityManager(  522): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+I/ActivityManager(  522): Force stopping com.android.chrome appid=10150 user=-1: set debug app
+I/ActivityManager(  522): Killing 2689:com.android.chrome/u0a150 (adj 945): stop com.android.chrome due to set debug app
+W/ActivityTaskManager(  522): callingPackage for (uid=2000, pid=7242) has no WPC
+I/ActivityTaskManager(  522): START u0 {act=android.intent.action.VIEW dat=https://tocki96.github.io/... flg=0x10000000 pkg=com.android.chrome cmp=com.android.chrome/com.google.android.apps.chrome.IntentDispatcher} with LAUNCH_MULTIPLE from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+I/ActivityManager(  522): Start proc 7245:com.android.chrome/u0a150 for next-top-activity {com.android.chrome/com.google.android.apps.chrome.IntentDispatcher}
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10150. pid: 7245
+I/ActivityTaskManager(  522): START u0 {act=android.intent.action.VIEW dat=https://tocki96.github.io/... flg=0x14002000 pkg=com.android.chrome cmp=com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity (has extras)} with LAUNCH_SINGLE_INSTANCE_PER_TASK from uid 10150 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+W/ActivityManager(  522): Slow operation: 235ms so far, now at startProcess: returned from zygote!
+W/ActivityManager(  522): Slow operation: 235ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  522): Slow operation: 236ms so far, now at startProcess: building log message
+I/ActivityManager(  522): Start proc 7306:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai0 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:0}
+W/ActivityManager(  522): Slow operation: 236ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  522): Slow operation: 236ms so far, now at startProcess: done updating pids map
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 90000. pid: 7306
+I/ActivityTaskManager(  522): Displayed com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity for user 0: +958ms
+I/chromium( 7245): [INFO:policy_logger.cc(142)] :components/enterprise/browser/controller/chrome_browser_cloud_management_controller.cc(272) Deferring CBCM Controller Initialization until it is unblocked.
+I/ActivityManager(  522): Start proc 7334:com.android.chrome:privileged_process0/u0a150 for service {com.android.chrome/org.chromium.content.app.PrivilegedProcessService0}
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10150. pid: 7334
+W/ActivityManager(  522): Slow operation: 71ms so far, now at startProcess: returned from zygote!
+W/ActivityManager(  522): Slow operation: 71ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  522): Slow operation: 71ms so far, now at startProcess: building log message
+I/ActivityManager(  522): Start proc 7433:com.android.providers.partnerbookmarks/u0a101 for content provider {com.android.providers.partnerbookmarks/com.android.providers.partnerbookmarks.PartnerBookmarksProvider}
+W/ActivityManager(  522): Slow operation: 72ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  522): Slow operation: 72ms so far, now at startProcess: done updating pids map
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10101. pid: 7433
+W/libc    ( 7450): Access denied finding property "ro.product.name_for_attestation"
+W/libc    ( 7450): Access denied finding property "ro.product.brand_for_attestation"
+W/libc    ( 7450): Access denied finding property "ro.product.model_for_attestation"
+W/ActivityManager(  522): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/chromium( 7245): [WARNING:controller_impl.cc(1188)] Background download complete, client: 6, completion type: 0, file size:5398
+I/ActivityManager(  522): Start proc 7484:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1/u0ai1 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:1}
+W/chromium( 7245): [WARNING:controller_impl.cc(1188)] Background download complete, client: 6, completion type: 0, file size:265059
+W/chromium( 7245): [WARNING:controller_impl.cc(1188)] Background download complete, client: 6, completion type: 0, file size:5225
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 90001. pid: 7484
+I/ActivityManager(  522): Start proc 7499:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2/u0ai2 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:2}
+I/ActivityManager(  522): Start proc 7501:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3/u0ai3 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:3}
+W/chromium( 7245): [WARNING:controller_impl.cc(1188)] Background download complete, client: 6, completion type: 0, file size:5112
+W/chromium( 7245): [WARNING:controller_impl.cc(1188)] Background download complete, client: 6, completion type: 0, file size:5154
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 90003. pid: 7501
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 90002. pid: 7499
+W/ActivityManager(  522): Slow operation: 69ms so far, now at startProcess: returned from zygote!
+W/ActivityManager(  522): Slow operation: 70ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  522): Slow operation: 70ms so far, now at startProcess: building log message
+I/ActivityManager(  522): Start proc 7540:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4/u0ai4 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:4}
+W/ActivityManager(  522): Slow operation: 70ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  522): Slow operation: 73ms so far, now at startProcess: done updating pids map
+W/ActivityManager(  522): Slow operation: 66ms so far, now at startProcess: asking zygote to start proc
+I/chromium( 7484): [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+W/chromium( 7245): [WARNING:compositor_view.cc(341)] Child process died (type=6) pid=7484)
+W/chromium( 7245): [WARNING:controller_impl.cc(1188)] Background download complete, client: 6, completion type: 0, file size:45147
+I/chromium( 7501): [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+I/chromium( 7499): [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+W/ActivityManager(  522): Slow operation: 143ms so far, now at startProcess: returned from zygote!
+W/ActivityManager(  522): Exception when unbinding service com.android.chrome/org.chromium.content.app.SandboxedProcessService0:1
+W/ActivityManager(  522): android.os.DeadObjectException
+W/ActivityManager(  522): 	at android.os.BinderProxy.transactNative(Native Method)
+W/ActivityManager(  522): 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+W/ActivityManager(  522): 	at android.app.IApplicationThread$Stub$Proxy.scheduleUnbindService(IApplicationThread.java:1419)
+W/ActivityManager(  522): 	at com.android.server.am.ActiveServices.removeConnectionLocked(ActiveServices.java:5896)
+W/ActivityManager(  522): 	at com.android.server.am.ActiveServices.unbindServiceLocked(ActiveServices.java:3970)
+W/ActivityManager(  522): 	at com.android.server.am.ActivityManagerService.unbindService(ActivityManagerService.java:13426)
+W/ActivityManager(  522): 	at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:2907)
+W/ActivityManager(  522): 	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2720)
+W/ActivityManager(  522): 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+W/ActivityManager(  522): 	at android.os.Binder.execTransact(Binder.java:1275)
+W/chromium( 7245): [WARNING:compositor_view.cc(341)] Child process died (type=6) pid=7501)
+I/ActivityManager(  522): Killing 7484:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1/u0a150i-8999 (adj 905): isolated not needed
+I/ActivityManager(  522): Process com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3 (pid 7501) has died: vis BTOP
+W/ActivityManager(  522): Scheduling restart of crashed service com.android.chrome/org.chromium.content.app.SandboxedProcessService0:3 in 1000ms for connection
+W/ActivityManager(  522): Slow operation: 160ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  522): Slow operation: 160ms so far, now at startProcess: building log message
+I/ActivityManager(  522): Start proc 7546:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5/u0ai5 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:5}
+W/ActivityManager(  522): Slow operation: 161ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  522): Slow operation: 161ms so far, now at startProcess: done updating pids map
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 90004. pid: 7540
+I/ActivityManager(  522): Killing 7499:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2/u0a150i-8998 (adj 0): isolated not needed
+W/chromium( 7245): [WARNING:compositor_view.cc(341)] Child process died (type=6) pid=7499)
+I/ActivityManager(  522): Start proc 7567:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:6/u0ai6 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:6}
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 90005. pid: 7546
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 90006. pid: 7567
+I/ActivityManager(  522): Killing 7540:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4/u0a150i-8996 (adj 0): isolated not needed
+W/chromium( 7245): [WARNING:compositor_view.cc(341)] Child process died (type=6) pid=7540)
+I/ActivityManager(  522): Killing 7567:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:6/u0a150i-8994 (adj 0): isolated not needed
+I/chromium( 7567): [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+W/chromium( 7245): [WARNING:compositor_view.cc(341)] Child process died (type=6) pid=7567)
+I/chromium( 7546): [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+W/chromium( 7245): [WARNING:compositor_view.cc(341)] Child process died (type=6) pid=7546)
+W/ActivityManager(  522): Exception when unbinding service com.android.chrome/org.chromium.content.app.SandboxedProcessService0:5
+W/ActivityManager(  522): android.os.DeadObjectException
+W/ActivityManager(  522): 	at android.os.BinderProxy.transactNative(Native Method)
+W/ActivityManager(  522): 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+W/ActivityManager(  522): 	at android.app.IApplicationThread$Stub$Proxy.scheduleUnbindService(IApplicationThread.java:1419)
+W/ActivityManager(  522): 	at com.android.server.am.ActiveServices.removeConnectionLocked(ActiveServices.java:5896)
+W/ActivityManager(  522): 	at com.android.server.am.ActiveServices.unbindServiceLocked(ActiveServices.java:3970)
+W/ActivityManager(  522): 	at com.android.server.am.ActivityManagerService.unbindService(ActivityManagerService.java:13426)
+W/ActivityManager(  522): 	at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:2907)
+W/ActivityManager(  522): 	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2720)
+W/ActivityManager(  522): 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+W/ActivityManager(  522): 	at android.os.Binder.execTransact(Binder.java:1275)
+I/ActivityManager(  522): Killing 7546:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5/u0a150i-8995 (adj 905): isolated not needed
+W/libc    ( 7604): Access denied finding property "ro.product.name_for_attestation"
+W/libc    ( 7604): Access denied finding property "ro.product.brand_for_attestation"
+W/libc    ( 7604): Access denied finding property "ro.product.model_for_attestation"
+W/ActivityManager(  522): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/libc    ( 7641): Access denied finding property "ro.product.name_for_attestation"
+W/libc    ( 7641): Access denied finding property "ro.product.brand_for_attestation"
+W/libc    ( 7641): Access denied finding property "ro.product.model_for_attestation"
+W/ActivityManager(  522): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/libc    ( 7664): Access denied finding property "ro.product.name_for_attestation"
+W/libc    ( 7664): Access denied finding property "ro.product.brand_for_attestation"
+W/libc    ( 7664): Access denied finding property "ro.product.model_for_attestation"
+W/ActivityManager(  522): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+I/ActivityTaskManager(  522): START u0 {act=android.intent.action.VIEW cat=[android.intent.category.BROWSABLE] dat=zaducan://import/... flg=0x14000000 pkg=hr.zaducan.popis cmp=hr.zaducan.popis/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 10150 (BAL_ALLOW_VISIBLE_WINDOW) result code=2
+I/ActivityManager(  522): Start proc 7689:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:7/u0ai7 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:7}
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 90007. pid: 7689
+I/ActivityManager(  522): Process com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:7 (pid 7689) has died: prcp BTOP
+W/ActivityManager(  522): Scheduling restart of crashed service com.android.chrome/org.chromium.content.app.SandboxedProcessService0:7 in 1000ms for connection
+W/libc    ( 7715): Access denied finding property "ro.product.name_for_attestation"
+W/libc    ( 7715): Access denied finding property "ro.product.brand_for_attestation"
+W/libc    ( 7715): Access denied finding property "ro.product.model_for_attestation"
+W/ActivityManager(  522): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/libc    ( 7741): Access denied finding property "ro.product.name_for_attestation"
+W/libc    ( 7741): Access denied finding property "ro.product.brand_for_attestation"
+W/libc    ( 7741): Access denied finding property "ro.product.model_for_attestation"
+W/ActivityManager(  522): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/libc    ( 7762): Access denied finding property "ro.product.name_for_attestation"
+W/libc    ( 7762): Access denied finding property "ro.product.brand_for_attestation"
+W/libc    ( 7762): Access denied finding property "ro.product.model_for_attestation"
+W/ActivityManager(  522): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+I/ActivityManager(  522): Force stopping hr.zaducan.popis appid=10192 user=-1: deletePackageX
+I/ActivityManager(  522): Killing 4274:hr.zaducan.popis/u0a192 (adj 0): stop hr.zaducan.popis due to deletePackageX
+I/ActivityManager(  522): Killing 4320:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a192i0 (adj 0): isolated not needed
+W/ActivityTaskManager(  522): Force removing ActivityRecord{c7c0f41 u0 hr.zaducan.popis/.MainActivity t8 f}}: app died, no saved state
+I/ActivityManager(  522): Force stopping hr.zaducan.popis appid=10192 user=0: pkg removed
+W/ActivityManager(  522): setHasOverlayUi called on unknown pid: 4274
+I/ActivityTaskManager(  522): Destroy timeout of remove-task, attempt to kill Task{fb95e7d #8 type=standard A=10192:hr.zaducan.popis}
+W/ActivityTaskManager(  522): callingPackage for (uid=2000, pid=7895) has no WPC
+I/ActivityTaskManager(  522): START u0 {flg=0x10000000 cmp=hr.zaducan.popis/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+W/ActivityManager(  522): Slow operation: 164ms so far, now at startProcess: returned from zygote!
+W/ActivityManager(  522): Slow operation: 165ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  522): Slow operation: 165ms so far, now at startProcess: building log message
+I/ActivityManager(  522): Start proc 7900:hr.zaducan.popis/u0a193 for next-top-activity {hr.zaducan.popis/hr.zaducan.popis.MainActivity}
+W/ActivityManager(  522): Slow operation: 165ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  522): Slow operation: 186ms so far, now at startProcess: done updating pids map
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 10193. pid: 7900
+W/chromium( 7900): [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
+W/ActivityManager(  522): Slow operation: 77ms so far, now at startProcess: returned from zygote!
+W/ActivityManager(  522): Slow operation: 77ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  522): Slow operation: 77ms so far, now at startProcess: building log message
+I/ActivityManager(  522): Start proc 7946:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i1 for  {hr.zaducan.popis/org.chromium.content.app.SandboxedProcessService0:0}
+W/ActivityManager(  522): Slow operation: 77ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  522): Slow operation: 78ms so far, now at startProcess: done updating pids map
+I/ActivityManager(  522): Flag disabled. Ignoring finishAttachApplication from uid: 99001. pid: 7946
+I/ActivityTaskManager(  522): Displayed hr.zaducan.popis/.MainActivity for user 0: +1s579ms
+I/ActivityManager(  522): Background started FGS: Allowed [callingPackage: com.google.android.apps.wellbeing; callingUid: 10119; uidState: BFGS; uidBFSL: [BFSL]; intent: Intent { cmp=com.google.android.apps.wellbeing/com.google.apps.tiktok.concurrent.InternalForegroundService (has extras) }; code:BACKGROUND_ACTIVITY_PERMISSION; tempAllowListReason:<null>; targetSdkVersion:33; callerTargetSdkVersion:33; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+W/libc    ( 8007): Access denied finding property "ro.product.name_for_attestation"
+W/libc    ( 8007): Access denied finding property "ro.product.brand_for_attestation"
+W/libc    ( 8007): Access denied finding property "ro.product.model_for_attestation"
+W/ActivityManager(  522): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/libc    ( 8035): Access denied finding property "ro.product.name_for_attestation"
+W/libc    ( 8035): Access denied finding property "ro.product.brand_for_attestation"
+W/libc    ( 8035): Access denied finding property "ro.product.model_for_attestation"
+W/ActivityManager(  522): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+I/ActivityManager(  522): Force stopping hr.zaducan.popis appid=10193 user=-1: deletePackageX
+I/ActivityManager(  522): Killing 7900:hr.zaducan.popis/u0a193 (adj 0): stop hr.zaducan.popis due to deletePackageX
+I/ActivityManager(  522): Killing 7946:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a193i1 (adj 0): isolated not needed
+W/ActivityTaskManager(  522): Force removing ActivityRecord{7efa64a u0 hr.zaducan.popis/.MainActivity t11 f}}: app died, no saved state
+I/ActivityManager(  522): Force stopping hr.zaducan.popis appid=10193 user=0: pkg removed
+W/ActivityManager(  522): setHasOverlayUi called on unknown pid: 7900
+I/ActivityTaskManager(  522): Destroy timeout of remove-task, attempt to kill Task{1530084 #11 type=standard A=10193:hr.zaducan.popis}

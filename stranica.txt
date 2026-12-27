@@ -1,0 +1,39 @@
+OK      slanje praznog popisa: Popis je prazan. Nema što poslati.
+OK      brzo dodaj 3× = Mlijeko × 3
+OK      obavijest na sredini ekrana
+OK      odabrani dućan bijel
+OK      crna pozadina
+OK      u Chromeu dolje piše Web verzija
+OK      kućica za kvačicu ima bijeli okvir
+OK      tekst poruke po dućanima, bez kupljenog
+OK      poveznica (151 znakova)
+OK      obriši kupljeno
+OK      Vrati vraća obrisano
+OK      obriši kupljeno: Vrati traje 5 sekundi
+OK      slanje kad je sve kupljeno: Sve je kupljeno. Nema što poslati.
+OK      nakon otvaranja odabran Bilo koji
+OK      prikazan primljeni popis
+OK      gumb Otvori u aplikaciji (intent)
+OK      # maknut iz adrese
+OK      isto ime postoji: Moj popis (primljen)
+OK      namirnice spremljene
+OK      osvježavanje ne uvozi ponovno
+OK      zapis iz Pythona (kao u emulatoru)
+OK      Natrag zatvara primljeni popis
+OK      loša poveznica
+OK      dugo ime 4×: različita imena do 40 znakova
+OK      poveznica ne dodaje prazne ni nekorištene dućane: ["Lidl"]
+OK      stari preglednik: Ovaj preglednik je prestar da otvori popis. Popis je napisan u poruci.
+OK      gumb nove verzije
+OK      u aplikaciji dolje piše Verzija 1.5
+OK      verzija je u desnom kutu
+OK      gumb zaključan tijekom preuzimanja
+OK      gumb se vrati nakon odustajanja
+OK      u aplikaciji nema gumba Otvori u aplikaciji
+OK      aplikacija šalje preko Androida
+OK      nema hrvatskog glasa: poruka
+OK      diktiranje dodaje namirnicu
+OK      pozivi Androidu: ["check","update","speak","listen"]
+OK      sw.js upravlja stranicom
+OK      bez interneta otvara popis (ne APK)
+UKUPNO: SVE PROŠLO
