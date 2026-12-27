@@ -122,6 +122,41 @@ else
   check "poveznica iz poruke: otvorila se aplikacija s primljenim popisom" 'see 16-poveznica "Primljen popis: Od Ivice" && has 16-poveznica "package=\"$PKG\"" && ! has 16-poveznica "com.android.chrome"'
 fi
 
+# 7. podsjetnik (probna verzija 4): Androidovo pitanje za obavijesti, obavijest u zadano vrijeme, i nakon ponovnog
+#    paljenja mobitela; dodir otvori popis; kad je sve kupljeno, obavijesti nema. Sat se pomiče unaprijed (adb root).
+alarm(){ adb shell dumpsys alarm | grep -q "zaducan.popis.PODSJETNIK"; }
+obavijest(){ adb shell dumpsys notification --noredact | grep -q "Za dućan: Od Ivice"; }
+sat_naprijed(){ local now t; now=$(adb shell date +%s | tr -d '\r'); t=$((now + 34 * 3600))   # sigurno iza "sutra u 9:00"
+  adb shell date -u "$(date -u -d @$t +%m%d%H%M%Y.%S)" >/dev/null; log "        (sat pomaknut na $(adb shell date | tr -d '\r'))"; }
+adb uninstall $PKG >/dev/null; TO=180 adb install "$T/v4.apk"
+adb shell am start -W -n $PKG/.MainActivity; sleep 3
+adb shell am start -W -a android.intent.action.VIEW -d "zaducan://import?p=$P"; see 17-primljen "Spremi kao novi popis"; tap "Spremi kao novi popis"; sleep 2
+for i in 1 2 3 4 5 6; do adb shell input swipe 540 1900 540 300 200; done
+tap "Podsjeti me"; sleep 2; tap "Sutra ujutro (9:00)"
+check "podsjetnik: Android pita za obavijesti" 'see 17-dopustenje "send you notifications"'
+tap "Allow"
+check "podsjetnik postavljen, piše na popisu" 'see 17-postavljen "Podsjetnik: sutra u 9:00"'
+check "podsjetnik: Android ima zakazan alarm" alarm
+adb reboot; TO=300 adb wait-for-device
+for k in $(seq 1 100); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 3; done
+sleep 30; adb shell input keyevent 82; adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null
+check "podsjetnik: nakon ponovnog paljenja mobitela alarm je opet zakazan" 'for k in $(seq 1 10); do alarm && break; sleep 3; done; alarm'
+TO=60 adb root >/dev/null; sleep 5; TO=60 adb wait-for-device; adb shell settings put global auto_time 0
+sat_naprijed
+check "podsjetnik: stigla obavijest \"Za dućan: Od Ivice\"" 'for k in $(seq 1 20); do obavijest && break; sleep 3; done; obavijest'
+adb shell dumpsys notification --noredact | grep -A2 "android.title=.*Za dućan\|android.text=" | head -6 | tee -a "$R/rezultat.txt"
+adb shell cmd statusbar expand-notifications; shot 18-obavijest 3
+tap "Za dućan: Od Ivice"; sleep 3
+check "podsjetnik: dodir na obavijest otvori popis" 'see 19-iz-obavijesti "Od Ivice" && has 19-iz-obavijesti "package=\"$PKG\""'
+check "podsjetnik: nakon obavijesti ne piše više na popisu" '! has 19-iz-obavijesti "Podsjetnik: "'
+for i in 1 2 3 4 5 6; do adb shell input swipe 540 1900 540 300 200; done
+tap "Podsjeti me"; sleep 2; tap "Sutra ujutro (9:00)"
+check "podsjetnik ponovno postavljen (bez pitanja)" 'see 20-opet "Podsjetnik: sutra u 9:00"'
+for n in Mlijeko Kruh Jaja Čokolada; do tap "$n"; sleep 1; done
+check "sve kupljeno" 'see 20-kupljeno "Sve je kupljeno"'
+adb shell input keyevent 3; sat_naprijed; sleep 40
+check "podsjetnik: kad je sve kupljeno, nema obavijesti" '! alarm && ! obavijest'
+
 adb logcat -d -v brief chromium:I AndroidRuntime:E PackageInstaller:I ActivityTaskManager:I ActivityManager:I lmkd:I DEBUG:I libc:I '*:S' > "$R/logcat.txt"
 grep -i "Uncaught\|FATAL" "$R/logcat.txt" | head -20 | tee -a "$R/rezultat.txt"
 log "UKUPNO: $([ $FAIL = 0 ] && echo SVE PROŠLO || echo IMA GREŠAKA)"

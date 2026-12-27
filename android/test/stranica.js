@@ -8,8 +8,8 @@ const PY = execFileSync("python3", [path.join(__dirname, "poveznica.py")]).toStr
 let fails = 0; const ok = (c, m) => { console.log((c ? "OK      " : "GREŠKA  ") + m); if(!c) fails++; };
 const pack = (d, b64) => "j" + Buffer.from(JSON.stringify(d)).toString("base64url");
 
-async function ctx(b, mock){
-  const c = await b.newContext({ ...pw.devices["Pixel 7"], serviceWorkers: "block" });
+async function ctx(b, mock, opts){
+  const c = await b.newContext({ ...pw.devices["Pixel 7"], serviceWorkers: "block", ...opts });
   await c.route(/^https?:\/\//, r => {
     const u = r.request().url();
     if(/^https:\/\/(tocki96\.github\.io\/za-ducan|za-ducan\.local)\/(index\.html)?([#?].*)?$/.test(u)) return r.fulfill({ body: html, contentType: "text/html" });
@@ -20,10 +20,14 @@ async function ctx(b, mock){
     window.shared = null; window.calls = [];
     if(mock === "app"){
       delete window.webkitSpeechRecognition; delete window.SpeechRecognition;
-      window.ZaDucan = { version: () => 8, versionName: () => "1.7", has: () => false, speak: () => (calls.push("speak"), false), keepOn: o => calls.push("keepOn:" + o), listen: () => calls.push("listen"),
+      window.ZaDucan = { version: () => 9, versionName: () => "1.8", has: () => false, speak: () => (calls.push("speak"), false), keepOn: o => calls.push("keepOn:" + o), listen: () => calls.push("listen"),
         checkUpdate: () => { calls.push("check"); setTimeout(() => zdUpdate({ v: 5, ime: "1.4", novo: "probno" }), 50); },
         update: () => { calls.push("update"); zdUpdateState("Preuzimam novu verziju… 40 %", true); },
-        share: (t, x) => { shared = { title: t, text: x }; } };
+        share: (t, x) => { shared = { title: t, text: x }; },
+        remind: (l, at) => { rcalls.push("remind:" + l); const a = window.remindAnswer || "ok"; if(a === "ok") rems[l] = at; return a; },
+        unremind: l => { rcalls.push("unremind:" + l); delete rems[l]; }, reminders: () => JSON.stringify(rems),
+        state: j => { lastState = JSON.parse(j); }, notifSettings: () => rcalls.push("settings") };
+      window.rems = {}; window.rcalls = []; window.lastState = null;
     }else{
       navigator.share = async d => { window.shared = d; };
       if(mock === "star") delete window.DecompressionStream;
@@ -51,6 +55,7 @@ const msg = p => p.textContent("#tmsg");
   await a.click('[data-sel=""]'); await a.click('[data-chip="Kruh"]');
   ok(await a.evaluate(() => getComputedStyle(document.body).backgroundColor === "rgb(0, 0, 0)"), "crna pozadina");
   ok((await a.textContent("#verzija")) === "Web verzija", "u Chromeu dolje piše Web verzija");
+  ok(await a.isHidden("#podsjeti") && await a.isHidden("#podInfo"), "na webu nema podsjetnika");
   ok(await a.$eval(".box", e => getComputedStyle(e).borderTopColor === "rgb(255, 255, 255)"), "kućica za kvačicu ima bijeli okvir");
   await a.click('.row:has-text("Mlijeko")');     // Mlijeko kupljeno: ne šalje se
   await a.click("#posalji"); await a.waitForFunction(() => window.shared);
@@ -121,7 +126,7 @@ const msg = p => p.textContent("#tmsg");
   const p = await ctx(b, "app"); pages.push(p);
   await p.goto("https://za-ducan.local/index.html"); await p.waitForTimeout(300);
   ok((await p.textContent("#novaVerzija")).includes("1.4: probno"), "gumb nove verzije");
-  ok((await p.textContent("#verzija")) === "Verzija 1.7", "u aplikaciji dolje piše Verzija 1.7");
+  ok((await p.textContent("#verzija")) === "Verzija 1.8", "u aplikaciji dolje piše Verzija 1.8");
   await p.evaluate(() => scrollTo(0, document.body.scrollHeight)); await p.evaluate(() => zdUpdate({ v: 5, ime: "1.4" }));
   ok(await p.$eval("#novaVerzija", e => { const r = e.getBoundingClientRect(); return r.height > 0 && r.top >= 0 && r.bottom <= innerHeight; }), "gumb nove verzije se vidi i kad je popis spušten");
   ok(await p.$eval("#verzija", e => { const r = e.getBoundingClientRect(); return r.right > innerWidth - 40; }), "verzija je u desnom kutu");
@@ -134,6 +139,60 @@ const msg = p => p.textContent("#tmsg");
   await p.click("#citaj"); ok((await msg(p)).includes("hrvatskog glasa"), "nema hrvatskog glasa: poruka");
   await p.click("#mic"); await p.evaluate(() => zdHeard("jabuke")); ok((await p.$$eval(".nm", x => x.map(e => e.textContent))).includes("Jabuke"), "diktiranje dodaje namirnicu");
   ok(JSON.stringify(await p.evaluate(() => calls)) === JSON.stringify(["check", "update", "speak", "listen"]), "pozivi Androidu: " + JSON.stringify(await p.evaluate(() => calls)));
+
+  // ---------- podsjetnik (aplikacija), sat: subota 2. 1. 2027. 10:30 u Zagrebu ----------
+  const q = await ctx(b, "app", { timezoneId: "Europe/Zagreb" }); pages.push(q);
+  await q.clock.install({ time: new Date("2027-01-02T10:30:00+01:00") });
+  await q.goto("https://za-ducan.local/index.html"); await q.waitForTimeout(200);
+  const T = s => new Date(s).getTime(), txt = sel => q.textContent(sel);
+  ok(await q.isVisible("#podsjeti") && await q.isHidden("#podInfo"), "gumb Podsjeti me, bez postavljenog podsjetnika");
+  await q.click("#podsjeti");
+  ok(await q.isVisible("#podsjetnik") && (await txt("#podNaslov")) === "Podsjetnik za popis: Moj popis", "otvoren izbornik podsjetnika");
+  const dani = await q.$$eval("#podDani button", x => x.map(e => e.textContent));
+  ok(JSON.stringify(dani) === JSON.stringify(["Danas", "Sutra", "Prekosutra", "Utorak 5. 1.", "Srijeda 6. 1.", "Četvrtak 7. 1.", "Petak 8. 1.", "Subota 9. 1."]), "dani: " + JSON.stringify(dani));
+  ok((await txt("#podVrijeme")) === "9:00" && (await txt("#podRecenica")) === "Podsjetit ću te sutra u 9:00.", "zadano: " + await txt("#podRecenica"));
+  await q.click('[data-podd="0"]');
+  ok((await txt("#podRecenica")).startsWith("To vrijeme je već prošlo") && await q.isDisabled("#podPostavi"), "prošlo vrijeme se ne može postaviti");
+  await q.click('[data-podm="60"]'); await q.click('[data-podm="60"]'); await q.click('[data-podm="-15"]');
+  ok((await txt("#podRecenica")) === "Podsjetit ću te danas u 10:45." && !(await q.isDisabled("#podPostavi")), "sat ±: " + await txt("#podRecenica"));
+  for(let k = 0; k < 14; k++) await q.click('[data-podm="60"]');
+  await q.click('[data-podd="4"]');
+  ok((await txt("#podVrijeme")) === "0:45" && (await txt("#podRecenica")) === "Podsjetit ću te u srijedu 6. siječnja u 0:45.", "preko ponoći i dan u tjednu: " + await txt("#podRecenica"));
+  await q.click("#podPostavi");
+  ok(await q.evaluate(() => rems.main) === T("2027-01-06T00:45:00+01:00"), "Androidu točno vrijeme: " + new Date(await q.evaluate(() => rems.main)).toISOString());
+  ok(await q.isHidden("#podsjetnik") && (await msg(q)) === "Podsjetnik postavljen: u srijedu 6. siječnja u 0:45", "poruka: " + await msg(q));
+  ok((await txt("#podInfo")) === "Podsjetnik: u srijedu 6. siječnja u 0:45", "na popisu piše podsjetnik: " + await txt("#podInfo"));
+  await q.click("#podInfo");
+  ok(await q.isVisible("#podSad") && (await q.$eval('[data-podd="4"]', e => e.getAttribute("aria-pressed"))) === "true" && (await txt("#podVrijeme")) === "0:45", "otvoren s postavljenim podsjetnikom");
+  await q.click('[data-podq="1,1020"]');
+  ok(await q.evaluate(() => rems.main) === T("2027-01-03T17:00:00+01:00") && (await msg(q)) === "Podsjetnik postavljen: sutra u 17:00", "Sutra popodne jednim dodirom (zamijeni stari)");
+  await q.click("#podInfo"); await q.click("#podMakni");
+  ok(await q.isHidden("#podInfo") && !(await q.evaluate(() => rems.main)) && (await msg(q)) === "Podsjetnik maknut", "Makni podsjetnik");
+  await q.evaluate(() => remindAnswer = "pitam"); await q.click("#podsjeti"); await q.click('[data-podq="1,540"]');
+  ok(await q.isVisible("#podsjetnik") && await q.isHidden("#podIskljuceno"), "čeka Androidovo pitanje za obavijesti");
+  await q.evaluate(() => zdReminded(false));
+  ok(await q.isVisible("#podIskljuceno"), "odbijene obavijesti: objašnjenje i gumb za postavke");
+  await q.click("#podPostavke"); ok((await q.evaluate(() => rcalls)).includes("settings"), "gumb otvara postavke obavijesti");
+  await q.evaluate(() => zdReminded(true));
+  ok(await q.isHidden("#podsjetnik") && (await msg(q)) === "Podsjetnik postavljen: sutra u 9:00", "dopuštene obavijesti: postavljen");
+  await q.evaluate(() => remindAnswer = "iskljuceno"); await q.click("#podsjeti"); await q.click("#podPostavi");
+  ok(await q.isVisible("#podIskljuceno"), "isključene obavijesti: objašnjenje");
+  ok(await q.evaluate(() => onBack()) === true && await q.isHidden("#podsjetnik"), "Natrag zatvara podsjetnik");
+  await q.evaluate(() => remindAnswer = "ok");
+  await q.click('[data-chip="Kruh"]'); await q.click('[data-chip="Jaja"]'); await q.click('[data-chip="Jaja"]');
+  ok(JSON.stringify(await q.evaluate(() => lastState.main)) === JSON.stringify({ n: "Moj popis", o: ["Kruh", "Jaja × 2"] }), "Androidu sažetak za obavijest: " + JSON.stringify(await q.evaluate(() => lastState)));
+  await q.click('.row:has-text("Kruh")'); await q.click('.row:has-text("Jaja")');
+  ok(JSON.stringify(await q.evaluate(() => lastState.main.o)) === "[]", "sve kupljeno: sažetak prazan (obavijesti neće biti)");
+  await q.click("#listBtn"); await q.fill("#newListName", "Drugi"); await q.press("#newListName", "Enter");
+  ok((await txt("#listName")) === "Drugi", "drugi popis");
+  await q.click("#podsjeti"); await q.click('[data-podq="1,540"]');
+  const drugi = await q.evaluate(() => Object.keys(rems).find(k => k !== "main"));
+  await q.evaluate(() => { location.hash = "#l=main"; }); await q.waitForTimeout(200);
+  ok((await txt("#listName")) === "Moj popis" && !(await q.evaluate(() => location.hash)), "dodir na obavijest otvori taj popis (#l=)");
+  await q.evaluate(() => { location.hash = "#l=nepostoji"; }); await q.waitForTimeout(200);
+  ok((await txt("#listName")) === "Moj popis", "nepostojeći popis: ništa");
+  await q.click("#listBtn"); await q.click(`[data-ldel="${drugi}"]`);
+  ok((await q.evaluate(() => rcalls)).includes("unremind:" + drugi) && !(await q.evaluate(d => rems[d], drugi)), "obrisan popis: makne se i podsjetnik");
 
   // ---------- sw.js: bez interneta se otvara popis, ne APK preuzet u pregledniku ----------
   const types = { ".html": "text/html", ".js": "text/javascript", ".png": "image/png", ".json": "application/json", ".webmanifest": "application/manifest+json", ".apk": "application/vnd.android.package-archive" };

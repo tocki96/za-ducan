@@ -1,8 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="hr.zaducan.popis" android:versionCode="8" android:versionName="1.7">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="hr.zaducan.popis" android:versionCode="9" android:versionName="1.8">
   <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34"/>
   <uses-permission android:name="android.permission.INTERNET"/>
   <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+  <!-- podsjetnik: obavijest u odabrano vrijeme, i nakon ponovnog paljenja mobitela -->
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+  <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32"/>
+  <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
   <queries>
     <package android:name="com.promo360.promo360"/>
     <intent><action android:name="android.speech.RecognitionService"/></intent>
@@ -20,6 +25,10 @@
       <intent-filter android:autoVerify="true"><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/>
         <data android:scheme="https" android:host="tocki96.github.io" android:pathPrefix="/za-ducan/p/"/></intent-filter>
     </activity>
+    <receiver android:name=".Podsjetnik" android:exported="false"/>
+    <receiver android:name=".Podsjetnik$Ponovo" android:exported="true">
+      <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/></intent-filter>
+    </receiver>
     <provider android:name=".Apk" android:authorities="hr.zaducan.popis.apk" android:exported="false" android:grantUriPermissions="true"/>
   </application>
 </manifest>

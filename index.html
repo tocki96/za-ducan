@@ -141,6 +141,15 @@ h2{font-size:.78em;margin:1.3em 2px .2em}
 #primSadrzaj b{display:block;margin-top:.4em}
 #primSadrzaj div{font-weight:400}
 #primljeno .big{width:100%;min-height:max(52px,3em);font-size:1.15em;margin-top:.4em}
+#podInfo{display:block;width:100%;margin-top:.3em;padding:.35em .6em;border:3px solid #ffd400;border-radius:.6em;background:var(--bg);color:#ffd400;font-size:.72em;text-align:left}
+#podsjetnik .big{width:100%;min-height:max(52px,3em);font-size:1.1em;margin-top:.4em}
+#podDani{margin:.2em 0 .6em}
+#podDani button{font-size:1.05em}
+#podDani button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.podsat{display:grid;grid-template-columns:1fr auto 1fr;gap:.45em;align-items:center;margin-top:.45em}
+.podsat button{min-height:max(52px,3em);font-size:1.1em;border:3px solid var(--line);border-radius:.6em;background:var(--bg)}
+#podVrijeme{font-size:2.4em;font-weight:800;min-width:3.2em;text-align:center;font-variant-numeric:tabular-nums}
+#podRecenica{font-size:1.2em;font-weight:700;margin:.7em 0 .2em}
 .note{display:flex;justify-content:space-between;align-items:baseline;gap:1em;font-weight:400;font-size:max(13px,.5em);margin:1.2em 2px 0;color:var(--done)}
 
 #toast{position:fixed;left:.45em;right:.45em;top:50%;max-width:736px;margin:0 auto;background:#000;color:#fff;border:4px solid #ffd400;border-radius:.6em;padding:.6em .5em .6em .8em;display:flex;align-items:center;flex-wrap:wrap;gap:.5em;font-size:.82em;z-index:9;transform:translateY(-50%) scale(.96);opacity:0;visibility:hidden;transition:opacity .2s,transform .2s,visibility .2s;box-shadow:0 .3em 1.5em rgba(0,0,0,.5)}
@@ -192,6 +201,23 @@ h2{font-size:.78em;margin:1.3em 2px .2em}
  </div>
 
  <div class="sum" id="stanje" aria-live="polite"></div>
+ <button id="podInfo" type="button" hidden></button>
+
+ <div id="podsjetnik" class="panel" hidden>
+  <h3 id="podNaslov">Podsjetnik</h3>
+  <div id="podSad" hidden><p id="podSadTxt"></p><div class="line"><button class="sm del" type="button" id="podMakni">Makni podsjetnik</button></div></div>
+  <button class="big" type="button" data-podq="1,540">Sutra ujutro (9:00)</button>
+  <button class="big" type="button" data-podq="1,1020">Sutra popodne (17:00)</button>
+  <p><b>Ili odaberi dan i sat:</b></p>
+  <div class="chips" id="podDani" role="group" aria-label="Dan"></div>
+  <div class="podsat"><button type="button" data-podm="-60">− sat</button><output id="podVrijeme">9:00</output><button type="button" data-podm="60">+ sat</button></div>
+  <div class="podsat"><button type="button" data-podm="-15">− 15 min</button><span></span><button type="button" data-podm="15">+ 15 min</button></div>
+  <p id="podRecenica" aria-live="polite"></p>
+  <button class="big" type="button" id="podPostavi">Postavi podsjetnik</button>
+  <div id="podIskljuceno" hidden><p>Obavijesti za Za dućan su isključene, pa podsjetnik ne može stići. Uključi ih, pa se vrati i dodirni Postavi podsjetnik.</p>
+   <button class="big" type="button" id="podPostavke">Uključi obavijesti</button></div>
+  <div class="line"><button class="sm" type="button" id="podZatvori">Zatvori</button></div>
+ </div>
 
  <div id="akcije" class="panel" hidden>
   <h3>Akcije i katalozi</h3>
@@ -220,6 +246,7 @@ h2{font-size:.78em;margin:1.3em 2px .2em}
 
  <div class="tools">
   <button id="posalji" type="button">Pošalji popis</button>
+  <button id="podsjeti" type="button" hidden>Podsjeti me</button>
   <button id="obrisi" type="button">Obriši kupljeno</button>
   <button id="ponovno" type="button">Kupi ponovno (makni kvačice)</button>
   <button id="citaj" type="button" hidden>Pročitaj popis naglas</button>
@@ -278,7 +305,14 @@ let sel = ANY;   // svako otvaranje kreće od "Bilo koji", da namirnice ne odu t
 let closed = new Set(); try{ closed = new Set(JSON.parse(ls.get("popis-namirnica-closed", "[]"))); }catch(e){}
 
 /* ---------- spremanje ---------- */
-const saveLocal = () => { ls.set(LS, JSON.stringify(items)); ls.set(LSS, JSON.stringify(stores)); ls.set(LSL, JSON.stringify(lists)); };
+const saveLocal = () => { ls.set(LS, JSON.stringify(items)); ls.set(LSS, JSON.stringify(stores)); ls.set(LSL, JSON.stringify(lists)); pushState(); };
+/* aplikacija: Androidu sažetak popisa (ime, nekupljeno), da obavijest podsjetnika zna što piše i da je nema kad je sve kupljeno */
+function pushState(){
+  if(!window.ZaDucan?.state) return;
+  const st = {};
+  for(const l of listsView()) st[l.id] = { n: l.name, o: items.filter(i => listOf(i) === l.id && !i.done).sort((a, b) => (a.t ?? 0) - (b.t ?? 0)).map(i => i.name + (i.qty > 1 ? " × " + i.qty : "")) };
+  try{ ZaDucan.state(JSON.stringify(st)); }catch(e){}
+}
 function putItems(list){
   for(const it of list){ const i = items.findIndex(x => x.id === it.id); if(i < 0) items.push(it); else items[i] = it; }
   saveLocal(); render();
@@ -357,6 +391,7 @@ function render(){
   $("chips").innerHTML = CHIPS.map(c => `<button type="button" class="${have.has(norm(c)) ? "on" : ""}" data-chip="${esc(c)}">${have.has(norm(c)) ? "✓ " : "+ "}${esc(c)}${have.get(norm(c)) > 1 ? " × " + have.get(norm(c)) : ""}</button>`).join("");
 
   $("obrisi").hidden = $("ponovno").hidden = !its.some(i => i.done);
+  renderPodInfo();
   if(edit && !typing($("storeList"))) renderEdit();
 }
 function renderLists(){
@@ -487,7 +522,7 @@ function delList(id){
   if(listsView().length < 2) return toast("Mora ostati barem jedan popis");
   const l = lists.find(x => x.id === id); if(!l) return;
   const its = items.filter(i => listOf(i) === id).map(i => ({ ...i }));
-  dropItems(its.map(i => i.id)); dropList(id);
+  dropItems(its.map(i => i.id)); dropList(id); if(REM) APP.unremind(id);
   toast(`Popis ${l.name} obrisan`, () => { putLists([l]); putItems(its); });
 }
 
@@ -692,6 +727,7 @@ if(!SR && APP){
 /* tipka Natrag na Androidu: prvo zatvori otvoreni prozor, tek onda izađi */
 window.onBack = () => {
   if(!$("primljeno").hidden){ closeIncoming(); return true; }
+  if(!$("podsjetnik").hidden){ showPod(false); return true; }
   if(!$("listsPanel").hidden){ showLists(false); return true; }
   if(!$("akcije").hidden){ showAkcije(false); return true; }
   if(!$("newStore").hidden){ closeStorePanel(); return true; }
@@ -711,6 +747,83 @@ if(APP){
   window.zdUpdateState = (msg, busy) => { const b = $("novaVerzija"); b.hidden = false; b.textContent = msg; b.disabled = !!busy; };
   $("novaVerzija").addEventListener("click", () => APP.update());
   APP.checkUpdate();
+}
+
+/* ---------- podsjetnik (samo aplikacija): Android u odabrano vrijeme pokaže obavijest "Za dućan: <popis>".
+   Jedan po popisu, jednokratan; novi zamijeni stari. Vrijeme pamti Android (i nakon ponovnog paljenja). ---------- */
+const REM = !!(APP && APP.remind);
+const DANI = ["nedjelja", "ponedjeljak", "utorak", "srijeda", "četvrtak", "petak", "subota"];
+const DANI_U = ["u nedjelju", "u ponedjeljak", "u utorak", "u srijedu", "u četvrtak", "u petak", "u subotu"];
+const MJ = ["siječnja", "veljače", "ožujka", "travnja", "svibnja", "lipnja", "srpnja", "kolovoza", "rujna", "listopada", "studenoga", "prosinca"];
+const hm = m => Math.floor(m / 60) + ":" + String(m % 60).padStart(2, "0");
+const dayAt = (k, min) => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + k, Math.floor(min / 60), min % 60).getTime(); };
+const dayIdx = at => { const d = new Date(at), n = new Date(); return Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 864e5); };
+function whenText(at){   // "sutra u 9:00", "prekosutra (subota) u 9:00", "u ponedjeljak 4. siječnja u 17:00"
+  const d = new Date(at), k = dayIdx(at);
+  const day = k === 0 ? "danas" : k === 1 ? "sutra" : k === 2 ? `prekosutra (${DANI[d.getDay()]})` : `${DANI_U[d.getDay()]} ${d.getDate()}. ${MJ[d.getMonth()]}`;
+  return `${day} u ${hm(d.getHours() * 60 + d.getMinutes())}`;
+}
+const reminders = () => { if(!REM) return {}; try{ return JSON.parse(APP.reminders() || "{}"); }catch(e){ return {}; } };
+let pod = { day: 1, min: 540 };
+function renderPodInfo(){
+  if(!REM) return;
+  const at = reminders()[cur];
+  $("podInfo").hidden = !at;
+  if(at) $("podInfo").textContent = "Podsjetnik: " + whenText(at);
+}
+function renderPod(){
+  const at = reminders()[cur];
+  $("podNaslov").textContent = "Podsjetnik za popis: " + curList().name;
+  $("podSad").hidden = !at;
+  if(at) $("podSadTxt").textContent = "Postavljen: " + whenText(at) + ". Novi ga zamijeni.";
+  $("podDani").innerHTML = Array.from({ length: 8 }, (_, k) => {
+    const d = new Date(dayAt(k, 0));
+    const label = k === 0 ? "Danas" : k === 1 ? "Sutra" : k === 2 ? "Prekosutra" : cap(DANI[d.getDay()]) + ` ${d.getDate()}. ${d.getMonth() + 1}.`;
+    return `<button type="button" data-podd="${k}" aria-pressed="${pod.day === k}">${label}</button>`;
+  }).join("");
+  $("podVrijeme").textContent = hm(pod.min);
+  const t = dayAt(pod.day, pod.min), past = t <= Date.now() + 60000;
+  $("podRecenica").textContent = past ? "To vrijeme je već prošlo. Odaberi kasniji sat ili drugi dan." : "Podsjetit ću te " + whenText(t) + ".";
+  $("podPostavi").disabled = past;
+  $("podPostavi").textContent = past ? "Odaberi kasnije vrijeme" : "Postavi podsjetnik";
+}
+function showPod(on){
+  $("podsjetnik").hidden = !on;
+  $("podIskljuceno").hidden = true;
+  if(on){
+    const at = reminders()[cur];
+    if(at && at > Date.now()){ const d = new Date(at); pod = { day: dayIdx(at), min: d.getHours() * 60 + d.getMinutes() }; }
+    else pod = { day: 1, min: 540 };
+    showLists(false); showAkcije(false); renderPod(); scrollTo({ top: 0 });
+  }
+}
+function setReminder(at){
+  const r = APP.remind(cur, at);
+  if(r === "ok") return reminderSet(at);
+  if(r === "pitam") return;                       // Android pita za dopuštenje; odgovor u zdReminded
+  if(r === "iskljuceno"){ $("podIskljuceno").hidden = false; $("podIskljuceno").scrollIntoView({ block: "center" }); return; }
+  toast("Podsjetnik nije postavljen. Pokušaj ponovno.");
+}
+function reminderSet(at){ showPod(false); render(); toast("Podsjetnik postavljen: " + whenText(at)); }
+if(REM){
+  $("podsjeti").hidden = false;
+  $("podsjeti").addEventListener("click", () => showPod(true));
+  $("podInfo").addEventListener("click", () => showPod(true));
+  $("podZatvori").addEventListener("click", () => showPod(false));
+  $("podPostavi").addEventListener("click", () => setReminder(dayAt(pod.day, pod.min)));
+  $("podMakni").addEventListener("click", () => { APP.unremind(cur); showPod(false); render(); toast("Podsjetnik maknut"); });
+  $("podPostavke").addEventListener("click", () => APP.notifSettings());
+  $("podsjetnik").addEventListener("click", e => {
+    const q = e.target.closest("[data-podq]"), d = e.target.closest("[data-podd]"), m = e.target.closest("[data-podm]");
+    if(q){ const [k, min] = q.dataset.podq.split(",").map(Number); pod = { day: k, min }; renderPod(); setReminder(dayAt(k, min)); }
+    if(d){ pod.day = +d.dataset.podd; renderPod(); }
+    if(m){ pod.min = (pod.min + +m.dataset.podm + 1440) % 1440; renderPod(); }
+  });
+  window.zdReminded = ok => {
+    if(ok) return reminderSet(dayAt(pod.day, pod.min));
+    $("podIskljuceno").hidden = false; $("podIskljuceno").scrollIntoView({ block: "center" });
+  };
+  document.addEventListener("visibilitychange", () => { if(!document.hidden){ render(); if(!$("podsjetnik").hidden) renderPod(); } });   // podsjetnik je u međuvremenu stigao
 }
 
 /* ---------- slanje popisa: tekst za poruku + poveznica u kojoj je cijeli popis (bez poslužitelja) ---------- */
@@ -758,6 +871,12 @@ $("posalji").addEventListener("click", async () => {
 /* primanje: poveznica …/za-ducan/#p=… (u aplikaciji stiže kao zaducan://import?p=…) */
 let incoming = null;
 async function checkIncoming(){
+  const l = location.hash.match(/^#l=([A-Za-z0-9_-]{1,60})$/);     // dodir na obavijest podsjetnika
+  if(l){
+    history.replaceState(null, "", location.pathname + location.search);
+    if(listsView().some(x => x.id === l[1])){ closeIncoming(); showPod(false); openList(l[1]); }
+    return;
+  }
   const m = location.hash.match(/^#p=([zj][A-Za-z0-9_-]{2,6000})$/);
   if(!m) return;
   history.replaceState(null, "", location.pathname + location.search);
@@ -844,6 +963,7 @@ setSize(size);
 stores.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 lists.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 render();
+pushState();
 
 }
 </script>

@@ -8,7 +8,9 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.speech.RecognizerIntent;
 import android.speech.tts.TextToSpeech;
 import android.view.WindowManager;
@@ -38,7 +40,8 @@ import java.util.regex.Pattern;
 @SuppressLint("SetJavaScriptEnabled")
 public class MainActivity extends Activity {
   private static final String HOST = "za-ducan.local";
-  private static final int SPEAK = 1;
+  private static final int SPEAK = 1, NOTIF = 2;
+  private String pendingList = null; private long pendingAt = 0;   // podsjetnik koji čeka dopuštenje za obavijesti
   /** Odavde se uzimaju apk.json (broj zadnje verzije) i za-ducan.apk. */
   private static final String UPD = "https://tocki96.github.io/za-ducan/";
   private static final Pattern LIST = Pattern.compile("[zj][A-Za-z0-9_-]{2,6000}");
@@ -86,9 +89,14 @@ public class MainActivity extends Activity {
     });
   }
 
-  /** Primljeni popis: zaducan://import?p=… (gumb na web stranici) ili poveznica iz poruke …/za-ducan/p/#p=… */
+  /** Primljeni popis: zaducan://import?p=… (gumb na web stranici) ili poveznica iz poruke …/za-ducan/p/#p=…;
+   *  dodir na podsjetnik: zaducan://popis/<id> otvori taj popis */
   private String page(Intent i){
     Uri u = i == null ? null : i.getData();
+    if(u != null && "zaducan".equals(u.getScheme()) && "popis".equals(u.getHost())){
+      String l = u.getLastPathSegment();
+      return "https://" + HOST + "/index.html" + (l != null && Podsjetnik.ID.matcher(l).matches() ? "#l=" + l : "");
+    }
     String p = u == null ? null : "zaducan".equals(u.getScheme()) ? u.getQueryParameter("p")
       : u.getFragment() != null && u.getFragment().startsWith("p=") ? u.getFragment().substring(2) : null;
     return "https://" + HOST + "/index.html" + (p != null && LIST.matcher(p).matches() ? "#p=" + p : "");
@@ -96,7 +104,7 @@ public class MainActivity extends Activity {
   @Override protected void onNewIntent(Intent i){
     super.onNewIntent(i); setIntent(i);
     String url = page(i);
-    if(url.contains("#p=")) web.loadUrl(url);       // ista stranica, mijenja se samo #, pa popis ostaje
+    if(url.contains("#p=") || url.contains("#l=")) web.loadUrl(url);       // ista stranica, mijenja se samo #, pa popis ostaje
   }
 
   @Override protected void onResume(){
@@ -164,6 +172,34 @@ public class MainActivity extends Activity {
     if(code != SPEAK || result != RESULT_OK || d == null) return;
     ArrayList<String> r = d.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
     if(r != null && !r.isEmpty()) web.evaluateJavascript("window.zdHeard && zdHeard(" + JSONObject.quote(r.get(0)) + ")", null);
+  }
+
+  /* ---------- podsjetnik ---------- */
+  /** "ok" postavljen, "pitam" Android pita za dopuštenje (odgovor stiže u zdReminded), "iskljuceno" obavijesti su isključene */
+  private String remind(String list, long at){
+    if(list == null || !Podsjetnik.ID.matcher(list).matches() || at < System.currentTimeMillis()) return "greska";
+    Podsjetnik.channel(this);
+    if(Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED){
+      pendingList = list; pendingAt = at;
+      runOnUiThread(new Runnable(){ @Override public void run(){ requestPermissions(new String[]{ "android.permission.POST_NOTIFICATIONS" }, NOTIF); } });
+      return "pitam";
+    }
+    if(!Podsjetnik.allowed(this)) return "iskljuceno";
+    Podsjetnik.set(this, list, at);
+    return "ok";
+  }
+  @Override public void onRequestPermissionsResult(int code, String[] perms, int[] res){
+    if(code != NOTIF) return;
+    boolean ok = res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED && pendingList != null && Podsjetnik.allowed(this);
+    if(ok) Podsjetnik.set(this, pendingList, pendingAt);
+    pendingList = null;
+    js("window.zdReminded && zdReminded(" + ok + ")");
+  }
+  private void notifSettings(){
+    Intent i = Build.VERSION.SDK_INT >= 26
+      ? new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName())
+      : new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()));
+    try{ startActivity(i); }catch(ActivityNotFoundException e){ /* nema postavki */ }
   }
 
   /* ---------- nova verzija: apk.json → gumb na stranici → preuzimanje → Androidov prozor "Ažuriraj" ---------- */
@@ -256,6 +292,12 @@ public class MainActivity extends Activity {
       Intent s = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text).putExtra(Intent.EXTRA_SUBJECT, title);
       startActivity(Intent.createChooser(s, "Pošalji popis"));
     } }); }
+    /* podsjetnik: vrijeme u ms (JS broj) */
+    @JavascriptInterface public String remind(String list, double at){ return MainActivity.this.remind(list, (long) at); }
+    @JavascriptInterface public void unremind(String list){ if(list != null && Podsjetnik.ID.matcher(list).matches()) Podsjetnik.cancel(MainActivity.this, list); }
+    @JavascriptInterface public String reminders(){ return Podsjetnik.all(MainActivity.this); }
+    @JavascriptInterface public void state(String json){ Podsjetnik.state(MainActivity.this, json); }
+    @JavascriptInterface public void notifSettings(){ runOnUiThread(new Runnable(){ @Override public void run(){ MainActivity.this.notifSettings(); } }); }
     @JavascriptInterface public void listen(){ runOnUiThread(new Runnable(){ @Override public void run(){ MainActivity.this.listen(); } }); }
   }
 }
