@@ -551,7 +551,7 @@ function odds(target){
 function worth(scores, target){                    // funkcija (razlika bodova strane 0, zbroj) → vrijednost
   const same = v => v; if(!scores || !target) return same;
   const W = odds(target), at = (v, sum) => { const w = Math.abs(v), a = w >= sum ? w : (sum + w) / 2, b = w >= sum ? 0 : (sum - w) / 2; return v > 0 ? W(scores[0] + a, scores[1] + b) : W(scores[0] + b, scores[1] + a); };
-  const lo = at(-162, 162), k = at(162, 162) - lo; return k < .02 ? same : (v, sum) => 324 * (at(v, sum) - lo) / k - 162;      // kad je partija već odlučena, igram na bodove
+  const lo = at(-162, 162), k = at(162, 162) - lo; return k < .02 ? same : (v, sum) => .95 * (324 * (at(v, sum) - lo) / k - 162) + .05 * v;      // kad je partija već odlučena, igram na bodove; i inače malo vrijede, da ne bacam bilo što kad su izgledi jednaki
 }
 /* Bi li netko s tih šest karata zvao: gruba procjena, bez zamišljanja partija. Slaže se s chooseBid u 88 od 100 slučajeva. */
 const ROUGH = 66, EAGER = 8;                       // EAGER: najteža razina zove i kad je procjena za toliko bodova lošija nego da kaže „dalje”
