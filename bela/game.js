@@ -1,6 +1,6 @@
 /* Prikaz i tijek igre. Pravila su u engine.js, slike karata u cards.js. */
 {
-const VERSION = "3.9";                          // isti broj je u index.html, sw.js, verzija.json i AndroidManifest.xml (provjerava test.js)
+const VERSION = "4.0";                          // isti broj je u index.html, sw.js, verzija.json i AndroidManifest.xml (provjerava test.js)
 const $ = id => document.getElementById(id), B = Bela, L = B.L, w = Tekst.w, KEY = "bela-igra-1", NETKEY = "bela-mreza-1", OPT = "bela-postavke-1";
 const load = k => { try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } };
 const store = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
@@ -138,6 +138,8 @@ function advise(){
   clearTimeout(tipT); tipT = setTimeout(() => { if(tipId() === id && tipFor !== id){ tipFor = id; think(); render(); } }, 80); return null;
 }
 /* Što bi računalo zvalo na mjestu p. */
+/* Kojom snagom igra računalo na mjestu p. Na razini Lako protivnici griješe, a računalo koje je u paru s čovjekom ili igra umjesto njega igra dobro. */
+const skill = p => { const l = Net.lvl || O.level; return l > 1 ? l : ps().some(q => side(q) === side(p) && (human(q) || Net.kept(q))) ? 2.5 : .5; };
 const pickSuit = (p, lvl) => solo() ? BelaSolo.chooseBid(BelaSolo.view(S, p), lvl) : B.chooseBid(S.hands[p], p, S.first, !B.canPass(S), lvl, undefined, undefined, S);
 function think(){
   const f = S.phase; tip = null; const V = E().view(S, 0), only = c => ({ cards: [c], text: Uci.why(V, c, side) });
@@ -179,7 +181,7 @@ setInterval(() => {
 /* Rok je istekao. Adut: dalje, pa zove idući, a tko mora zvati, tome boju bira računalo. Ostalo odigra računalo. */
 function expire(){
   if(hold){ ps().forEach(p => { hold.ok[p] = true; }); return agree(0); }
-  const p = S.turn, V = E().view(S, p), lvl = Net.lvl || O.level; if(!human(p) || !LIMIT[S.phase]) return;
+  const p = S.turn, V = E().view(S, p), lvl = skill(p); if(!human(p) || !LIMIT[S.phase]) return;
   if(isOpen() && S.phase === "play" && BelaSolo.asks(S, p).length) return doMeld(true);       // rok je i dalje prošao, pa odmah zatim ide i karta
   info = { k: S.phase === "bid" && E().canPass(S) ? "pass" : "late", p };
   if(S.phase === "bid") doBid(E().canPass(S) ? -1 : pickSuit(p, lvl));
@@ -209,7 +211,7 @@ function step(snd){
   if(isOpen() && S.phase === "play" && (!human(p) || (p && !Net.seat[p].calls)) && BelaSolo.asks(S, p).length) return later(() => doMeld(true), wait());      // računalo zove odmah, a stara verzija na drugom mobitelu ne zna pitati
   if(!human(p)) later(() => {
     const V = E().view(S, p);
-    const lvl = Net.lvl || O.level;
+    const lvl = skill(p);
     if(S.phase === "bid") doBid(pickSuit(p, lvl));
     else if(S.phase === "toss") doToss(BelaSolo.chooseToss(V, lvl));
     else doPlay(E().chooseCard(V, lvl));
