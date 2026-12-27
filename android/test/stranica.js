@@ -20,7 +20,7 @@ async function ctx(b, mock){
     window.shared = null; window.calls = [];
     if(mock === "app"){
       delete window.webkitSpeechRecognition; delete window.SpeechRecognition;
-      window.ZaDucan = { version: () => 6, versionName: () => "1.5", has: () => false, speak: () => (calls.push("speak"), false), keepOn: o => calls.push("keepOn:" + o), listen: () => calls.push("listen"),
+      window.ZaDucan = { version: () => 8, versionName: () => "1.7", has: () => false, speak: () => (calls.push("speak"), false), keepOn: o => calls.push("keepOn:" + o), listen: () => calls.push("listen"),
         checkUpdate: () => { calls.push("check"); setTimeout(() => zdUpdate({ v: 5, ime: "1.4", novo: "probno" }), 50); },
         update: () => { calls.push("update"); zdUpdateState("Preuzimam novu verziju… 40 %", true); },
         share: (t, x) => { shared = { title: t, text: x }; } };
@@ -95,6 +95,24 @@ const msg = p => p.textContent("#tmsg");
   const st = await r.evaluate(() => JSON.parse(localStorage["popis-namirnica-stores-v1"]).map(s => s.name));
   ok(JSON.stringify(st) === JSON.stringify(["Lidl"]), "poveznica ne dodaje prazne ni nekorištene dućane: " + JSON.stringify(st));
 
+  // "Dodaj na popis": primljeno na otvoreni popis, bez dvostrukih namirnica; Vrati poništi
+  const m = await ctx(b); pages.push(m);
+  await m.goto(SITE + "index.html"); await m.click('[data-chip="Mlijeko"]'); await m.click('[data-chip="Kruh"]'); await m.click('.row:has-text("Kruh")');
+  const state = () => m.evaluate(() => ({ items: JSON.parse(localStorage["popis-namirnica-v1"]).map(i => [i.name, i.qty, !!i.done, (JSON.parse(localStorage["popis-namirnica-stores-v1"] || "[]").find(s => s.id === i.store) || {}).name || ""]),
+    stores: JSON.parse(localStorage["popis-namirnica-stores-v1"] || "[]").map(s => s.name), lists: JSON.parse(localStorage["popis-namirnica-lists-v1"] || "[]").length }));
+  const s0 = await state();
+  await m.goto(SITE + "#p=" + pack({ n: "Od mame", s: ["Lidl", "Pekara"], i: [["Mlijeko", 3, -1], ["Kruh", 1, 1], ["Jaja", 2, 0], ["jaja", 4, 0]] }));
+  await m.waitForSelector("#primljeno:not([hidden])");
+  ok((await m.textContent("#primDodaj")) === "Dodaj na popis: Moj popis", "gumb: " + await m.textContent("#primDodaj"));
+  await m.click("#primDodaj"); const s1 = await state();
+  ok(await m.isHidden("#primljeno") && (await m.textContent("#listName")) === "Moj popis" && s1.lists <= 1, "dodano na otvoreni popis, bez novog popisa");
+  ok(JSON.stringify(s1.items) === JSON.stringify([["Mlijeko", 3, false, ""], ["Kruh", 1, false, ""], ["Jaja", 4, false, "Lidl"]]), "bez dvostrukih: veća količina, kupljeno vraćeno, novo u svom dućanu: " + JSON.stringify(s1.items));
+  ok(JSON.stringify(s1.stores) === JSON.stringify(["Lidl"]), "napravljen samo dućan koji treba: " + JSON.stringify(s1.stores));
+  ok((await msg(m)) === "Dodano na popis Moj popis: 2, već je bilo: 1", "poruka: " + await msg(m));
+  await m.click("#vrati"); const s2 = await state();
+  ok(JSON.stringify(s2.items) === JSON.stringify(s0.items) && s2.stores.length === 0, "Vrati poništi dodavanje: " + JSON.stringify(s2));
+  await m.reload(); ok(JSON.stringify((await state()).items) === JSON.stringify(s0.items), "poništeno ostaje i nakon otvaranja");
+
   // stari preglednik bez DecompressionStream
   const o = await ctx(b, "star"); pages.push(o);
   await o.goto(link); await o.waitForTimeout(300); ok((await msg(o)).includes("prestar"), "stari preglednik: " + await msg(o));
@@ -103,7 +121,7 @@ const msg = p => p.textContent("#tmsg");
   const p = await ctx(b, "app"); pages.push(p);
   await p.goto("https://za-ducan.local/index.html"); await p.waitForTimeout(300);
   ok((await p.textContent("#novaVerzija")).includes("1.4: probno"), "gumb nove verzije");
-  ok((await p.textContent("#verzija")) === "Verzija 1.5", "u aplikaciji dolje piše Verzija 1.5");
+  ok((await p.textContent("#verzija")) === "Verzija 1.7", "u aplikaciji dolje piše Verzija 1.7");
   await p.evaluate(() => scrollTo(0, document.body.scrollHeight)); await p.evaluate(() => zdUpdate({ v: 5, ime: "1.4" }));
   ok(await p.$eval("#novaVerzija", e => { const r = e.getBoundingClientRect(); return r.height > 0 && r.top >= 0 && r.bottom <= innerHeight; }), "gumb nove verzije se vidi i kad je popis spušten");
   ok(await p.$eval("#verzija", e => { const r = e.getBoundingClientRect(); return r.right > innerWidth - 40; }), "verzija je u desnom kutu");

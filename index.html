@@ -176,6 +176,7 @@ h2{font-size:.78em;margin:1.3em 2px .2em}
  <h3 id="primNaslov">Primljen popis</h3>
  <div id="primSadrzaj"></div>
  <button class="big" type="button" id="primSpremi">Spremi kao novi popis</button>
+ <button class="big" type="button" id="primDodaj">Dodaj na moj popis</button>
  <a class="allcat" id="primApp" hidden>Imam aplikaciju Za dućan: otvori u njoj</a>
  <div class="line"><button class="sm" type="button" id="primOdustani">Odustani</button></div>
 </div>
@@ -326,6 +327,7 @@ function render(){
   if(!listsView().some(l => l.id === cur)){ cur = listsView()[0].id; ls.set("popis-namirnica-cur", cur); }
   const its = curItems();
   $("listName").textContent = curList().name;
+  $("primDodaj").textContent = "Dodaj na popis: " + curList().name;
   const typing = el => document.activeElement?.tagName === "INPUT" && el.contains(document.activeElement);   // ne prepisuj polje dok se tipka
   if(!$("listsPanel").hidden && !typing($("listRows"))) renderLists();
   $("where").innerHTML = [{ id: ANY, name: "Bilo koji" }, ...stores].map(s =>
@@ -771,6 +773,49 @@ async function checkIncoming(){
   $("primljeno").hidden = false; scrollTo({ top: 0 });
 }
 function closeIncoming(){ incoming = null; $("primljeno").hidden = true; }
+/* dućani primljenog popisa → moji (isto ime = isti dućan); nove napravi samo za one u kojima nešto ima */
+function incomingStores(d){
+  let order = stores.reduce((m, x) => Math.max(m, x.order ?? 0), 0);
+  const fresh = [], used = new Set(d.items.map(x => x.store));
+  const ids = d.stores.map((n, k) => {
+    if(!used.has(k)) return ANY;
+    const ex = stores.find(s => norm(s.name) === norm(n)) || fresh.find(s => norm(s.name) === norm(n));
+    if(ex) return ex.id;
+    const s = { id: uid() + fresh.length, name: n, order: ++order }; fresh.push(s); return s.id;
+  });
+  return { ids, fresh };
+}
+/* "Dodaj na popis": primljeno ide na popis koji je otvoren. Što već piše na popisu (isto ime) ne dodaje se drugi put:
+   nekupljeno ostaje (veća količina), kupljeno se vraća na popis. "Vrati" poništi sve. */
+$("primDodaj").addEventListener("click", () => {
+  const d = incoming; if(!d) return;
+  realize();
+  const { ids, fresh } = incomingStores(d);
+  const mine = curItems(), now = Date.now(), before = [], added = [], seen = new Map();
+  let had = 0, back = 0;
+  d.items.forEach((x, k) => {
+    const key = norm(x.name), q = x.qty || 1;
+    const prev = seen.get(key) || mine.find(i => norm(i.name) === key);
+    if(!prev){ const it = { id: uid() + k, name: x.name, qty: q, done: false, store: x.store >= 0 ? ids[x.store] : ANY, list: cur, t: now + k }; added.push(it); seen.set(key, it); return; }
+    if(added.includes(prev)){ prev.qty = Math.max(prev.qty, q); return; }    // isto ime dvaput u primljenom
+    if(!before.some(b => b.id === prev.id)) before.push({ ...prev });
+    if(prev.done){ back++; Object.assign(prev, { done: false, qty: q, t: now + k }); }
+    else { had++; prev.qty = Math.max(prev.qty || 1, q); }
+    seen.set(key, prev);
+  });
+  const usedFresh = fresh.filter(s => added.some(i => i.store === s.id));
+  closeIncoming();
+  if(usedFresh.length) putStores(usedFresh);
+  putItems([...added, ...mine.filter(i => before.some(b => b.id === i.id))]);
+  const parts = [`Dodano na popis ${curList().name}: ${added.length + back}`];
+  if(had) parts.push(`već je bilo: ${had}`);
+  toast(parts.join(", "), () => {
+    stores = stores.filter(s => !usedFresh.includes(s));
+    items = items.filter(i => !added.some(a => a.id === i.id));
+    putItems(before);
+  });
+  scrollTo({ top: 0 });
+});
 $("primOdustani").addEventListener("click", closeIncoming);
 $("primSpremi").addEventListener("click", () => {
   const d = incoming; if(!d) return;
@@ -782,15 +827,7 @@ $("primSpremi").addEventListener("click", () => {
     name = d.name.slice(0, 40 - tail.length).trimEnd() + tail;
   }
   const l = { id: uid(), name, order: nextOrder() };
-  let order = stores.reduce((m, x) => Math.max(m, x.order ?? 0), 0);
-  const fresh = [];
-  const used = new Set(d.items.map(x => x.store));
-  const ids = d.stores.map((n, k) => {
-    if(!used.has(k)) return ANY;
-    const ex = stores.find(s => norm(s.name) === norm(n)) || fresh.find(s => norm(s.name) === norm(n));
-    if(ex) return ex.id;
-    const s = { id: uid() + fresh.length, name: n, order: ++order }; fresh.push(s); return s.id;
-  });
+  const { ids, fresh } = incomingStores(d);
   const now = Date.now();
   closeIncoming();
   if(fresh.length) putStores(fresh);

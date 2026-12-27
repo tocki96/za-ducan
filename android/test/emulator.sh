@@ -48,6 +48,10 @@ adb shell am start -W -a android.intent.action.VIEW -d "zaducan://import?p=$P";
 check "prikazan primljeni popis" 'see 02-primljen "Primljen popis: Od Ivice"'
 tap "Spremi kao novi popis"
 check "spremljen kao novi popis s namirnicama" 'see 03-spremljen "Pekara" && has 03-spremljen "Od Ivice" && has 03-spremljen "Čokolada" && ! has 03-spremljen "Primljen popis"'
+# isti popis još jednom → "Dodaj na popis: Od Ivice": sve već piše, ništa se ne udvostruči
+adb shell am start -W -a android.intent.action.VIEW -d "zaducan://import?p=$P"; see 03b-opet "Dodaj na popis: Od Ivice"
+tap "Dodaj na popis: Od Ivice"
+check "Dodaj na popis: ništa dvaput (već je bilo: 4)" 'see 03c-dodano "već je bilo: 4"'
 
 # 2. slanje
 for i in 1 2 3 4; do adb shell input swipe 540 1900 540 500 300; sleep 1; done
