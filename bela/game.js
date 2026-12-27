@@ -1,6 +1,6 @@
 /* Prikaz i tijek igre. Pravila su u engine.js, slike karata u cards.js. */
 {
-const VERSION = "3.6";                          // isti broj je u index.html, sw.js, verzija.json i AndroidManifest.xml (provjerava test.js)
+const VERSION = "3.7";                          // isti broj je u index.html, sw.js, verzija.json i AndroidManifest.xml (provjerava test.js)
 const $ = id => document.getElementById(id), B = Bela, L = B.L, w = Tekst.w, KEY = "bela-igra-1", NETKEY = "bela-mreza-1", OPT = "bela-postavke-1";
 const load = k => { try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } };
 const store = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
@@ -137,15 +137,17 @@ function advise(){
   const id = tipId(); if(!id || tipFor === id) return id ? tip : null;
   clearTimeout(tipT); tipT = setTimeout(() => { if(tipId() === id && tipFor !== id){ tipFor = id; think(); render(); } }, 80); return null;
 }
+/* Što bi računalo zvalo na mjestu p. */
+const pickSuit = (p, lvl) => solo() ? BelaSolo.chooseBid(BelaSolo.view(S, p), lvl) : B.chooseBid(S.hands[p], p, S.first, !B.canPass(S), lvl, undefined, undefined, S);
 function think(){
   const f = S.phase; tip = null; const V = E().view(S, 0), only = c => ({ cards: [c], text: Uci.why(V, c, side) });
   if(f === "bid"){
-    const c = solo() ? BelaSolo.chooseBid(V, 3) : B.chooseBid(S.hands[0], 0, S.first, !B.canPass(S), 3);
+    const c = pickSuit(0, 3);
     tip = { cards: [], text: c < 0 ? L("reci „Dalje”. Nijedna boja nije dovoljno jaka.", "pass. No suit is strong enough.") : L(`zovi ${acc(c)}. Imaš`, `choose ${acc(c)}. You have`) + ` ${Uci.how(S.hands[0], c)}.` };
   } else if(f === "toss"){ const x = BelaSolo.chooseToss(V, 3); tip = { cards: x, text: L("odbaci ", "discard the ") + x.map(c => B.cardName(c)).join(L(" i ", " and the ")) + L(". Ostale ti više trebaju.", ". You need the others more.") }; }
   else if(f === "declare"){ if(S.mode !== "o" && B.findDecl(S.hands[0]).length) tip = { cards: [], text: L("zovi. Zvanje nosi bodove, a prešuti se samo da protivnik ne zna što imaš.", "declare it. A meld is worth points; you keep quiet only to hide your cards.") }; }
   else if(myMelds().length) tip = { cards: [], text: L("zovi. Kad baciš jednu od tih karata, zvanje propada.", "declare it. Once you play one of those cards, the meld is gone.") };
-  else { tip = only(E().chooseCard(V, 3)); tip.text = tip.text[0].toLowerCase() + tip.text.slice(1); }
+  else { tip = only(E().chooseCard(V, 3, 250)); tip.text = tip.text[0].toLowerCase() + tip.text.slice(1); }
 }
 /* Kratka obavijest koja ne zaustavlja igru. */
 let note = "", noteT = 0;
@@ -180,13 +182,14 @@ function expire(){
   const p = S.turn, V = E().view(S, p), lvl = Net.lvl || O.level; if(!human(p) || !LIMIT[S.phase]) return;
   if(isOpen() && S.phase === "play" && BelaSolo.asks(S, p).length) return doMeld(true);       // rok je i dalje prošao, pa odmah zatim ide i karta
   info = { k: S.phase === "bid" && E().canPass(S) ? "pass" : "late", p };
-  if(S.phase === "bid") doBid(E().canPass(S) ? -1 : solo() ? BelaSolo.chooseBid(V, lvl) : B.chooseBid(S.hands[p], p, S.first, true, lvl));
+  if(S.phase === "bid") doBid(E().canPass(S) ? -1 : pickSuit(p, lvl));
   else if(S.phase === "toss") doToss(BelaSolo.chooseToss(V, lvl)); else if(S.phase === "declare") tellDecl(true); else doPlay(E().chooseCard(V, lvl));
 }
 /* Obavijest o igračima za stolom: tko je izašao, tko se vratio, kome je isteklo vrijeme. */
 function tell(x){
   const n = String(x.n || "");
   if(x.k === "off") toast(L(`${n} nije za stolom. Dok se ne vrati, igra računalo.`, `${n} is away. The computer plays until they come back.`));
+  else if(x.k === "anew") toast(L(`${n} nije za stolom. Karte se dijele ponovno, a bodovi ostaju.`, `${n} is away. The cards are dealt again and the scores stay.`));
   else if(x.k === "on") toast(L(`${n} je za stolom.`, `${n} is at the table.`));
   else if(x.k === "pass" && !x.p) toast(L("Vrijeme je isteklo, pa zove idući.", "Your time ran out, so the next player chooses."));
   else if(x.k === "late" && !x.p) toast(L("Vrijeme je isteklo, pa je umjesto tebe igralo računalo.", "Your time ran out, so the computer played for you."));
@@ -207,7 +210,7 @@ function step(snd){
   if(!human(p)) later(() => {
     const V = E().view(S, p);
     const lvl = Net.lvl || O.level;
-    if(S.phase === "bid") doBid(solo() ? BelaSolo.chooseBid(V, lvl) : B.chooseBid(S.hands[p], p, S.first, !B.canPass(S), lvl));
+    if(S.phase === "bid") doBid(pickSuit(p, lvl));
     else if(S.phase === "toss") doToss(BelaSolo.chooseToss(V, lvl));
     else doPlay(E().chooseCard(V, lvl));
   }, wait());
@@ -372,7 +375,7 @@ document.addEventListener("input", e => { const p = e.target.dataset.n; if(p !==
 
 /* Otvoren prozor zaustavlja igru protiv računala. Kad igraju i drugi, domaćinov stol ide dalje dok on gleda. */
 const halt = () => { if(Net.role !== "host"){ clearTimeout(timer); showWin = false; } };
-function menu(){ dialog(`<h1>${L("Stanka", "Paused")}</h1><div class="mn"><button class="big" data-close>${L("Nastavi igru", "Continue")}</button><button class="big alt" data-do="hist">${L("Kretanje partije", "Score history")}</button><button class="big alt" data-do="rules">${L("Pravila", "Rules")}</button><button class="big alt" data-do="setgame">${L("Postavke", "Settings")}</button><button class="big alt" data-do="home">${Net.role ? L("Napusti stol", "Leave the table") : L("Početni zaslon", "Start screen")}</button></div>`, step); }
+function menu(){ dialog(`<h1>${L("Stanka", "Paused")}</h1><div class="mn"><button class="big" data-close>${L("Nastavi igru", "Continue")}</button><button class="big alt" data-do="hist">${L("Kretanje partije", "Score history")}</button><button class="big alt" data-do="rules">${L("Pravila", "Rules")}</button><button class="big alt" data-do="setgame">${L("Postavke", "Settings")}</button><button class="big alt" data-do="home">${Net.role ? L("Napusti stol", "Leave the table") : L("Početni zaslon", "Start screen")}</button></div>${Net.role && Net.mixed() ? `<p class="gap">${Net.mixed()}</p>` : ""}`, step); }
 const again = () => `<button class="big" ${playing ? 'data-do="menu"' : "data-close"}>${L("Natrag", "Back")}</button>`;
 const shut = f => { onClose = null; if($("dlg").open) $("dlg").close(); f(); };
 /* Kretanje partije: tablica svih dijeljenja, ispod nje i završene partije istog meča. */
@@ -476,10 +479,10 @@ Net.init({
   },
   seats(p, i){ if(playing){ info = i; if(hold && !human(p)) agree(p); else step(); } },   // netko je otišao ili se vratio
   mine(s){ store(keyOf(s.mode, NETKEY), s); },       // stol koji sam ja otvorio sad vodi netko drugi: partija ostaje spremljena i kod mene
-  take(m, s){                                      // domaćin je izašao, a ja preuzimam stol s mjesta na kojem je stao
+  take(m, s, k){                                    // domaćin je izašao, a ja preuzimam stol s mjesta na kojem je stao
     S = s; says = m.says; showWin = false; fresh = -1; hold = m.hold || null; holdId = Math.max(holdId, hold ? hold.id : 0); sent = false; picks = []; askBela = askMeld = -1; note = ""; dueFor = ""; due = 0; playing = true;
     onClose = null; shown = 0; if($("dlg").open) $("dlg").close(); $("home").hidden = $("set").hidden = true;
-    info = { k: "off", n: m.names[m.host], p: m.host };
+    info = { k, n: m.names[m.host], p: m.host };
     if(hold) ps().forEach(p => { if(!human(p)) hold.ok[p] = true; }); if(hold && hold.ok.every(Boolean)) agree(0); else step();
   },
   state(m, back){                                       // gost: novo stanje stola
