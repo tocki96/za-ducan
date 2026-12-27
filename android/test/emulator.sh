@@ -155,7 +155,10 @@ check "podsjetnik ponovno postavljen (bez pitanja)" 'see 20-opet "Podsjetnik: su
 for n in Mlijeko Kruh Jaja Čokolada; do tap "$n"; sleep 1; done
 check "sve kupljeno" 'see 20-kupljeno "Sve je kupljeno"'
 adb shell input keyevent 3; sat_naprijed; sleep 40
-check "podsjetnik: kad je sve kupljeno, nema obavijesti" '! alarm && ! obavijest'
+adb shell dumpsys alarm > "$R/alarm-na-kraju.txt"
+check "podsjetnik: kad je sve kupljeno, nema obavijesti" '! obavijest'
+adb shell am start -W -n $PKG/.MainActivity
+check "podsjetnik se izvršio (ne piše više na popisu)" 'see 21-kraj "Sve je kupljeno" && ! has 21-kraj "Podsjetnik: "'
 
 adb logcat -d -v brief chromium:I AndroidRuntime:E PackageInstaller:I ActivityTaskManager:I ActivityManager:I lmkd:I DEBUG:I libc:I '*:S' > "$R/logcat.txt"
 grep -i "Uncaught\|FATAL" "$R/logcat.txt" | head -20 | tee -a "$R/rezultat.txt"
