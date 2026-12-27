@@ -100,6 +100,24 @@ if [ "$PROD" = "$CUR" ] && [ -n "$PREV" ] && cmp -s <(curl -fsS "https://tocki96
   check "pravo ažuriranje: popis ostao" 'see 15-pravi-nakon "Od Ivice"'
 else log "PRESKOČENO  pravo ažuriranje s GitHub Pagesa (na stranici je verzija ${PROD:-?}, u repozitoriju $CUR; ide nakon objave)"; fi
 
+# 6. poveznica iz poruke (…/za-ducan/p/#p=…) ide ravno u instaliranu aplikaciju, bez Chroma (App Links).
+#    Treba pravi APK s tom poveznicom i https://tocki96.github.io/.well-known/assetlinks.json s njegovim ključem.
+FP=$(keytool -printcert -jarfile "$T/pravi-trenutni.apk" 2>/dev/null | sed -n 's/^[[:space:]]*SHA256: //p' | head -1)
+AL=$(curl -fsS "https://tocki96.github.io/.well-known/assetlinks.json?t=$(date +%s)" 2>/dev/null)
+if ! aapt dump xmltree "$T/pravi-trenutni.apk" AndroidManifest.xml | grep -q '/za-ducan/p/'; then log "PRESKOČENO  poveznica ravno u aplikaciju (trenutni APK je nema)"
+elif [ -z "$AL" ]; then log "PRESKOČENO  poveznica ravno u aplikaciju (na tocki96.github.io još nema .well-known/assetlinks.json)"
+elif [ -z "$FP" ] || ! grep -q "$FP" <<<"$AL"; then check "assetlinks.json na tocki96.github.io potvrđuje ključ aplikacije" false
+else
+  check "assetlinks.json na tocki96.github.io potvrđuje ključ aplikacije" true
+  adb uninstall $PKG >/dev/null; TO=180 adb install "$T/pravi-trenutni.apk"; adb shell am force-stop com.android.chrome
+  adb shell pm verify-app-links --re-verify $PKG
+  for k in $(seq 1 20); do adb shell pm get-app-links $PKG | grep -q "tocki96.github.io: verified" && break; sleep 3; done
+  adb shell pm get-app-links $PKG | tee -a "$R/rezultat.txt"
+  check "Android je potvrdio poveznicu (verified)" 'adb shell pm get-app-links $PKG | grep -q "tocki96.github.io: verified"'
+  adb shell am start -W -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d "https://tocki96.github.io/za-ducan/p/#p=$P"   # bez -p: kao iz WhatsAppa
+  check "poveznica iz poruke: otvorila se aplikacija s primljenim popisom" 'see 16-poveznica "Primljen popis: Od Ivice" && has 16-poveznica "package=\"$PKG\"" && ! has 16-poveznica "com.android.chrome"'
+fi
+
 adb logcat -d -v brief chromium:I AndroidRuntime:E PackageInstaller:I ActivityTaskManager:I ActivityManager:I lmkd:I DEBUG:I libc:I '*:S' > "$R/logcat.txt"
 grep -i "Uncaught\|FATAL" "$R/logcat.txt" | head -20 | tee -a "$R/rezultat.txt"
 log "UKUPNO: $([ $FAIL = 0 ] && echo SVE PROŠLO || echo IMA GREŠAKA)"

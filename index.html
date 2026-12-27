@@ -713,6 +713,7 @@ if(APP){
 
 /* ---------- slanje popisa: tekst za poruku + poveznica u kojoj je cijeli popis (bez poslužitelja) ---------- */
 const SITE = "https://tocki96.github.io/za-ducan/";
+const SHARE = SITE + "p/#p=";   // p/ otvara aplikaciju ako je instalirana (App Links), inače p/index.html prebaci na stranicu
 const PKG = "hr.zaducan.popis";
 const b64u = {
   enc: u8 => { let s = ""; for(const b of u8) s += String.fromCharCode(b); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); },
@@ -745,7 +746,7 @@ function listMessage(){
 }
 $("posalji").addEventListener("click", async () => {
   if(!openItems().length) return toast(curItems().length ? "Sve je kupljeno. Nema što poslati." : "Popis je prazan. Nema što poslati.");
-  const text = listMessage() + "\n\nOtvori popis u aplikaciji Za dućan:\n" + SITE + "#p=" + await packList();
+  const text = listMessage() + "\n\nOtvori popis u aplikaciji Za dućan:\n" + SHARE + await packList();
   const title = "Popis za dućan: " + curList().name;
   if(APP) return APP.share(title, text);
   if(navigator.share) try{ await navigator.share({ title, text }); return; }catch(e){ if(e.name === "AbortError") return; }

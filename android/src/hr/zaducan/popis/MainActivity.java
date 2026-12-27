@@ -86,7 +86,7 @@ public class MainActivity extends Activity {
     });
   }
 
-  /** Primljeni popis: zaducan://import?p=… (gumb na web stranici) ili …/za-ducan/#p=… */
+  /** Primljeni popis: zaducan://import?p=… (gumb na web stranici) ili poveznica iz poruke …/za-ducan/p/#p=… */
   private String page(Intent i){
     Uri u = i == null ? null : i.getData();
     String p = u == null ? null : "zaducan".equals(u.getScheme()) ? u.getQueryParameter("p")

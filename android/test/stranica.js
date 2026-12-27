@@ -13,6 +13,7 @@ async function ctx(b, mock){
   await c.route(/^https?:\/\//, r => {
     const u = r.request().url();
     if(/^https:\/\/(tocki96\.github\.io\/za-ducan|za-ducan\.local)\/(index\.html)?([#?].*)?$/.test(u)) return r.fulfill({ body: html, contentType: "text/html" });
+    if(/^https:\/\/tocki96\.github\.io\/za-ducan\/p\/([#?].*)?$/.test(u)) return r.fulfill({ body: fs.readFileSync(path.join(ROOT, "p/index.html")), contentType: "text/html" });
     return r.abort();
   });
   await c.addInitScript(mock => {
@@ -55,7 +56,7 @@ const msg = p => p.textContent("#tmsg");
   await a.click("#posalji"); await a.waitForFunction(() => window.shared);
   const sh = await a.evaluate(() => shared);
   ok(sh.text.includes("Lidl:\n• Čokolada") && sh.text.includes("Bilo koji dućan:\n• Kruh") && !sh.text.includes("Mlijeko"), "tekst poruke po dućanima, bez kupljenog");
-  const link = sh.text.match(/https:\/\/\S+/)[0]; ok(link.startsWith(SITE + "#p=z"), "poveznica (" + link.length + " znakova)");
+  const link = sh.text.match(/https:\/\/\S+/)[0]; ok(link.startsWith(SITE + "p/#p=z"), "poveznica (" + link.length + " znakova)");
   await a.click("#obrisi"); ok((await msg(a)).includes("Obrisano kupljeno: 1"), "obriši kupljeno");
   await a.click("#vrati"); ok((await a.$$eval(".nm", x => x.map(e => e.textContent))).some(t => t.startsWith("Mlijeko")), "Vrati vraća obrisano");
   await a.click("#obrisi");
@@ -69,7 +70,8 @@ const msg = p => p.textContent("#tmsg");
 
   // ---------- primanje (web, Android) ----------
   const r = await ctx(b); pages.push(r);
-  await r.goto(link); await r.waitForSelector("#primljeno:not([hidden])");
+  await r.goto(link); await r.waitForSelector("#primljeno:not([hidden])");   // p/ (bez aplikacije) prebaci na stranicu
+  ok(/^\/za-ducan\/(index\.html)?$/.test(new URL(r.url()).pathname), "poveznica p/ prebacila na stranicu: " + r.url());
   ok((await r.textContent("#primNaslov")) === "Primljen popis: Moj popis", "prikazan primljeni popis");
   ok(await r.isVisible("#primApp") && (await r.getAttribute("#primApp", "href")).startsWith("intent://import?p=z"), "gumb Otvori u aplikaciji (intent)");
   ok(!(await r.evaluate(() => location.hash)), "# maknut iz adrese");

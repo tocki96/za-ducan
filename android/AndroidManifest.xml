@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="hr.zaducan.popis" android:versionCode="6" android:versionName="1.5">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="hr.zaducan.popis" android:versionCode="7" android:versionName="1.6">
   <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34"/>
   <uses-permission android:name="android.permission.INTERNET"/>
   <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
@@ -15,6 +15,10 @@
       <!-- primljeni popis: gumb "otvori u aplikaciji" na web stranici (intent://import?p=…) -->
       <intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/>
         <data android:scheme="zaducan" android:host="import"/></intent-filter>
+      <!-- poveznica iz poruke (WhatsApp, mail…) ide ravno u aplikaciju: Android to dopusti tek kad
+           https://tocki96.github.io/.well-known/assetlinks.json potvrdi ovaj ključ (App Links) -->
+      <intent-filter android:autoVerify="true"><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/>
+        <data android:scheme="https" android:host="tocki96.github.io" android:pathPrefix="/za-ducan/p/"/></intent-filter>
     </activity>
     <provider android:name=".Apk" android:authorities="hr.zaducan.popis.apk" android:exported="false" android:grantUriPermissions="true"/>
   </application>

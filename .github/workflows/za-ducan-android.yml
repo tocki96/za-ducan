@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main, "claude/za-ducan-*"]
-    paths: [android/**, index.html, sw.js, apk.json, za-ducan.apk, .github/workflows/za-ducan-android.yml]
+    paths: [android/**, index.html, p/**, sw.js, apk.json, za-ducan.apk, .github/workflows/za-ducan-android.yml]
 permissions:
   contents: read
 jobs:
