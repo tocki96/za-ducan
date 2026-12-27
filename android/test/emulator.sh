@@ -37,6 +37,10 @@ log "Android $(adb shell getprop ro.build.version.release), WebView $(adb shell 
 TO=180 adb install -r "$T/v3.apk"; check "instalirana verzija 3" '[ "$(ver)" = versionCode=3 ]'
 adb shell am start -W -n $PKG/.MainActivity; sleep 4
 check "aplikacija se otvorila (Moj popis)" 'see 01-pokrenuta "Moj popis"'
+for i in 1 2 3 4 5 6; do adb shell input swipe 540 1900 540 300 200; done
+VN=$(aapt dump badging "$T/v3.apk" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p")
+check "dolje piše broj verzije ($VN)" 'see 01b-verzija "Verzija $VN"'
+for i in 1 2 3 4 5 6; do adb shell input swipe 540 400 540 1900 200; done
 
 # 1. primljena poveznica (gumb na web stranici šalje zaducan://import?p=…)
 P=$(python3 android/test/poveznica.py)
@@ -54,8 +58,8 @@ adb shell input keyevent 4; sleep 2
 # 3. ažuriranje: pri otvaranju vidi verziju 4, preuzme je i otvori instalaciju
 python3 -m http.server 8000 --directory "$T/posluzitelj" </dev/null >"$R/posluzitelj.log" 2>&1 & SRV=$!
 trap 'kill $SRV 2>/dev/null' EXIT; sleep 2
-adb shell am force-stop $PKG; adb shell am start -W -n $PKG/.MainActivity
-check "gumb za novu verziju" 'see 05-nova-verzija "Nova verzija aplikacije test 4"'
+adb shell input keyevent 3; sleep 3; adb shell am start -W -n $PKG/.MainActivity     # samo povratak iz pozadine, bez ponovnog paljenja
+check "povratak na ekran: gumb za novu verziju (ponovljena provjera)" 'see 05-nova-verzija "Nova verzija aplikacije test 4"'
 azuriraj 06
 check "nakon ažuriranja verzija 4" '[ "$(ver)" = versionCode=4 ]'
 adb shell am start -W -n $PKG/.MainActivity; shot 09-nakon-azuriranja 8

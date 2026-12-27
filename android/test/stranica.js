@@ -19,7 +19,7 @@ async function ctx(b, mock){
     window.shared = null; window.calls = [];
     if(mock === "app"){
       delete window.webkitSpeechRecognition; delete window.SpeechRecognition;
-      window.ZaDucan = { version: () => 4, has: () => false, speak: () => (calls.push("speak"), false), keepOn: o => calls.push("keepOn:" + o), listen: () => calls.push("listen"),
+      window.ZaDucan = { version: () => 6, versionName: () => "1.5", has: () => false, speak: () => (calls.push("speak"), false), keepOn: o => calls.push("keepOn:" + o), listen: () => calls.push("listen"),
         checkUpdate: () => { calls.push("check"); setTimeout(() => zdUpdate({ v: 5, ime: "1.4", novo: "probno" }), 50); },
         update: () => { calls.push("update"); zdUpdateState("Preuzimam novu verziju… 40 %", true); },
         share: (t, x) => { shared = { title: t, text: x }; } };
@@ -49,6 +49,7 @@ const msg = p => p.textContent("#tmsg");
   await a.fill("#novo", 'Čokolada "Milka" & <b>'); await a.press("#novo", "Enter");
   await a.click('[data-sel=""]'); await a.click('[data-chip="Kruh"]');
   ok(await a.evaluate(() => getComputedStyle(document.body).backgroundColor === "rgb(0, 0, 0)"), "crna pozadina");
+  ok((await a.textContent("#verzija")) === "Web verzija", "u Chromeu dolje piše Web verzija");
   ok(await a.$eval(".box", e => getComputedStyle(e).borderTopColor === "rgb(255, 255, 255)"), "kućica za kvačicu ima bijeli okvir");
   await a.click('.row:has-text("Mlijeko")');     // Mlijeko kupljeno: ne šalje se
   await a.click("#posalji"); await a.waitForFunction(() => window.shared);
@@ -100,6 +101,8 @@ const msg = p => p.textContent("#tmsg");
   const p = await ctx(b, "app"); pages.push(p);
   await p.goto("https://za-ducan.local/index.html"); await p.waitForTimeout(300);
   ok((await p.textContent("#novaVerzija")).includes("1.4: probno"), "gumb nove verzije");
+  ok((await p.textContent("#verzija")) === "Verzija 1.5", "u aplikaciji dolje piše Verzija 1.5");
+  ok(await p.$eval("#verzija", e => { const r = e.getBoundingClientRect(); return r.right > innerWidth - 40; }), "verzija je u desnom kutu");
   await p.click("#novaVerzija"); ok(await p.isDisabled("#novaVerzija"), "gumb zaključan tijekom preuzimanja");
   await p.evaluate(() => zdUpdate({ v: 5, ime: "1.4" })); ok(!(await p.isDisabled("#novaVerzija")), "gumb se vrati nakon odustajanja");
   await p.evaluate(h => { location.hash = h; }, "#p=" + PY); await p.waitForSelector("#primljeno:not([hidden])");

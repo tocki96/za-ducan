@@ -140,7 +140,7 @@ h2{font-size:.78em;margin:1.3em 2px .2em}
 #primSadrzaj b{display:block;margin-top:.4em}
 #primSadrzaj div{font-weight:400}
 #primljeno .big{width:100%;min-height:max(52px,3em);font-size:1.15em;margin-top:.4em}
-.note{font-weight:400;font-size:max(13px,.5em);margin:1.2em 2px 0;color:var(--done)}
+.note{display:flex;justify-content:space-between;align-items:baseline;gap:1em;font-weight:400;font-size:max(13px,.5em);margin:1.2em 2px 0;color:var(--done)}
 
 #toast{position:fixed;left:.45em;right:.45em;top:50%;max-width:736px;margin:0 auto;background:#000;color:#fff;border:4px solid #ffd400;border-radius:.6em;padding:.6em .5em .6em .8em;display:flex;align-items:center;flex-wrap:wrap;gap:.5em;font-size:.82em;z-index:9;transform:translateY(-50%) scale(.96);opacity:0;visibility:hidden;transition:opacity .2s,transform .2s,visibility .2s;box-shadow:0 .3em 1.5em rgba(0,0,0,.5)}
 #toast.show{opacity:1;visibility:visible;transform:translateY(-50%)}
@@ -236,7 +236,7 @@ h2{font-size:.78em;margin:1.3em 2px .2em}
    <div class="line"><button class="sm del" type="button" id="sve">Obriši sve namirnice s ovog popisa</button></div>
   </div>
  </div>
- <p class="note" id="spremanje">Popis se sprema na ovom mobitelu.</p>
+ <p class="note" id="spremanje"><span>Popis se sprema na ovom mobitelu.</span><span id="verzija"></span></p>
 </main>
 
 <div id="toast" role="status"><span id="tmsg"></span><button id="vrati" type="button">Vrati</button></div>
@@ -694,6 +694,9 @@ window.onBack = () => {
   if(edit){ $("uredi").click(); return true; }
   return false;
 };
+
+/* broj verzije u donjem kutu */
+$("verzija").textContent = APP ? "Verzija " + (APP.versionName ? APP.versionName() : APP.version()) : "Web verzija";
 
 /* aplikacija: pri otvaranju Android pogleda apk.json; ako ima novija verzija, gumb je preuzme i otvori instalaciju */
 if(APP){

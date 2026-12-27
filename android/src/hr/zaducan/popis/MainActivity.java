@@ -42,7 +42,8 @@ public class MainActivity extends Activity {
   /** Odavde se uzimaju apk.json (broj zadnje verzije) i za-ducan.apk. */
   private static final String UPD = "https://tocki96.github.io/za-ducan/";
   private static final Pattern LIST = Pattern.compile("[zj][A-Za-z0-9_-]{2,6000}");
-  private long lastCheck = 0;
+  private volatile long lastOk = 0;          // zadnja uspjela provjera nove verzije
+  private volatile boolean ready = false, checking = false;   // ready: stranica je učitana i sama je prvi put pitala
   private volatile boolean downloading = false;
   private volatile String updateInfo = null;    // apk.json nove verzije, da se gumb vrati ako se odustane od instalacije
   private boolean installerShown = false;
@@ -101,7 +102,8 @@ public class MainActivity extends Activity {
   @Override protected void onResume(){
     super.onResume();
     if(installerShown){ installerShown = false; String j = updateInfo; if(j != null) js("window.zdUpdate && zdUpdate(" + j + ")"); }   // odustala je od instalacije
-    if(lastCheck != 0 && System.currentTimeMillis() - lastCheck > 6 * 3600_000L) checkUpdate();   // ako dugo stoji otvorena
+    // svaki povratak na ekran (aplikacija zna danima stajati u pozadini); neuspjela provjera (bez interneta) ponovi se
+    if(ready && System.currentTimeMillis() - lastOk > 30_000L) checkUpdate();
   }
 
   /** Veličina slova prati postavku mobitela; stranica to izmjeri i složi da sve stane. */
@@ -177,15 +179,19 @@ public class MainActivity extends Activity {
     return c;
   }
   private void checkUpdate(){
-    lastCheck = System.currentTimeMillis();
+    ready = true;
+    if(checking || downloading) return;
+    checking = true;
     new Thread("provjera-verzije"){ @Override public void run(){
       try{
         HttpURLConnection c = get(UPD + "apk.json?t=" + System.currentTimeMillis());
         ByteArrayOutputStream b = new ByteArrayOutputStream();
         try(InputStream in = c.getInputStream()){ byte[] buf = new byte[4096]; for(int n; (n = in.read(buf)) > 0 && b.size() < 65536;) b.write(buf, 0, n); }
         JSONObject j = new JSONObject(b.toString("UTF-8"));
-        if(j.optInt("v") > versionCode()){ updateInfo = j.toString(); js("window.zdUpdate && zdUpdate(" + updateInfo + ")"); }
-      }catch(Exception e){ /* nema interneta: probat će se kod idućeg otvaranja */ }
+        lastOk = System.currentTimeMillis();
+        if(j.optInt("v") > versionCode() && !downloading){ updateInfo = j.toString(); js("window.zdUpdate && zdUpdate(" + updateInfo + ")"); }
+      }catch(Exception e){ /* nema interneta: ponovi se kod idućeg povratka na ekran */ }
+      finally{ checking = false; }
     } }.start();
   }
   private void update(){
@@ -229,6 +235,9 @@ public class MainActivity extends Activity {
   /* ---------- pozivi sa stranice ---------- */
   private final class Bridge {
     @JavascriptInterface public int version(){ return versionCode(); }
+    @JavascriptInterface public String versionName(){
+      try{ return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; }catch(PackageManager.NameNotFoundException e){ return ""; }
+    }
     @JavascriptInterface public boolean has(String pkg){ return getPackageManager().getLaunchIntentForPackage(pkg) != null; }
     @JavascriptInterface public boolean speak(String text){
       if(ttsState < 0) return false;
