@@ -1,0 +1,79 @@
+OK      slanje praznog popisa: Popis je prazan. Nema što poslati.
+OK      brzo dodaj 3× = Mlijeko × 3
+OK      obavijest na sredini ekrana
+OK      odabrani dućan bijel
+OK      crna pozadina
+OK      u Chromeu dolje piše Web verzija
+OK      na webu nema podsjetnika
+OK      kućica za kvačicu ima bijeli okvir
+OK      tekst poruke po dućanima, bez kupljenog
+OK      poveznica (153 znakova)
+OK      obriši kupljeno
+OK      Vrati vraća obrisano
+OK      obriši kupljeno: Vrati traje 5 sekundi
+OK      slanje kad je sve kupljeno: Sve je kupljeno. Nema što poslati.
+OK      nakon otvaranja odabran Bilo koji
+OK      poveznica p/ prebacila na stranicu: https://tocki96.github.io/za-ducan/index.html
+OK      prikazan primljeni popis
+OK      gumb Otvori u aplikaciji (intent)
+OK      # maknut iz adrese
+OK      isto ime postoji: Moj popis (primljen)
+OK      namirnice spremljene
+OK      osvježavanje ne uvozi ponovno
+OK      zapis iz Pythona (kao u emulatoru)
+OK      Natrag zatvara primljeni popis
+OK      loša poveznica
+OK      dugo ime 4×: različita imena do 40 znakova
+OK      poveznica ne dodaje prazne ni nekorištene dućane: ["Lidl"]
+OK      gumb: Dodaj na popis: Moj popis
+OK      dodano na otvoreni popis, bez novog popisa
+OK      bez dvostrukih: veća količina, kupljeno vraćeno, novo u svom dućanu: [["Mlijeko",3,false,""],["Kruh",1,false,""],["Jaja",4,false,"Lidl"]]
+OK      napravljen samo dućan koji treba: ["Lidl"]
+OK      poruka: Dodano na popis Moj popis: 2, već je bilo: 1
+OK      Vrati poništi dodavanje: {"items":[["Mlijeko",1,false,""],["Kruh",1,true,""]],"stores":[],"lists":1}
+OK      poništeno ostaje i nakon otvaranja
+OK      stari preglednik: Ovaj preglednik je prestar da otvori popis. Popis je napisan u poruci.
+OK      gumb nove verzije
+OK      u aplikaciji dolje piše Verzija 2.0
+OK      gumb nove verzije se vidi i kad je popis spušten
+OK      verzija je u desnom kutu
+OK      gumb zaključan tijekom preuzimanja
+OK      gumb se vrati nakon odustajanja
+OK      u aplikaciji nema gumba Otvori u aplikaciji
+OK      aplikacija šalje preko Androida
+OK      nema hrvatskog glasa: poruka
+OK      diktiranje dodaje namirnicu
+OK      pozivi Androidu: ["check","update","speak","listen"]
+OK      gumb Podsjeti me, bez postavljenog podsjetnika
+OK      otvoren izbornik podsjetnika
+OK      dani: ["Danas","Sutra","Prekosutra","Utorak 5. 1.","Srijeda 6. 1.","Četvrtak 7. 1.","Petak 8. 1.","Subota 9. 1."]
+OK      zadano: Podsjetit ću te sutra u 9:00.
+OK      prošlo vrijeme se ne može postaviti
+OK      sat ±: Podsjetit ću te danas u 10:45.
+OK      preko ponoći i dan u tjednu: Podsjetit ću te u srijedu 6. siječnja u 0:45.
+OK      Androidu točno vrijeme: 2027-01-05T23:45:00.000Z
+OK      poruka: Podsjetnik postavljen: u srijedu 6. siječnja u 0:45
+OK      na popisu piše podsjetnik: Podsjetnik: u srijedu 6. siječnja u 0:45
+OK      otvoren s postavljenim podsjetnikom
+OK      Sutra popodne jednim dodirom (zamijeni stari)
+OK      Makni podsjetnik
+OK      čeka Androidovo pitanje za obavijesti
+OK      odbijene obavijesti: objašnjenje i gumb za postavke
+OK      gumb otvara postavke obavijesti
+OK      dopuštene obavijesti: postavljen
+OK      isključene obavijesti: objašnjenje
+OK      Natrag zatvara podsjetnik
+OK      postavljen, nudi dopuštenje za točno vrijeme (bez izbornika i obavijesti preko)
+OK      gumb Dopusti točno vrijeme se vidi
+OK      Dopusti točno vrijeme: Androidove postavke
+OK      Ne treba: podsjetnik ostaje
+OK      nakon dopuštenja za obavijesti nudi i točno vrijeme
+OK      Androidu sažetak za obavijest: {"main":{"n":"Moj popis","o":["Kruh","Jaja × 2"]}}
+OK      sve kupljeno: sažetak prazan (obavijesti neće biti)
+OK      drugi popis
+OK      dodir na obavijest otvori taj popis (#l=)
+OK      nepostojeći popis: ništa
+OK      obrisan popis: makne se i podsjetnik
+OK      sw.js upravlja stranicom
+OK      bez interneta otvara popis (ne APK)
+UKUPNO: SVE PROŠLO

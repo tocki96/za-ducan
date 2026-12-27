@@ -1,0 +1,59 @@
+Android 14, WebView Current WebView package (name, version): (com.google.android.webview, 113.0.5672.136)
+OK      instalirana verzija 3
+OK      aplikacija se otvorila (Moj popis)
+OK      dolje piše broj verzije (2.0)
+OK      prikazan primljeni popis
+OK      spremljen kao novi popis s namirnicama
+OK      Dodaj na popis: ništa dvaput (već je bilo: 4)
+OK      otvoren Androidov izbornik za slanje s tekstom popisa
+OK      povratak na ekran: gumb za novu verziju (ponovljena provjera)
+OK      prvi put Android traži dopuštenje (Settings)
+OK      Androidov prozor za ažuriranje (06)
+OK      nakon ažuriranja verzija 4
+OK      popis ostao nakon ažuriranja
+OK      nakon ažuriranja nema gumba za novu verziju
+        (zatvoren prozor preko ekrana: No thanks)
+OK      iz Chroma u aplikaciju: primljeni popis
+OK      verzija 1.1 vidi novu verziju na stranici
+        pravo ažuriranje: verzija 10 → 11 s GitHub Pagesa
+OK      pravo ažuriranje: gumb nove verzije
+OK      prvi put Android traži dopuštenje (Settings)
+OK      Androidov prozor za ažuriranje (14)
+OK      pravo ažuriranje: instalirana verzija 11
+OK      pravo ažuriranje: popis ostao
+OK      assetlinks.json na tocki96.github.io potvrđuje ključ aplikacije
+  hr.zaducan.popis:
+    ID: 92fc2fc7-5830-4496-87d3-b0805225ba59
+    Signatures: [CB:27:71:F1:59:48:48:92:2F:A6:EE:28:5F:B5:66:C9:94:48:3F:BD:AF:A5:95:CB:18:88:AB:EA:0D:65:CF:F9]
+    Domain verification state:
+      tocki96.github.io: verified
+OK      Android je potvrdio poveznicu (verified)
+OK      poveznica iz poruke: otvorila se aplikacija s primljenim popisom
+OK      podsjetnik: Android pita za obavijesti
+OK      APK ne traži USE_EXACT_ALARM (zbog njega je Play Protect 1.8 označio rizičnom)
+OK      podsjetnik: nudi dopuštenje za točno vrijeme
+OK      Androidov ekran Alarmi i podsjetnici
+OK      točno vrijeme dopušteno
+OK      podsjetnik postavljen, piše na popisu
+OK      podsjetnik: Android ima zakazan alarm
+OK      podsjetnik: nakon ponovnog paljenja točno vrijeme je i dalje dopušteno
+OK      podsjetnik: nakon ponovnog paljenja mobitela alarm je opet zakazan
+        (sat pomaknut na Tue Dec 29 03:15:50 UTC 2026)
+OK      podsjetnik: stigla obavijest "Za dućan: Od Ivice"
+                android.title=String (Za dućan: Od Ivice)
+                android.reduced.images=Boolean (true)
+                android.template=String (android.app.Notification$BigTextStyle)
+                android.text=String (Još za kupiti: 4)
+                android.appInfo=ApplicationInfo (ApplicationInfo{8f7c18f hr.zaducan.popis})
+                android.showWhen=Boolean (true)
+OK      podsjetnik: dodir na obavijest otvori popis
+OK      podsjetnik: nakon obavijesti ne piše više na popisu
+OK      podsjetnik ponovno postavljen (bez pitanja)
+        (alarm: window=0 exactAllowReason=permission repeatInterval=0 count=0 flags=0x5)
+OK      podsjetnik: alarm je točan (ne do sat vremena kasnije)
+OK      sve kupljeno
+        (sat pomaknut na Wed Dec 30 13:16:47 UTC 2026)
+OK      podsjetnik: alarm se izvršio nakon pomicanja sata
+OK      podsjetnik: kad je sve kupljeno, nema obavijesti
+OK      podsjetnik se izvršio (ne piše više na popisu)
+UKUPNO: SVE PROŠLO

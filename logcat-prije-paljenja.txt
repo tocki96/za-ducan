@@ -1,0 +1,854 @@
+--------- beginning of system
+I/ActivityManager(  521): Background started FGS: Allowed [callingPackage: com.google.android.apps.wellbeing; callingUid: 10119; uidState: BTOP; uidBFSL: [BFSL]; intent: Intent { cmp=com.google.android.apps.wellbeing/com.google.apps.tiktok.concurrent.InternalForegroundService (has extras) }; code:BACKGROUND_ACTIVITY_PERMISSION; tempAllowListReason:<966e273 com.google.android.apps.wellbeing.action.SCREEN_TURNING_OFF/u0,reasonCode:UNKNOWN,duration:20000,callingUid:10119>; targetSdkVersion:33; callerTargetSdkVersion:33; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+I/ActivityManager(  521): Collecting stacks for native pid 455
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 10098. pid: 3154
+I/ActivityManager(  521): Posting BOOT_COMPLETED user #0
+I/ActivityManager(  521): Start proc 3385:com.android.traceur/u0a116 for broadcast {com.android.traceur/com.android.traceur.Receiver}
+I/ActivityManager(  521): Collecting stacks for native pid 464
+I/ActivityManager(  521): Collecting stacks for native pid 465
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 10131. pid: 3081
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 10116. pid: 3385
+I/ActivityManager(  521): Start proc 3444:com.google.android.onetimeinitializer/u0a125 for broadcast {com.google.android.onetimeinitializer/com.google.android.onetimeinitializer.OneTimeInitializerReceiver}
+I/ActivityManager(  521): Collecting stacks for native pid 466
+I/ActivityManager(  521): Collecting stacks for native pid 472
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 10125. pid: 3444
+I/ActivityManager(  521): Collecting stacks for native pid 1131
+I/ActivityManager(  521): dumpStackTraces extraPids=[1726, 1641]
+I/ActivityManager(  521): Collecting stacks for extra pid 1726
+W/ActivityManager(  521): Slow operation: 135ms so far, now at startProcess: returned from zygote!
+W/ActivityManager(  521): Slow operation: 135ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  521): Slow operation: 135ms so far, now at startProcess: building log message
+I/ActivityManager(  521): Start proc 3509:com.android.camera2/u0a146 for broadcast {com.android.camera2/com.android.camera.SetActivitiesCameraReceiver}
+W/ActivityManager(  521): Slow operation: 136ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  521): Slow operation: 136ms so far, now at startProcess: done updating pids map
+I/ActivityManager(  521): Collecting stacks for extra pid 1641
+I/ActivityManager(  521): Done dumping
+E/ActivityManager(  521): ANR in com.google.android.apps.nexuslauncher (com.google.android.apps.nexuslauncher/.NexusLauncherActivity)
+E/ActivityManager(  521): PID: 1101
+E/ActivityManager(  521): Reason: Input dispatching timed out (Application does not have a focused window)
+E/ActivityManager(  521): Parent: com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+E/ActivityManager(  521): ErrorId: bfcaeffe-7b96-4ea5-a65e-e1f0c699e479
+E/ActivityManager(  521): Frozen: false
+E/ActivityManager(  521): Load: 11.91 / 2.6 / 0.85
+E/ActivityManager(  521): ----- Output from /proc/pressure/memory -----
+E/ActivityManager(  521): some avg10=11.41 avg60=3.05 avg300=0.68 total=2150227
+E/ActivityManager(  521): full avg10=1.65 avg60=0.44 avg300=0.10 total=437414
+E/ActivityManager(  521): ----- End output from /proc/pressure/memory -----
+E/ActivityManager(  521): ----- Output from /proc/pressure/cpu -----
+E/ActivityManager(  521): some avg10=68.41 avg60=24.93 avg300=6.09 total=18972269
+E/ActivityManager(  521): full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+E/ActivityManager(  521): ----- End output from /proc/pressure/cpu -----
+E/ActivityManager(  521): ----- Output from /proc/pressure/io -----
+E/ActivityManager(  521): some avg10=13.87 avg60=5.11 avg300=1.27 total=4081706
+E/ActivityManager(  521): full avg10=0.45 avg60=0.40 avg300=0.11 total=472405
+E/ActivityManager(  521): ----- End output from /proc/pressure/io -----
+E/ActivityManager(  521): 
+E/ActivityManager(  521): CPU usage from 2715ms to -7049ms ago (2026-12-27 17:08:25.220 to 2026-12-27 17:08:34.984):
+E/ActivityManager(  521):   30% 521/system_server: 21% user + 8.4% kernel / faults: 28301 minor 706 major
+E/ActivityManager(  521):   10% 1101/com.google.android.apps.nexuslauncher: 2.9% user + 7.9% kernel / faults: 17659 minor 239 major
+E/ActivityManager(  521):   12% 1726/com.google.android.googlequicksearchbox:search: 9% user + 3.1% kernel / faults: 24773 minor 2548 major
+E/ActivityManager(  521):   7.7% 389/android.hardware.graphics.composer3-service.ranchu: 0.5% user + 7.2% kernel / faults: 10 minor 128 major
+E/ActivityManager(  521):   7.7% 1537/com.google.android.inputmethod.latin: 6.2% user + 1.5% kernel / faults: 9857 minor 33 major
+E/ActivityManager(  521):   6.9% 1400/com.google.android.gms.persistent: 5.3% user + 1.5% kernel / faults: 13115 minor 113 major
+E/ActivityManager(  521):   5.8% 1641/com.google.android.as: 4.4% user + 1.4% kernel / faults: 18069 minor 301 major
+E/ActivityManager(  521):   5.4% 1450/com.google.android.gms: 4.4% user + 1% kernel / faults: 4871 minor 2963 major
+E/ActivityManager(  521):   5.3% 834/com.android.systemui: 4.1% user + 1.2% kernel / faults: 9336 minor 99 major
+E/ActivityManager(  521):   4.9% 41/kswapd0: 0% user + 4.9% kernel
+E/ActivityManager(  521): 93% TOTAL: 55% user + 36% kernel + 0% iowait + 2% softirq
+E/ActivityManager(  521): CPU usage from 600ms to 1236ms later (2026-12-27 17:08:28.535 to 2026-12-27 17:08:29.172):
+E/ActivityManager(  521):   33% 521/system_server: 21% user + 11% kernel / faults: 1849 minor
+E/ActivityManager(  521):     5.8% 2687/AnrAuxiliaryTas: 0% user + 5.8% kernel
+E/ActivityManager(  521):     3.9% 529/Signal Catcher: 1.9% user + 1.9% kernel
+E/ActivityManager(  521):     1.9% 537/binder:521_2: 1.9% user + 0% kernel
+E/ActivityManager(  521):     1.9% 541/android.ui: 1.9% user + 0% kernel
+E/ActivityManager(  521):     1.9% 543/android.display: 1.9% user + 0% kernel
+E/ActivityManager(  521):     1.9% 556/OomAdjuster: 1.9% user + 0% kernel
+E/ActivityManager(  521):     1.9% 599/binder:521_3: 1.9% user + 0% kernel
+E/ActivityManager(  521):     1.9% 904/binder:521_8: 0% user + 1.9% kernel
+E/ActivityManager(  521):     1.9% 1704/binder:521_E: 0% user + 1.9% kernel
+E/ActivityManager(  521):     1.9% 1705/binder:521_F: 1.9% user + 0% kernel
+E/ActivityManager(  521):     1.9% 2053/binder:521_14: 0% user + 1.9% kernel
+E/ActivityManager(  521):     1.9% 2350/binder:521_17: 1.9% user + 0% kernel
+E/ActivityManager(  521):     1.9% 2441/binder:521_1A: 1.9% user + 0% kernel
+E/ActivityManager(  521):     1.9% 2516/binder:521_1F: 0% user + 1.9% kernel
+E/ActivityManager(  521):    +0% 2758/pool-316-thread: 0% user + 0% kernel
+E/ActivityManager(  521):    +0% 2763/pool-317-thread: 0% user + 0% kernel
+E/ActivityManager(  521):    +0% 2778/pool-312-thread: 0% user + 0% kernel
+E/ActivityManager(  521):    +0% 2797/pool-318-thread: 0% user + 0% kernel
+E/ActivityManager(  521):   33% 1726/com.google.android.googlequicksearchbox:search: 21% user + 12% kernel / faults: 2088 minor 63 major
+E/ActivityManager(  521):     9.2% 2256/Lite Thread #0: 6.1% user + 3% kernel
+E/ActivityManager(  521):     6.1% 2274/Lite Thread #1: 3% user + 3% kernel
+E/ActivityManager(  521):     3% 1726/earchbox:search: 3% user + 0% kernel
+E/ActivityManager(  521):     3% 2176/BG Thread #1: 3% user + 0% kernel
+E/ActivityManager(  521):     3% 2285/EventBus0: 0% user + 3% kernel
+E/ActivityManager(  521):    +0% 2783/UserFacingBlock: 0% user + 0% kernel
+E/ActivityManager(  521):    +0% 2817/binder:1726_3: 0% user + 0% kernel
+E/ActivityManager(  521):    +0% 2820/Lite Thread #0: 0% user + 0% kernel
+E/ActivityManager(  521):    +0% 2826/CronetInit: 0% user + 0% kernel
+E/ActivityManager(  521):   18% 389/android.hardware.graphics.composer3-service.ranchu: 1.8% user + 16% kernel / faults: 4 minor 1 major
+E/ActivityManager(  521):     18% 389/binder:389_2: 1.8% user + 16% kernel
+E/ActivityManager(  521):   16% 401/surfaceflinger: 3.7% user + 13% kernel / faults: 37 minor 20 major
+E/ActivityManager(  521):     11% 417/RenderEngine: 0% user + 11% kernel
+E/ActivityManager(  521):     1.8% 401/surfaceflinger: 1.8% user + 0% kernel
+E/ActivityManager(  521):     1.8% 429/RegionSampling: 0% user + 1.8% kernel
+E/ActivityManager(  521):   7.8% 41/kswapd0: 0% user + 7.8% kernel
+E/ActivityManager(  521):   9.2% 1641/com.google.android.as: 9.2% user + 0% kernel / faults: 850 minor 10 major
+E/ActivityManager(  521):     1.8% 2021/aiai-normal-sha: 1.8% user + 0% kernel
+E/ActivityManager(  521):     1.8% 2024/superpacks-cont: 0% user + 1.8% kernel
+E/ActivityManager(  521):    +0% 2756/grpc-default-ex: 0% user + 0% kernel
+E/ActivityManager(  521):    +0% 2764/grpc-default-ex: 0% user + 0% kernel
+E/ActivityManager(  521):    +0% 2765/grpc-default-ex: 0% user + 0% kernel
+E/ActivityManager(  521):    +0% 2766/grpc-default-ex: 0% user + 0% kernel
+E/ActivityManager(  521):    +0% 2768/grpc-default-ex: 0% user + 0% kernel
+E/ActivityManager(  521):    +0% 2769/grpc-default-ex: 0% user + 0% kernel
+E/ActivityManager(  521):    +0% 2770/grpc-default-ex: 0% user + 0% kernel
+E/ActivityManager(  521):    +0% 2771/grpc-default-ex: 0% user + 0% kernel
+E/ActivityManager(  521):    +0% 2772/grpc-default-ex: 0% user + 0% kernel
+E/ActivityManager(  521):    +0% 2773/grpc-default-ex: 0% user + 0% kernel
+E/ActivityManager(  521):    +0% 2775/pool-3-thread-1: 0% user + 0% kernel
+E/ActivityManager(  521):    +0% 2795/pool-3-thread-2: 0% user + 0% kernel
+E/ActivityManager(  521):    +0% 2796/aiai-echo-searc: 0% user + 0% kernel
+E/ActivityManager(  521):    +0% 2798/pool-3-thread-3: 0% user + 0% kernel
+E/ActivityManager(  521):    +0% 2799/pool-3-thread-4: 0% user + 0% kernel
+E/ActivityManager(  521):    +0% 2801/pool-3-thread-5: 0% user + 0% kernel
+E/ActivityManager(  521):    +0% 2802/pool-3-thread-6: 0% user + 0% kernel
+E/ActivityManager(  521):    +0% 2809/pool-3-thread-7: 0% user + 0% kernel
+E/ActivityManager(  521):    +0% 2810/pool-3-thread-8: 0% user + 0% kernel
+E/ActivityManager(  521):    +0% 2815/binder:1641_2: 0% user + 0% kernel
+E/ActivityManager(  521):   7.3% 1400/com.google.android.gms.persistent: 3.6% user + 3.6% kernel / faults: 415 minor 3 major
+E/ActivityManager(  521):     1.8% 1400/.gms.persistent: 1.8% user + 0% kernel
+E/ActivityManager(  521):     1.8% 1503/highpool[3]: 1.8% user + 0% kernel
+E/ActivityManager(  521):   5.6% 452/logcat: 0% user + 5.6% kernel
+E/ActivityManager(  521):   5.5% 1708/com.google.android.apps.youtube.music: 5.5% user + 0% kernel / faults: 1065 minor 811 major
+E/ActivityManager(  521):    +0% 2787/binder:1708_5: 0% user + 0% kernel
+E/ActivityManager(  521):   9.2% 1729/com.google.android.youtube: 9.2% user + 0% kernel / faults: 274 minor 1 major
+E/ActivityManager(  521):     3% 1729/android.youtube: 3% user + 0% kernel
+E/ActivityManager(  521):     3% 2100/BG Thread #6: 3% user + 0% kernel
+E/ActivityManager(  521):     3% 2153/BG Thread #14: 3% user + 0% kernel
+E/ActivityManager(  521):    +0% 2786/MessengerIpcCli: 0% user + 0% kernel
+E/ActivityManager(  521):   3.8% 836/com.google.android.permissioncontroller: 1.9% user + 1.9% kernel / faults: 413 minor
+E/ActivityManager(  521):     3.8% 1017/RoleControllerS: 1.9% user + 1.9% kernel
+E/ActivityManager(  521):     1.9% 836/ssioncontroller: 1.9% user + 0% kernel
+E/ActivityManager(  521):     1.9% 879/pool-2-thread-3: 1.9% user + 0% kernel
+E/ActivityManager(  521):     1.9% 881/pool-2-thread-5: 1.9% user + 0% kernel
+E/ActivityManager(  521):   3.7% 1645/com.google.android.googlequicksearchbox:interactor: 1.8% user + 1.8% kernel / faults: 67 minor
+E/ActivityManager(  521):    +0% 2785/Blocking Thread: 0% user + 0% kernel
+E/ActivityManager(  521):   5.7% 2162/com.google.android.contacts: 2.8% user + 2.8% kernel / faults: 873 minor 5 major
+E/ActivityManager(  521):     2.8% 2240/HeapTaskDaemon: 2.8% user + 0% kernel
+E/ActivityManager(  521):   1.5% 1/init: 1.5% user + 0% kernel / faults: 1 minor 2 major
+E/ActivityManager(  521):     1.5% 74/init: 1.5% user + 0% kernel
+E/ActivityManager(  521):   1.5% 13/ksoftirqd/0: 0% user + 1.5% kernel
+E/ActivityManager(  521):   1.5% 23/ksoftirqd/1: 0% user + 1.5% kernel
+E/ActivityManager(  521):   1.5% 40/kworker/0:1H-kverityd: 0% user + 1.5% kernel
+E/ActivityManager(  521):   1.5% 73/kworker/1:4H-kblockd: 0% user + 1.5% kernel
+E/ActivityManager(  521):   1.5% 133/logd: 1.5% user + 0% kernel / faults: 13 minor 1 major
+E/ActivityManager(  521):     1.5% 144/logd.writer: 1.5% user + 0% kernel
+E/ActivityManager(  521):     1.5% 456/logd.reader.per: 1.5% user + 0% kernel
+E/ActivityManager(  521):   1.7% 189/jbd2/dm-40-8: 0% user + 1.7% kernel
+E/ActivityManager(  521):   1.7% 334/statsd: 0% user + 1.7% kernel / faults: 5 minor
+E/ActivityManager(  521):   1.7% 341/android.hardware.audio.service: 1.7% user + 0% kernel / faults: 4 minor 63 major
+E/ActivityManager(  521):   1.8% 442/mdnsd: 0% user + 1.8% kernel / faults: 1 major
+E/ActivityManager(  521):   1.8% 834/com.android.systemui: 1.8% user + 0% kernel / faults: 47 minor 3 major
+E/ActivityManager(  521):   1.9% 1051/com.android.phone: 1.9% user + 0% kernel / faults: 171 minor 1 major
+E/ActivityManager(  521):     1.9% 1051/m.android.phone: 1.9% user + 0% kernel
+E/ActivityManager(  521):   1.8% 1477/android.process.acore: 1.8% user + 0% kernel / faults: 45 minor 1 major
+E/ActivityManager(  521):   1.8% 1537/com.google.android.inputmethod.latin: 1.8% user + 0% kernel / faults: 45 minor
+E/ActivityManager(  521):   1.8% 1637/com.google.process.gservices: 1.8% user + 0% kernel / faults: 20 minor
+E/ActivityManager(  521):    +0% 2816/binder:1637_1: 0% user + 0% kernel
+E/ActivityManager(  521):   1.8% 1654/com.android.emulator.multidisplay: 1.8% user + 0% kernel / faults: 470 minor
+E/ActivityManager(  521):   2.8% 2684/com.android.chrome: 0% user + 2.8% kernel / faults: 503 minor 4 major
+E/ActivityManager(  521):    +0% 2779/CrAsyncTask #1: 0% user + 0% kernel
+E/ActivityManager(  521):    +0% 2804/CrAsyncTask #2: 0% user + 0% kernel
+E/ActivityManager(  521):  +0% 2748/<pre-initialized>: 0% user + 0% kernel
+E/ActivityManager(  521):  +0% 2759/kworker/1:5H-kverityd: 0% user + 0% kernel
+E/ActivityManager(  521):  +0% 2782/<pre-initialized>: 0% user + 0% kernel
+E/ActivityManager(  521): 100% TOTAL: 48% user + 50% kernel + 1.7% softirq
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 10146. pid: 3509
+I/ActivityManager(  521): Start proc 3558:com.android.dynsystem/1000 for broadcast {com.android.dynsystem/com.android.dynsystem.BootCompletedReceiver}
+I/ActivityManager(  521): Start proc 3600:com.android.intentresolver/u0a92 for broadcast {com.android.intentresolver/com.android.intentresolver.ChooserActivityReEnabler}
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 1000. pid: 3558
+I/ActivityManager(  521): Start proc 3605:com.android.dynsystem:dynsystem/1000 for service {com.android.dynsystem/com.android.dynsystem.DynamicSystemInstallationService}
+I/ActivityManager(  521): reportOnUserCompletedEvent(0): stored=10, eligible=111
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 1000. pid: 3605
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 10092. pid: 3600
+I/ActivityManager(  521): Killing 3600:com.android.intentresolver/u0a92 (adj 0): change com.android.intentresolver
+W/ActivityManager(  521): finishReceiver: no app for android.os.BinderProxy@c8732
+E/ActivityManager(  521): Unable to freeze binder for 2566: -11
+I/ActivityManager(  521): Killing 2566:com.google.android.gm/u0a144 (adj 0): change com.google.android.gm
+W/ActivityManager(  521): Scheduling restart of crashed service com.google.android.gm/com.android.email.job.UpgradeJob$UpgradeJobService in 1000ms for connection
+W/ActivityManager(  521): Scheduling restart of crashed service com.google.android.gm/androidx.work.impl.background.systemjob.SystemJobService in 11000ms for connection
+I/ActivityManager(  521): Start proc 3691:com.android.nfc/1027 for broadcast {com.android.nfc/com.android.nfc.NfcBootCompletedReceiver}
+I/ActivityManager(  521): com.android.shell is exempt from freezer
+I/ActivityManager(  521): Start proc 3729:com.android.shell/2000 for broadcast {com.android.shell/com.android.shell.HeapDumpReceiver}
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 1027. pid: 3691
+I/ActivityManager(  521): Killing 3691:com.android.nfc/1027 (adj 905): change com.android.nfc
+I/ActivityManager(  521): Start proc 3770:com.google.android.configupdater/u0a130 for broadcast {com.google.android.configupdater/com.google.android.configupdater.MainReceiver}
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 2000. pid: 3729
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 10130. pid: 3770
+W/ActivityManager(  521): Slow operation: 89ms so far, now at startProcess: returned from zygote!
+W/ActivityManager(  521): Slow operation: 91ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  521): Slow operation: 93ms so far, now at startProcess: building log message
+I/ActivityManager(  521): Start proc 3819:com.google.android.rkpdapp/u0a189 for service {com.google.android.rkpdapp/com.android.rkpdapp.service.RemoteProvisioningService}
+W/ActivityManager(  521): Slow operation: 93ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  521): Slow operation: 93ms so far, now at startProcess: done updating pids map
+I/ActivityManager(  521): com.google.android.packageinstaller is exempt from freezer
+I/ActivityManager(  521): Start proc 3864:com.google.android.packageinstaller/u0a94 for broadcast {com.google.android.packageinstaller/com.android.packageinstaller.TemporaryFileManager}
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 10094. pid: 3864
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 10189. pid: 3819
+W/ActivityManager(  521): Slow operation: 60ms so far, now at startProcess: returned from zygote!
+W/ActivityManager(  521): Slow operation: 62ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  521): Slow operation: 63ms so far, now at startProcess: building log message
+I/ActivityManager(  521): Start proc 3943:com.google.android.projection.gearhead:shared/u0a123 for broadcast {com.google.android.projection.gearhead/com.google.android.apps.auto.components.app.fzero.FzeroReceiver}
+W/ActivityManager(  521): Slow operation: 63ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  521): Slow operation: 66ms so far, now at startProcess: done updating pids map
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 10123. pid: 3943
+I/ActivityManager(  521): Start proc 3970:com.google.android.settings.intelligence/u0a118 for broadcast {com.google.android.settings.intelligence/com.google.android.settings.intelligence.modules.battery.impl.usage.BootBroadcastReceiver}
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+--------- beginning of main
+E/ActivityManager(  521): Sending non-protected broadcast com.android.settings.battery.action.PERIODIC_JOB_RECHECK from system 1052:com.android.settings/1000 pkg com.android.settings
+E/ActivityManager(  521): java.lang.Throwable
+E/ActivityManager(  521): 	at com.android.server.am.ActivityManagerService.checkBroadcastFromSystem(ActivityManagerService.java:14306)
+E/ActivityManager(  521): 	at com.android.server.am.ActivityManagerService.broadcastIntentLockedTraced(ActivityManagerService.java:15131)
+E/ActivityManager(  521): 	at com.android.server.am.ActivityManagerService.broadcastIntentLocked(ActivityManagerService.java:14370)
+E/ActivityManager(  521): 	at com.android.server.am.ActivityManagerService.broadcastIntentWithFeature(ActivityManagerService.java:15336)
+E/ActivityManager(  521): 	at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:2653)
+E/ActivityManager(  521): 	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2720)
+E/ActivityManager(  521): 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+E/ActivityManager(  521): 	at android.os.Binder.execTransact(Binder.java:1275)
+W/ActivityManager(  521): Slow operation: 166ms so far, now at startProcess: returned from zygote!
+I/ActivityManager(  521): Background started FGS: Allowed [callingPackage: com.google.android.googlequicksearchbox; callingUid: 10132; uidState: BTOP; uidBFSL: [BFSL]; intent: Intent { cmp=com.google.android.googlequicksearchbox/com.google.android.libraries.mdi.download.foreground.sting.ForegroundDownloadService (has extras) }; code:ACTIVITY_STARTER; tempAllowListReason:<7c5d478 android.intent.action.PRE_BOOT_COMPLETED/u0,reasonCode:PRE_BOOT_COMPLETED,duration:20000,callingUid:1000>; targetSdkVersion:31; callerTargetSdkVersion:31; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+W/ActivityManager(  521): Slow operation: 415ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  521): Slow operation: 415ms so far, now at startProcess: building log message
+I/ActivityManager(  521): Start proc 4004:com.google.android.gm/u0a144 for broadcast {com.google.android.gm/com.google.android.libraries.internal.growth.growthkit.tiktok.GrowthKitBootCompletedListener_Receiver}
+W/ActivityManager(  521): Slow operation: 416ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  521): Slow operation: 418ms so far, now at startProcess: done updating pids map
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 10118. pid: 3970
+I/ActivityManager(  521): Killing 3970:com.google.android.settings.intelligence/u0a118 (adj 0): change com.google.android.settings.intelligence
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 10144. pid: 4004
+E/ActivityManager(  521): Cannot find package for uid: 1013
+W/ActivityManager(  521): Slow operation: 106ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  521): Slow operation: 106ms so far, now at startProcess: building log message
+I/ActivityManager(  521): Start proc 4092:com.google.android.googlequicksearchbox/u0a132 for broadcast {com.google.android.googlequicksearchbox/com.google.android.libraries.phenotype.client.stable.PhenotypeUpdateBackgroundBroadcastReceiver}
+W/ActivityManager(  521): Slow operation: 106ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  521): Slow operation: 117ms so far, now at startProcess: done updating pids map
+W/ActivityManager(  521): Receiver with filter android.content.IntentFilter@321d69c already registered for pid 4092, callerPackage is com.google.android.googlequicksearchbox
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 10132. pid: 4092
+W/ActivityManager(  521): Unable to start service Intent { act=com.google.android.gms.home.service.START pkg=com.google.android.gms } U=0: not found
+W/ActivityManager(  521): Unbind failed: could not find connection for android.os.BinderProxy@58d5d6c
+I/ActivityManager(  521): Broadcasting: Intent { act=android.intent.action.CLOSE_SYSTEM_DIALOGS flg=0x400000 }
+I/ActivityManager(  521): Enqueued broadcast Intent { act=android.intent.action.CLOSE_SYSTEM_DIALOGS flg=0x400000 }: 0
+I/ActivityManager(  521): Start proc 4385:com.google.android.settings.intelligence/u0a118 for broadcast {com.google.android.settings.intelligence/com.google.android.settings.intelligence.modules.contextualcards.impl.JobBootBroadcastReceiver}
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 10118. pid: 4385
+W/ActivityManager(  521): Unable to start service Intent { act=com.google.android.play.core.splitinstall.BIND_SPLIT_INSTALL_SERVICE pkg=com.android.vending } U=0: not found
+W/ActivityTaskManager(  521):   Not force finishing home activity com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+W/ActivityTaskManager(  521):   Not force finishing home activity com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+I/ActivityManager(  521): Killing 1101:com.google.android.apps.nexuslauncher/u0a169 (adj 0): user request after error
+I/ActivityManager(  521): Broadcast completed: result=0
+W/ActivityManager(  521): Scheduling restart of crashed service com.google.android.apps.nexuslauncher/com.android.quickstep.TouchInteractionService in 1000ms for connection
+W/ActivityManager(  521): Scheduling restart of crashed service com.google.android.apps.nexuslauncher/com.android.launcher3.notification.NotificationListener in 11000ms for connection
+W/ActivityManager(  521): setHasOverlayUi called on unknown pid: 1101
+W/ActivityManager(  521): Slow operation: 111ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  521): Slow operation: 111ms so far, now at startProcess: building log message
+I/ActivityManager(  521): Start proc 4492:com.google.android.apps.nexuslauncher/u0a169 for top-activity {com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+W/ActivityManager(  521): Slow operation: 111ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  521): Slow operation: 111ms so far, now at startProcess: done updating pids map
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 10169. pid: 4492
+I/ActivityManager(  521): Background started FGS: Allowed [callingPackage: com.google.android.inputmethod.latin; callingUid: 10140; uidState: IMPB; uidBFSL: n/a; intent: Intent { cmp=com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.dataservice.superpacks.SuperpacksForegroundTaskService }; code:BOOT_COMPLETED; tempAllowListReason:<909907 android.intent.action.BOOT_COMPLETED/u0,reasonCode:BOOT_COMPLETED,duration:20000,callingUid:1000>; targetSdkVersion:33; callerTargetSdkVersion:33; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+W/ActivityManager(  521): Foreground service started from background can not have location/camera/microphone access: service com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.dataservice.superpacks.SuperpacksForegroundTaskService
+W/ActivityTaskManager(  521): callingPackage for (uid=2000, pid=4644) has no WPC
+I/ActivityTaskManager(  521): START u0 {flg=0x10000000 cmp=hr.zaducan.popis/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+W/ActivityManager(  521): Slow operation: 65ms so far, now at startProcess: asking zygote to start proc
+W/ActivityManager(  521): Slow operation: 221ms so far, now at startProcess: returned from zygote!
+W/ActivityManager(  521): Slow operation: 221ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  521): Slow operation: 221ms so far, now at startProcess: building log message
+I/ActivityManager(  521): Start proc 4648:hr.zaducan.popis/u0a192 for next-top-activity {hr.zaducan.popis/hr.zaducan.popis.MainActivity}
+W/ActivityManager(  521): Slow operation: 221ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  521): Slow operation: 261ms so far, now at startProcess: done updating pids map
+W/ActivityTaskManager(  521): Activity top resumed state loss timeout for ActivityRecord{bea7058 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+W/ActivityTaskManager(  521): Activity pause timeout for ActivityRecord{bea7058 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}
+W/ActivityManager(  521): Slow operation: 53ms so far, now at startProcess: returned from zygote!
+W/ActivityManager(  521): Slow operation: 58ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  521): Slow operation: 58ms so far, now at startProcess: building log message
+I/ActivityManager(  521): Start proc 4676:com.android.emergency/u0a167 for content provider {com.android.emergency/com.android.emergency.EmergencySearchIndexablesProvider}
+W/ActivityManager(  521): Slow operation: 58ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  521): Slow operation: 58ms so far, now at startProcess: done updating pids map
+I/ActivityManager(  521): Start proc 4682:com.google.android.apps.messaging/u0a129 for content provider {com.google.android.apps.messaging/com.google.android.apps.messaging.settings.search.MessagesSearchIndexablesProvider}
+I/ActivityManager(  521): Start proc 4688:com.google.android.gms.ui/u0a131 for content provider {com.google.android.gms/com.google.android.gms.accountsettings.content.SettingsSearchContentProvider}
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 4648
+W/ActivityManager(  521): Slow operation: 71ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  521): Slow operation: 71ms so far, now at startProcess: building log message
+I/ActivityManager(  521): Start proc 4718:com.google.android.healthconnect.controller/u0a187 for content provider {com.google.android.healthconnect.controller/com.android.healthconnect.controller.searchindexables.HealthConnectSearchIndexablesProvider}
+W/ActivityManager(  521): Slow operation: 71ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  521): Slow operation: 71ms so far, now at startProcess: done updating pids map
+W/ActivityManager(  521): Slow operation: 132ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  521): Slow operation: 132ms so far, now at startProcess: building log message
+I/ActivityManager(  521): Start proc 4719:com.google.android.marvin.talkback/u0a138 for content provider {com.google.android.marvin.talkback/com.google.android.accessibility.talkback.preference.search.TalkBackSearchIndexablesProvider}
+W/ActivityManager(  521): Slow operation: 132ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  521): Slow operation: 132ms so far, now at startProcess: done updating pids map
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 10167. pid: 4676
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 10187. pid: 4718
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 10129. pid: 4682
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 10138. pid: 4719
+W/ActivityManager(  521): Slow operation: 240ms so far, now at startProcess: returned from zygote!
+W/ActivityManager(  521): Slow operation: 285ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  521): Slow operation: 285ms so far, now at startProcess: building log message
+I/ActivityManager(  521): Start proc 4808:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {hr.zaducan.popis/org.chromium.content.app.SandboxedProcessService0:0}
+W/ActivityManager(  521): Slow operation: 285ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  521): Slow operation: 285ms so far, now at startProcess: done updating pids map
+W/chromium( 4648): [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 99000. pid: 4808
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 10131. pid: 4688
+I/ActivityManager(  521): Start proc 4856:com.google.android.webview:webview_apk/u0a134 for service {com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 10134. pid: 4856
+I/ActivityManager(  521): Background started FGS: Allowed [callingPackage: com.google.android.apps.messaging; callingUid: 10129; uidState: CEM ; uidBFSL: n/a; intent: Intent { cmp=com.google.android.apps.messaging/com.google.apps.tiktok.concurrent.InternalForegroundService (has extras) }; code:BACKGROUND_FGS_PERMISSION; tempAllowListReason:<null>; targetSdkVersion:34; callerTargetSdkVersion:34; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+W/ActivityManager(  521): Foreground service started from background can not have location/camera/microphone access: service com.google.android.apps.messaging/com.google.apps.tiktok.concurrent.InternalForegroundService
+W/ActivityManager(  521): Slow operation: 56ms so far, now at startProcess: returned from zygote!
+W/ActivityManager(  521): Slow operation: 56ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  521): Slow operation: 57ms so far, now at startProcess: building log message
+I/ActivityManager(  521): Start proc 4924:com.google.android.webview/u0a134 for broadcast {com.google.android.webview/com.google.android.libraries.phenotype.client.stable.PhenotypeUpdateBackgroundBroadcastReceiver}
+W/ActivityManager(  521): Slow operation: 57ms so far, now at startProcess: starting to update pids map
+I/ActivityTaskManager(  521): Displayed hr.zaducan.popis/.MainActivity for user 0: +3s891ms
+W/ActivityManager(  521): Slow operation: 194ms so far, now at startProcess: done updating pids map
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 10134. pid: 4924
+I/ActivityManager(  521): Start proc 4978:com.google.android.apps.messaging:rcs/u0a129 for service {com.google.android.apps.messaging/com.google.android.ims.service.JibeService}
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 10129. pid: 4978
+I/ActivityManager(  521): Finished processing BOOT_COMPLETED for u0
+I/ActivityTaskManager(  521): Activity reported stop, but no longer stopping: ActivityRecord{bea7058 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7} STOPPED
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+I/ActivityManager(  521): Process com.google.android.gms (pid 1450) has died: fg  BTOP
+W/ActivityManager(  521): Exception when unbinding service com.google.android.gms/.chimera.PersistentApiService
+W/ActivityManager(  521): android.os.DeadObjectException
+W/ActivityManager(  521): 	at android.os.BinderProxy.transactNative(Native Method)
+W/ActivityManager(  521): 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+W/ActivityManager(  521): 	at android.app.IApplicationThread$Stub$Proxy.scheduleUnbindService(IApplicationThread.java:1419)
+W/ActivityManager(  521): 	at com.android.server.am.ActiveServices.removeConnectionLocked(ActiveServices.java:5896)
+W/ActivityManager(  521): 	at com.android.server.am.ActiveServices.killServicesLocked(ActiveServices.java:6432)
+W/ActivityManager(  521): 	at com.android.server.am.ActivityManagerService.cleanUpApplicationRecordLocked(ActivityManagerService.java:12989)
+W/ActivityManager(  521): 	at com.android.server.am.ActivityManagerService.handleAppDiedLocked(ActivityManagerService.java:3338)
+W/ActivityManager(  521): 	at com.android.server.am.ActivityManagerService.appDiedLocked(ActivityManagerService.java:3453)
+W/ActivityManager(  521): 	at com.android.server.am.ActivityManagerService$AppDeathRecipient.binderDied(ActivityManagerService.java:1583)
+W/ActivityManager(  521): 	at android.os.IBinder$DeathRecipient.binderDied(IBinder.java:319)
+W/ActivityManager(  521): 	at android.os.BinderProxy.sendDeathNotice(BinderProxy.java:704)
+W/ActivityManager(  521): Exception when unbinding service com.google.android.gms/.chimera.PersistentApiServiceNoInstantApps
+W/ActivityManager(  521): android.os.DeadObjectException
+W/ActivityManager(  521): 	at android.os.BinderProxy.transactNative(Native Method)
+W/ActivityManager(  521): 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+W/ActivityManager(  521): 	at android.app.IApplicationThread$Stub$Proxy.scheduleUnbindService(IApplicationThread.java:1419)
+W/ActivityManager(  521): 	at com.android.server.am.ActiveServices.removeConnectionLocked(ActiveServices.java:5896)
+W/ActivityManager(  521): 	at com.android.server.am.ActiveServices.killServicesLocked(ActiveServices.java:6432)
+W/ActivityManager(  521): 	at com.android.server.am.ActivityManagerService.cleanUpApplicationRecordLocked(ActivityManagerService.java:12989)
+W/ActivityManager(  521): 	at com.android.server.am.ActivityManagerService.handleAppDiedLocked(ActivityManagerService.java:3338)
+W/ActivityManager(  521): 	at com.android.server.am.ActivityManagerService.appDiedLocked(ActivityManagerService.java:3453)
+W/ActivityManager(  521): 	at com.android.server.am.ActivityManagerService$AppDeathRecipient.binderDied(ActivityManagerService.java:1583)
+W/ActivityManager(  521): 	at android.os.IBinder$DeathRecipient.binderDied(IBinder.java:319)
+W/ActivityManager(  521): 	at android.os.BinderProxy.sendDeathNotice(BinderProxy.java:704)
+W/ActivityManager(  521): Exception when unbinding service com.google.android.gms/.lockbox.service.LockboxBrokerService
+W/ActivityManager(  521): android.os.DeadObjectException
+W/ActivityManager(  521): 	at android.os.BinderProxy.transactNative(Native Method)
+W/ActivityManager(  521): 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+W/ActivityManager(  521): 	at android.app.IApplicationThread$Stub$Proxy.scheduleUnbindService(IApplicationThread.java:1419)
+W/ActivityManager(  521): 	at com.android.server.am.ActiveServices.removeConnectionLocked(ActiveServices.java:5896)
+W/ActivityManager(  521): 	at com.android.server.am.ActiveServices.killServicesLocked(ActiveServices.java:6432)
+W/ActivityManager(  521): 	at com.android.server.am.ActivityManagerService.cleanUpApplicationRecordLocked(ActivityManagerService.java:12989)
+W/ActivityManager(  521): 	at com.android.server.am.ActivityManagerService.handleAppDiedLocked(ActivityManagerService.java:3338)
+W/ActivityManager(  521): 	at com.android.server.am.ActivityManagerService.appDiedLocked(ActivityManagerService.java:3453)
+W/ActivityManager(  521): 	at com.android.server.am.ActivityManagerService$AppDeathRecipient.binderDied(ActivityManagerService.java:1583)
+W/ActivityManager(  521): 	at android.os.IBinder$DeathRecipient.binderDied(IBinder.java:319)
+W/ActivityManager(  521): 	at android.os.BinderProxy.sendDeathNotice(BinderProxy.java:704)
+W/ActivityManager(  521): Exception when unbinding service com.google.android.gms/.gcm.http.GoogleHttpService
+W/ActivityManager(  521): android.os.DeadObjectException
+W/ActivityManager(  521): 	at android.os.BinderProxy.transactNative(Native Method)
+W/ActivityManager(  521): 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+W/ActivityManager(  521): 	at android.app.IApplicationThread$Stub$Proxy.scheduleUnbindService(IApplicationThread.java:1419)
+W/ActivityManager(  521): 	at com.android.server.am.ActiveServices.removeConnectionLocked(ActiveServices.java:5896)
+W/ActivityManager(  521): 	at com.android.server.am.ActiveServices.killServicesLocked(ActiveServices.java:6432)
+W/ActivityManager(  521): 	at com.android.server.am.ActivityManagerService.cleanUpApplicationRecordLocked(ActivityManagerService.java:12989)
+W/ActivityManager(  521): 	at com.android.server.am.ActivityManagerService.handleAppDiedLocked(ActivityManagerService.java:3338)
+W/ActivityManager(  521): 	at com.android.server.am.ActivityManagerService.appDiedLocked(ActivityManagerService.java:3453)
+W/ActivityManager(  521): 	at com.android.server.am.ActivityManagerService$AppDeathRecipient.binderDied(ActivityManagerService.java:1583)
+W/ActivityManager(  521): 	at android.os.IBinder$DeathRecipient.binderDied(IBinder.java:319)
+W/ActivityManager(  521): 	at android.os.BinderProxy.sendDeathNotice(BinderProxy.java:704)
+W/ActivityManager(  521): Scheduling restart of crashed service com.google.android.gms/.wallet.service.PaymentService in 1000ms for connection
+W/ActivityManager(  521): Scheduling restart of crashed service com.google.android.gms/.icing.service.IndexWorkerService in 11000ms for start-requested
+W/ActivityManager(  521): Scheduling restart of crashed service com.google.android.gms/.nearby.exposurenotification.WakeUpService in 20999ms for connection
+W/ActivityManager(  521): Scheduling restart of crashed service com.google.android.gms/.chimera.container.ExternalFileApkService in 30999ms for start-requested
+W/ActivityManager(  521): Scheduling restart of crashed service com.google.android.gms/.chimera.GmsApiService in 40999ms for connection
+W/ActivityManager(  521): Scheduling restart of crashed service com.google.android.gms/.icing.service.IndexService in 50999ms for connection
+W/ActivityManager(  521): Scheduling restart of crashed service com.google.android.gms/.chimera.GmsBoundBrokerService in 60999ms for connection
+W/ActivityManager(  521): Scheduling restart of crashed service com.google.android.gms/.chimera.GmsIntentOperationService in 70999ms for start-requested
+I/ActivityManager(  521): Process com.google.android.gms.persistent (pid 1400) has died: fg  BTOP
+W/ActivityManager(  521): Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.server.GoogleLocationService in 80986ms for start-requested
+W/ActivityManager(  521): Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentDirectBootAwareApiService in 90985ms for connection
+W/ActivityManager(  521): Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentIntentOperationService in 100985ms for start-requested
+W/ActivityManager(  521): Scheduling restart of crashed service com.google.android.gms/.gcm.GcmService in 110985ms for start-requested
+W/ActivityManager(  521): Scheduling restart of crashed service com.google.android.gms/.location.geocode.GeocodeService in 120985ms for connection
+W/ActivityManager(  521): Scheduling restart of crashed service com.google.android.gms/.clearcut.debug.ClearcutDebugDumpService in 130985ms for start-requested
+W/ActivityManager(  521): Scheduling restart of crashed service com.google.android.gms/.common.stats.GmsCoreStatsService in 140985ms for start-requested
+W/ActivityManager(  521): Scheduling restart of crashed service com.google.android.gms/.thunderbird.EmergencyPersistentService in 150985ms for start-requested
+W/ActivityManager(  521): Scheduling restart of crashed service com.google.android.gms/.geotimezone.GeoTimeZoneService in 160985ms for connection
+W/ActivityManager(  521): Scheduling restart of crashed service com.google.android.gms/.deviceconnection.service.DeviceConnectionWatcherService in 170985ms for start-requested
+W/ActivityManager(  521): Scheduling restart of crashed service com.google.android.gms/com.google.android.location.fused.FusedLocationService in 180985ms for connection
+W/ActivityManager(  521): Scheduling restart of crashed service com.google.android.gms/.auth.setup.devicesignals.LockScreenService in 190985ms for start-requested
+W/ActivityManager(  521): Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentBoundBrokerService in 200985ms for connection
+W/ActivityManager(  521): Scheduling restart of crashed service com.google.android.gms/com.google.android.location.network.NetworkLocationService in 210985ms for connection
+W/ActivityManager(  521): Scheduling restart of crashed service com.google.android.gms/com.google.android.contextmanager.service.ContextManagerService in 220984ms for start-requested
+W/ActivityManager(  521): Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.server.HardwareArProviderService in 230984ms for connection
+W/ActivityManager(  521): Scheduling restart of crashed service com.google.android.gms/.gcm.nts.SchedulerService in 240984ms for start-requested
+W/ActivityManager(  521): Scheduling restart of crashed service com.google.android.gms/.nearby.exposurenotification.service.ExposureMatchingService in 250984ms for start-requested
+W/ActivityManager(  521): Scheduling restart of crashed service com.google.android.gms/.nearby.exposurenotification.service.ExposureNotificationInternalService in 260984ms for start-requested
+W/ActivityManager(  521): Scheduling restart of crashed service com.google.android.gms/.location.persistent.LocationPersistentService in 270984ms for start-requested
+W/ActivityManager(  521): Scheduling restart of crashed service com.google.android.gms/.nearby.messages.service.NearbyMessagesService in 280984ms for start-requested
+W/ActivityManager(  521): Scheduling restart of crashed service com.google.android.gms/.auth.account.authenticator.GoogleAccountAuthenticatorService in 290984ms for connection
+W/ActivityManager(  521): Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.GoogleLocationManagerService in 300984ms for start-requested
+W/ActivityManager(  521): Scheduling restart of crashed service com.google.android.gms/.nearby.sharing.ReceiveSurfaceService in 310984ms for start-requested
+W/ActivityManager(  521): Scheduling restart of crashed service com.google.android.gms/.instantapps.service.InstantAppsService in 320984ms for connection
+I/ActivityManager(  521): Start proc 5320:com.google.android.gms.persistent/u0a131 for service {com.google.android.gms/com.google.android.gms.chimera.PersistentBoundBrokerService}
+I/ActivityManager(  521): Start proc 5321:com.google.android.gms/u0a131 for content provider {com.google.android.gms/com.google.android.gms.people.service.galprovider.PeopleGalProvider}
+W/ActivityManager(  521): Rescheduling restart of crashed service com.google.android.gms/.wallet.service.PaymentService in 942ms for other
+W/ActivityManager(  521): Rescheduling restart of crashed service com.google.android.gms/.icing.service.IndexWorkerService in 10942ms for other
+W/ActivityManager(  521): Rescheduling restart of crashed service com.google.android.gms/.chimera.container.ExternalFileApkService in 20942ms for other
+W/ActivityManager(  521): Rescheduling restart of crashed service com.google.android.gms/.chimera.GmsApiService in 30942ms for other
+W/ActivityManager(  521): Rescheduling restart of crashed service com.google.android.gms/.icing.service.IndexService in 40942ms for other
+W/ActivityManager(  521): Rescheduling restart of crashed service com.google.android.gms/.chimera.GmsBoundBrokerService in 50942ms for other
+W/ActivityManager(  521): Rescheduling restart of crashed service com.google.android.gms/.chimera.GmsIntentOperationService in 60942ms for other
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 10131. pid: 5321
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 10131. pid: 5320
+I/ActivityManager(  521): Process com.google.android.gms.ui (pid 4688) has died: cch+5 CEM 
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/ActivityManager(  521): Unable to start service Intent { act=com.google.android.gms.home.service.START pkg=com.google.android.gms } U=0: not found
+W/ActivityManager(  521): Unbind failed: could not find connection for android.os.BinderProxy@1d7375e
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/ActivityTaskManager(  521): callingPackage for (uid=2000, pid=5823) has no WPC
+I/ActivityTaskManager(  521): START u0 {act=android.intent.action.VIEW dat=zaducan://import/... flg=0x10000000 cmp=hr.zaducan.popis/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/ActivityTaskManager(  521): callingPackage for (uid=2000, pid=6047) has no WPC
+I/ActivityTaskManager(  521): START u0 {act=android.intent.action.VIEW dat=zaducan://import/... flg=0x10000000 cmp=hr.zaducan.popis/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+I/ActivityTaskManager(  521): START u0 {act=android.intent.action.CHOOSER cmp=com.android.intentresolver/.ChooserActivity (has extras)} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+I/ActivityManager(  521): Start proc 6275:com.android.intentresolver/u0a92 for next-top-activity {com.android.intentresolver/com.android.intentresolver.ChooserActivity}
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 10092. pid: 6275
+I/ActivityTaskManager(  521): Displayed com.android.intentresolver/.ChooserActivity for user 0: +854ms
+W/ActivityManager(  521): Unable to start service Intent { act=com.google.android.gms.drive.ApiService.RESET_AFTER_BOOT flg=0x4 cmp=com.google.android.gms/.drive.api.ApiService (has extras) } U=0: not found
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+I/ActivityTaskManager(  521): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=2
+I/ActivityManager(  521): PendingStartActivityUids startActivity to updateOomAdj delay:1809ms, uid:10169
+W/ActivityTaskManager(  521): callingPackage for (uid=2000, pid=6405) has no WPC
+I/ActivityTaskManager(  521): START u0 {flg=0x10000000 cmp=hr.zaducan.popis/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=2
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+I/ActivityTaskManager(  521): START u0 {act=android.intent.action.VIEW dat=content://hr.zaducan.popis.apk/... typ=application/vnd.android.package-archive flg=0x1 cmp=com.google.android.packageinstaller/com.android.packageinstaller.InstallStart} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+I/ActivityTaskManager(  521): START u0 {act=android.intent.action.VIEW dat=content://hr.zaducan.popis.apk/... typ=application/vnd.android.package-archive flg=0x2000001 cmp=com.google.android.packageinstaller/com.android.packageinstaller.InstallStaging (has extras)} with LAUNCH_MULTIPLE from uid 10094 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+I/ActivityTaskManager(  521): Displayed com.google.android.packageinstaller/com.android.packageinstaller.InstallStaging for user 0: +1s190ms
+I/ActivityTaskManager(  521): START u0 {act=android.intent.action.VIEW dat=file:///... flg=0x2010001 cmp=com.google.android.packageinstaller/com.android.packageinstaller.DeleteStagedFileOnResult (has extras)} with LAUNCH_MULTIPLE from uid 10094 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+I/ActivityTaskManager(  521): START u0 {act=android.intent.action.VIEW dat=file:///... flg=0x10000 cmp=com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity (has extras)} with LAUNCH_MULTIPLE from uid 10094 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+I/ActivityTaskManager(  521): Displayed com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity for user 0: +1s186ms
+I/ActivityManager(  521): PendingStartActivityUids startActivity to updateOomAdj delay:2892ms, uid:10094
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+I/ActivityTaskManager(  521): START u0 {act=android.settings.MANAGE_UNKNOWN_APP_SOURCES dat=package: flg=0x40000000 cmp=com.android.settings/.Settings$ManageAppExternalSourcesActivity} with LAUNCH_MULTIPLE from uid 10094 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+I/ActivityTaskManager(  521): START u0 {cmp=com.android.settings/.spa.SpaActivity (has extras)} with LAUNCH_MULTIPLE from uid 1000 (BAL_ALLOW_ALLOWLISTED_UID) result code=0
+I/ActivityTaskManager(  521): Displayed com.android.settings/.spa.SpaActivity for user 0: +673ms
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+I/ActivityTaskManager(  521): START u0 {act=android.intent.action.VIEW dat=file:///... flg=0x30000 cmp=com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity (has extras)} with LAUNCH_MULTIPLE from uid 10094 (BAL_ALLOW_FOREGROUND) result code=3
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+I/ActivityTaskManager(  521): START u0 {dat=file:///... flg=0x2000000 cmp=com.google.android.packageinstaller/com.android.packageinstaller.InstallInstalling (has extras)} with LAUNCH_MULTIPLE from uid 10094 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+I/ActivityTaskManager(  521): Displayed com.google.android.packageinstaller/com.android.packageinstaller.InstallInstalling for user 0: +320ms
+I/ActivityManager(  521): Force stopping hr.zaducan.popis appid=10192 user=-1: installPackageLI
+I/ActivityManager(  521): Killing 4648:hr.zaducan.popis/u0a192 (adj 700): stop hr.zaducan.popis due to installPackageLI
+I/ActivityManager(  521): Killing 4808:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a192i0 (adj 0): isolated not needed
+W/ActivityTaskManager(  521): Force removing ActivityRecord{c392463 u0 hr.zaducan.popis/.MainActivity t8 f}}: app died, no saved state
+W/ActivityManager(  521): setHasOverlayUi called on unknown pid: 4648
+I/ActivityManager(  521): Force stopping hr.zaducan.popis appid=10192 user=0: pkg removed
+I/ActivityManager(  521): Start proc 6778:hr.zaducan.popis/u0a192 for broadcast {hr.zaducan.popis/hr.zaducan.popis.Podsjetnik$Ponovo}
+I/ActivityTaskManager(  521): START u0 {dat=file:///... flg=0x2000000 cmp=com.google.android.packageinstaller/com.android.packageinstaller.InstallSuccess (has extras)} with LAUNCH_MULTIPLE from uid 10094 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 6778
+I/ActivityTaskManager(  521): Displayed com.google.android.packageinstaller/com.android.packageinstaller.InstallSuccess for user 0: +649ms
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/ActivityTaskManager(  521): callingPackage for (uid=2000, pid=6903) has no WPC
+I/ActivityTaskManager(  521): START u0 {flg=0x10000000 cmp=hr.zaducan.popis/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+I/ActivityManager(  521): Start proc 6917:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i1 for  {hr.zaducan.popis/org.chromium.content.app.SandboxedProcessService0:0}
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 99001. pid: 6917
+W/chromium( 6778): [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
+I/ActivityTaskManager(  521): Displayed hr.zaducan.popis/.MainActivity for user 0: +815ms
+--------- beginning of crash
+E/AndroidRuntime( 7003): FATAL EXCEPTION: UiAutomation
+E/AndroidRuntime( 7003): PID: 7003
+E/AndroidRuntime( 7003): java.lang.RuntimeException: Bad file descriptor
+E/AndroidRuntime( 7003): 	at android.os.BinderProxy.transactNative(Native Method)
+E/AndroidRuntime( 7003): 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+E/AndroidRuntime( 7003): 	at android.accessibilityservice.IAccessibilityServiceConnection$Stub$Proxy.findAccessibilityNodeInfoByAccessibilityId(IAccessibilityServiceConnection.java:1161)
+E/AndroidRuntime( 7003): 	at android.view.accessibility.AccessibilityInteractionClient.findAccessibilityNodeInfoByAccessibilityId(AccessibilityInteractionClient.java:665)
+E/AndroidRuntime( 7003): 	at android.view.accessibility.AccessibilityNodeInfo.refresh(AccessibilityNodeInfo.java:1120)
+E/AndroidRuntime( 7003): 	at android.view.accessibility.AccessibilityCache$AccessibilityNodeRefresher.refreshNode(AccessibilityCache.java:888)
+E/AndroidRuntime( 7003): 	at android.view.accessibility.AccessibilityCache.onAccessibilityEvent(AccessibilityCache.java:294)
+E/AndroidRuntime( 7003): 	at android.view.accessibility.AccessibilityInteractionClient.onAccessibilityEvent(AccessibilityInteractionClient.java:1158)
+E/AndroidRuntime( 7003): 	at android.accessibilityservice.AccessibilityService$IAccessibilityServiceClientWrapper.lambda$onAccessibilityEvent$2(AccessibilityService.java:2925)
+E/AndroidRuntime( 7003): 	at android.accessibilityservice.AccessibilityService$IAccessibilityServiceClientWrapper.$r8$lambda$09cnCCQeC7txVafv5NeCrjYkmcY(Unknown Source:0)
+E/AndroidRuntime( 7003): 	at android.accessibilityservice.AccessibilityService$IAccessibilityServiceClientWrapper$$ExternalSyntheticLambda8.run(Unknown Source:6)
+E/AndroidRuntime( 7003): 	at android.os.Handler.handleCallback(Handler.java:958)
+E/AndroidRuntime( 7003): 	at android.os.Handler.dispatchMessage(Handler.java:99)
+E/AndroidRuntime( 7003): 	at android.os.Looper.loopOnce(Looper.java:205)
+E/AndroidRuntime( 7003): 	at android.os.Looper.loop(Looper.java:294)
+E/AndroidRuntime( 7003): 	at android.os.HandlerThread.run(HandlerThread.java:67)
+E/AndroidRuntime( 7003): Error reporting crash
+E/AndroidRuntime( 7003): java.lang.RuntimeException: Bad file descriptor
+E/AndroidRuntime( 7003): 	at android.os.BinderProxy.transactNative(Native Method)
+E/AndroidRuntime( 7003): 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+E/AndroidRuntime( 7003): 	at android.os.IServiceManager$Stub$Proxy.checkService(IServiceManager.java:443)
+E/AndroidRuntime( 7003): 	at android.os.ServiceManagerProxy.getService(ServiceManagerNative.java:63)
+E/AndroidRuntime( 7003): 	at android.os.ServiceManager.rawGetService(ServiceManager.java:378)
+E/AndroidRuntime( 7003): 	at android.os.ServiceManager.getService(ServiceManager.java:147)
+E/AndroidRuntime( 7003): 	at android.app.ActivityManager$3.create(ActivityManager.java:5214)
+E/AndroidRuntime( 7003): 	at android.app.ActivityManager$3.create(ActivityManager.java:5211)
+E/AndroidRuntime( 7003): 	at android.util.Singleton.get(Singleton.java:43)
+E/AndroidRuntime( 7003): 	at android.app.ActivityManager.getService(ActivityManager.java:5202)
+E/AndroidRuntime( 7003): 	at com.android.internal.os.RuntimeInit$KillApplicationHandler.uncaughtException(RuntimeInit.java:160)
+E/AndroidRuntime( 7003): 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1071)
+E/AndroidRuntime( 7003): 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1066)
+E/AndroidRuntime( 7003): 	at java.lang.Thread.dispatchUncaughtException(Thread.java:2306)
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+I/ActivityManager(  521): Force stopping com.android.chrome appid=10150 user=-1: set debug app
+I/ActivityManager(  521): Killing 2684:com.android.chrome/u0a150 (adj 999): stop com.android.chrome due to set debug app
+W/ActivityTaskManager(  521): callingPackage for (uid=2000, pid=7057) has no WPC
+I/ActivityTaskManager(  521): START u0 {act=android.intent.action.VIEW dat=https://tocki96.github.io/... flg=0x10000000 pkg=com.android.chrome cmp=com.android.chrome/com.google.android.apps.chrome.IntentDispatcher} with LAUNCH_MULTIPLE from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+I/ActivityManager(  521): Start proc 7060:com.android.chrome/u0a150 for next-top-activity {com.android.chrome/com.google.android.apps.chrome.IntentDispatcher}
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 10150. pid: 7060
+I/ActivityTaskManager(  521): START u0 {act=android.intent.action.VIEW dat=https://tocki96.github.io/... flg=0x14002000 pkg=com.android.chrome cmp=com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity (has extras)} with LAUNCH_SINGLE_INSTANCE_PER_TASK from uid 10150 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+W/ActivityManager(  521): Slow operation: 167ms so far, now at startProcess: returned from zygote!
+W/ActivityManager(  521): Slow operation: 167ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  521): Slow operation: 167ms so far, now at startProcess: building log message
+I/ActivityManager(  521): Start proc 7121:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai0 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:0}
+W/ActivityManager(  521): Slow operation: 168ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  521): Slow operation: 168ms so far, now at startProcess: done updating pids map
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 90000. pid: 7121
+I/ActivityTaskManager(  521): Displayed com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity for user 0: +901ms
+I/chromium( 7060): [INFO:policy_logger.cc(142)] :components/enterprise/browser/controller/chrome_browser_cloud_management_controller.cc(272) Deferring CBCM Controller Initialization until it is unblocked.
+I/ActivityManager(  521): Start proc 7150:com.android.chrome:privileged_process0/u0a150 for service {com.android.chrome/org.chromium.content.app.PrivilegedProcessService0}
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 10150. pid: 7150
+W/ActivityManager(  521): Slow operation: 58ms so far, now at startProcess: returned from zygote!
+W/ActivityManager(  521): Slow operation: 60ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  521): Slow operation: 60ms so far, now at startProcess: building log message
+I/ActivityManager(  521): Start proc 7246:com.android.providers.partnerbookmarks/u0a101 for content provider {com.android.providers.partnerbookmarks/com.android.providers.partnerbookmarks.PartnerBookmarksProvider}
+W/ActivityManager(  521): Slow operation: 60ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  521): Slow operation: 60ms so far, now at startProcess: done updating pids map
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 10101. pid: 7246
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/chromium( 7060): [WARNING:controller_impl.cc(1188)] Background download complete, client: 6, completion type: 0, file size:5398
+W/chromium( 7060): [WARNING:controller_impl.cc(1188)] Background download complete, client: 6, completion type: 0, file size:265059
+I/ActivityManager(  521): Start proc 7305:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1/u0ai1 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:1}
+I/ActivityManager(  521): Start proc 7314:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2/u0ai2 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:2}
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 90001. pid: 7305
+W/chromium( 7060): [WARNING:controller_impl.cc(1188)] Background download complete, client: 6, completion type: 0, file size:5225
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 90002. pid: 7314
+W/chromium( 7060): [WARNING:controller_impl.cc(1188)] Background download complete, client: 6, completion type: 0, file size:5112
+I/ActivityManager(  521): Start proc 7326:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3/u0ai3 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:3}
+W/chromium( 7060): [WARNING:controller_impl.cc(1188)] Background download complete, client: 6, completion type: 0, file size:5154
+I/ActivityManager(  521): Start proc 7358:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4/u0ai4 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:4}
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 90003. pid: 7326
+I/chromium( 7326): [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+I/ActivityManager(  521): Killing 7326:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3/u0a150i-8997 (adj 0): isolated not needed
+I/chromium( 7305): [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+I/ActivityManager(  521): Killing 7305:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1/u0a150i-8999 (adj 0): isolated not needed
+W/chromium( 7060): [WARNING:controller_impl.cc(1188)] Background download complete, client: 6, completion type: 0, file size:45147
+W/chromium( 7060): [WARNING:compositor_view.cc(341)] Child process died (type=6) pid=7326)
+W/ActivityManager(  521): Slow operation: 77ms so far, now at startProcess: returned from zygote!
+W/ActivityManager(  521): Slow operation: 77ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  521): Slow operation: 77ms so far, now at startProcess: building log message
+I/ActivityManager(  521): Start proc 7384:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5/u0ai5 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:5}
+W/ActivityManager(  521): Slow operation: 77ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  521): Slow operation: 77ms so far, now at startProcess: done updating pids map
+I/chromium( 7314): [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+I/ActivityManager(  521): Killing 7314:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2/u0a150i-8998 (adj 0): isolated not needed
+I/ActivityManager(  521): Start proc 7385:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:6/u0ai6 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:6}
+W/chromium( 7060): [WARNING:compositor_view.cc(341)] Child process died (type=6) pid=7305)
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 90004. pid: 7358
+W/chromium( 7060): [WARNING:compositor_view.cc(341)] Child process died (type=6) pid=7314)
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 90005. pid: 7384
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 90006. pid: 7385
+I/ActivityManager(  521): Killing 7358:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4/u0a150i-8996 (adj 0): isolated not needed
+W/chromium( 7060): [WARNING:compositor_view.cc(341)] Child process died (type=6) pid=7358)
+I/chromium( 7384): [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+I/ActivityManager(  521): Killing 7384:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5/u0a150i-8995 (adj 0): isolated not needed
+I/ActivityManager(  521): Killing 7385:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:6/u0a150i-8994 (adj 0): isolated not needed
+W/chromium( 7060): [WARNING:compositor_view.cc(341)] Child process died (type=6) pid=7385)
+W/chromium( 7060): [WARNING:compositor_view.cc(341)] Child process died (type=6) pid=7384)
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+I/ActivityTaskManager(  521): START u0 {act=android.intent.action.VIEW cat=[android.intent.category.BROWSABLE] dat=zaducan://import/... flg=0x14000000 pkg=hr.zaducan.popis cmp=hr.zaducan.popis/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 10150 (BAL_ALLOW_VISIBLE_WINDOW) result code=2
+W/ActivityManager(  521): Slow operation: 67ms so far, now at startProcess: returned from zygote!
+W/ActivityManager(  521): Slow operation: 69ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  521): Slow operation: 69ms so far, now at startProcess: building log message
+I/ActivityManager(  521): Start proc 7488:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:7/u0ai7 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:7}
+W/ActivityManager(  521): Slow operation: 69ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  521): Slow operation: 69ms so far, now at startProcess: done updating pids map
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 90007. pid: 7488
+I/ActivityManager(  521): Killing 7488:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:7/u0a150i-8993 (adj 0): isolated not needed
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+I/ActivityManager(  521): Force stopping hr.zaducan.popis appid=10192 user=-1: deletePackageX
+I/ActivityManager(  521): Killing 6778:hr.zaducan.popis/u0a192 (adj 0): stop hr.zaducan.popis due to deletePackageX
+I/ActivityManager(  521): Killing 6917:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a192i1 (adj 0): isolated not needed
+W/ActivityTaskManager(  521): Force removing ActivityRecord{b80e4d u0 hr.zaducan.popis/.MainActivity t8 f}}: app died, no saved state
+I/ActivityManager(  521): Force stopping hr.zaducan.popis appid=10192 user=0: pkg removed
+I/ActivityManager(  521): Force stopping hr.zaducan.popis appid=10192 user=0: pkg removed
+I/ActivityManager(  521): Killing 2492:com.android.externalstorage/u0a84 (adj 999): Sync transaction while in frozen state
+I/ActivityManager(  521): Process com.android.externalstorage (pid 2492) early provider death
+W/ActivityManager(  521): setHasOverlayUi called on unknown pid: 6778
+W/ActivityTaskManager(  521): callingPackage for (uid=2000, pid=7686) has no WPC
+I/ActivityTaskManager(  521): START u0 {flg=0x10000000 cmp=hr.zaducan.popis/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+I/ActivityManager(  521): Start proc 7691:hr.zaducan.popis/u0a193 for next-top-activity {hr.zaducan.popis/hr.zaducan.popis.MainActivity}
+W/ActivityManager(  521): Slow operation: 85ms so far, now at attachApplicationLocked: immediately before bindApplication
+W/ActivityManager(  521): Slow operation: 85ms so far, now at attachApplicationLocked: immediately after bindApplication
+W/ActivityManager(  521): Slow operation: 85ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+W/ActivityManager(  521): Slow operation: 78ms so far, now at finishAttachApplicationInner: after mServices.attachApplicationLocked
+W/ActivityManager(  521): Slow operation: 78ms so far, now at finishAttachApplicationInner: after dispatching broadcasts
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 10193. pid: 7691
+I/ActivityManager(  521): Start proc 7729:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i2 for  {hr.zaducan.popis/org.chromium.content.app.SandboxedProcessService0:0}
+W/chromium( 7691): [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 99002. pid: 7729
+I/ActivityTaskManager(  521): Displayed hr.zaducan.popis/.MainActivity for user 0: +1s349ms
+I/ActivityManager(  521): Background started FGS: Allowed [callingPackage: com.google.android.apps.wellbeing; callingUid: 10119; uidState: BFGS; uidBFSL: [BFSL]; intent: Intent { cmp=com.google.android.apps.wellbeing/com.google.apps.tiktok.concurrent.InternalForegroundService (has extras) }; code:BACKGROUND_ACTIVITY_PERMISSION; tempAllowListReason:<null>; targetSdkVersion:33; callerTargetSdkVersion:33; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+I/ActivityManager(  521): Force stopping hr.zaducan.popis appid=10193 user=-1: deletePackageX
+I/ActivityManager(  521): Killing 7691:hr.zaducan.popis/u0a193 (adj 0): stop hr.zaducan.popis due to deletePackageX
+I/ActivityManager(  521): Killing 7729:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a193i2 (adj 0): isolated not needed
+W/ActivityTaskManager(  521): Force removing ActivityRecord{f03e074 u0 hr.zaducan.popis/.MainActivity t11 f}}: app died, no saved state
+W/ActivityManager(  521): setHasOverlayUi called on unknown pid: 7691
+I/ActivityManager(  521): Force stopping hr.zaducan.popis appid=10193 user=0: pkg removed
+W/ActivityManager(  521): Slow operation: 51ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  521): Slow operation: 51ms so far, now at startProcess: building log message
+I/ActivityManager(  521): Start proc 7866:com.android.externalstorage/u0a84 for content provider {com.android.externalstorage/com.android.externalstorage.ExternalStorageProvider}
+W/ActivityManager(  521): Slow operation: 51ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  521): Slow operation: 52ms so far, now at startProcess: done updating pids map
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 10084. pid: 7866
+I/ActivityManager(  521): Background started FGS: Allowed [callingPackage: com.google.android.apps.wellbeing; callingUid: 10119; uidState: RCVR; uidBFSL: n/a; intent: Intent { cmp=com.google.android.apps.wellbeing/com.google.apps.tiktok.concurrent.InternalForegroundService (has extras) }; code:BACKGROUND_ACTIVITY_PERMISSION; tempAllowListReason:<null>; targetSdkVersion:33; callerTargetSdkVersion:33; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+W/ActivityTaskManager(  521): callingPackage for (uid=2000, pid=7931) has no WPC
+I/ActivityTaskManager(  521): START u0 {flg=0x10000000 cmp=hr.zaducan.popis/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+I/ActivityManager(  521): Start proc 7934:hr.zaducan.popis/u0a194 for next-top-activity {hr.zaducan.popis/hr.zaducan.popis.MainActivity}
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 10194. pid: 7934
+W/ActivityManager(  521): Slow operation: 63ms so far, now at startProcess: returned from zygote!
+W/ActivityManager(  521): Slow operation: 63ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  521): Slow operation: 63ms so far, now at startProcess: building log message
+I/ActivityManager(  521): Start proc 7972:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i3 for  {hr.zaducan.popis/org.chromium.content.app.SandboxedProcessService0:0}
+W/ActivityManager(  521): Slow operation: 63ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  521): Slow operation: 63ms so far, now at startProcess: done updating pids map
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 99003. pid: 7972
+W/chromium( 7934): [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
+E/chromium( 7934): [ERROR:simple_version_upgrade.cc(152)] Failed to write a new fake index.
+E/chromium( 7934): [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/hr.zaducan.popis/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+E/chromium( 7934): [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+I/ActivityTaskManager(  521): Displayed hr.zaducan.popis/.MainActivity for user 0: +1s304ms
+W/ActivityTaskManager(  521): callingPackage for (uid=2000, pid=8039) has no WPC
+I/ActivityTaskManager(  521): START u0 {act=android.intent.action.VIEW dat=zaducan://import/... flg=0x10000000 cmp=hr.zaducan.popis/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/ActivityManager(  521): stopServiceToken startId 16 is last, but have 1 remaining args
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+I/ActivityManager(  521): Start proc 8111:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8/u0ai8 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:8}
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 90008. pid: 8111
+I/chromium( 8111): [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+I/ActivityManager(  521): Killing 8111:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8/u0a150i-8992 (adj 0): isolated not needed
+W/chromium( 7060): [WARNING:compositor_view.cc(341)] Child process died (type=6) pid=8111)
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+I/ActivityManager(  521): Start proc 8132:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:9/u0ai9 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:9}
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 90009. pid: 8132
+I/ActivityManager(  521): Killing 8132:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:9/u0a150i-8991 (adj 0): isolated not needed
+W/chromium( 7060): [WARNING:compositor_view.cc(341)] Child process died (type=6) pid=8132)
+I/ActivityManager(  521): Start proc 8151:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:10/u0ai10 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:10}
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 90010. pid: 8151
+I/chromium( 8151): [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+I/ActivityManager(  521): Killing 8151:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:10/u0a150i-8990 (adj 0): isolated not needed
+W/chromium( 7060): [WARNING:compositor_view.cc(341)] Child process died (type=6) pid=8151)
+I/ActivityManager(  521): Start proc 8179:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:11/u0ai11 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:11}
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 90011. pid: 8179
+I/ActivityManager(  521): Killing 8179:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:11/u0a150i-8989 (adj 0): isolated not needed
+W/chromium( 7060): [WARNING:compositor_view.cc(341)] Child process died (type=6) pid=8179)
+I/ActivityManager(  521): Start proc 8198:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:12/u0ai12 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:12}
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 90012. pid: 8198
+I/chromium( 8198): [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+I/ActivityManager(  521): Killing 8198:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:12/u0a150i-8988 (adj 0): isolated not needed
+W/chromium( 7060): [WARNING:compositor_view.cc(341)] Child process died (type=6) pid=8198)
+I/ActivityManager(  521): Start proc 8217:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:13/u0ai13 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:13}
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 90013. pid: 8217
+I/ActivityManager(  521): Killing 8217:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:13/u0a150i-8987 (adj 0): isolated not needed
+W/chromium( 7060): [WARNING:compositor_view.cc(341)] Child process died (type=6) pid=8217)
+I/ActivityManager(  521): Start proc 8236:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:14/u0ai14 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:14}
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 90014. pid: 8236
+I/ActivityManager(  521): Killing 8236:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:14/u0a150i-8986 (adj 0): isolated not needed
+W/chromium( 7060): [WARNING:compositor_view.cc(341)] Child process died (type=6) pid=8236)
+I/ActivityManager(  521): Start proc 8259:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:15/u0ai15 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:15}
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 90015. pid: 8259
+I/chromium( 8259): [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+I/ActivityManager(  521): Killing 8259:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:15/u0a150i-8985 (adj 0): isolated not needed
+W/chromium( 7060): [WARNING:compositor_view.cc(341)] Child process died (type=6) pid=8259)
+I/ActivityManager(  521): Start proc 8292:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:16/u0ai16 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:16}
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 90016. pid: 8292
+I/chromium( 8292): [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+I/ActivityManager(  521): Killing 8292:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:16/u0a150i-8984 (adj 0): isolated not needed
+W/chromium( 7060): [WARNING:compositor_view.cc(341)] Child process died (type=6) pid=8292)
+I/ActivityManager(  521): Start proc 8311:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:17/u0ai17 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:17}
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 90017. pid: 8311
+I/chromium( 8311): [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+I/ActivityManager(  521): Killing 8311:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:17/u0a150i-8983 (adj 0): isolated not needed
+W/chromium( 7060): [WARNING:compositor_view.cc(341)] Child process died (type=6) pid=8311)
+I/ActivityManager(  521): Start proc 8330:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:18/u0ai18 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:18}
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 90018. pid: 8330
+I/ActivityManager(  521): Killing 8330:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:18/u0a150i-8982 (adj 0): isolated not needed
+W/chromium( 7060): [WARNING:compositor_view.cc(341)] Child process died (type=6) pid=8330)
+I/ActivityManager(  521): Start proc 8349:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:19/u0ai19 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:19}
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 90019. pid: 8349
+I/ActivityManager(  521): Killing 8349:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:19/u0a150i-8981 (adj 0): isolated not needed
+W/chromium( 7060): [WARNING:compositor_view.cc(341)] Child process died (type=6) pid=8349)
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+I/ActivityTaskManager(  521): START u0 {act=android.intent.action.VIEW dat=content://hr.zaducan.popis.apk/... typ=application/vnd.android.package-archive flg=0x1 cmp=com.google.android.packageinstaller/com.android.packageinstaller.InstallStart} with LAUNCH_MULTIPLE from uid 10194 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+I/ActivityTaskManager(  521): START u0 {act=android.intent.action.VIEW dat=content://hr.zaducan.popis.apk/... typ=application/vnd.android.package-archive flg=0x2000001 cmp=com.google.android.packageinstaller/com.android.packageinstaller.InstallStaging (has extras)} with LAUNCH_MULTIPLE from uid 10094 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+I/ActivityTaskManager(  521): Displayed com.google.android.packageinstaller/com.android.packageinstaller.InstallStaging for user 0: +195ms
+I/ActivityTaskManager(  521): START u0 {act=android.intent.action.VIEW dat=file:///... flg=0x2010001 cmp=com.google.android.packageinstaller/com.android.packageinstaller.DeleteStagedFileOnResult (has extras)} with LAUNCH_MULTIPLE from uid 10094 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+I/ActivityTaskManager(  521): START u0 {act=android.intent.action.VIEW dat=file:///... flg=0x10000 cmp=com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity (has extras)} with LAUNCH_MULTIPLE from uid 10094 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+I/ActivityTaskManager(  521): Displayed com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity for user 0: +498ms
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+I/ActivityTaskManager(  521): START u0 {act=android.settings.MANAGE_UNKNOWN_APP_SOURCES dat=package: flg=0x40000000 cmp=com.android.settings/.Settings$ManageAppExternalSourcesActivity} with LAUNCH_MULTIPLE from uid 10094 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+I/ActivityTaskManager(  521): START u0 {cmp=com.android.settings/.spa.SpaActivity (has extras)} with LAUNCH_MULTIPLE from uid 1000 (BAL_ALLOW_ALLOWLISTED_UID) result code=0
+I/ActivityTaskManager(  521): Displayed com.android.settings/.spa.SpaActivity for user 0: +364ms
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+I/ActivityTaskManager(  521): START u0 {act=android.intent.action.VIEW dat=file:///... flg=0x30000 cmp=com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity (has extras)} with LAUNCH_MULTIPLE from uid 10094 (BAL_ALLOW_FOREGROUND) result code=3
+I/ActivityTaskManager(  521): Activity reported stop, but no longer stopping: ActivityRecord{bea7058 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7} STOPPED
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+I/ActivityTaskManager(  521): START u0 {dat=file:///... flg=0x2000000 cmp=com.google.android.packageinstaller/com.android.packageinstaller.InstallInstalling (has extras)} with LAUNCH_MULTIPLE from uid 10094 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+I/ActivityTaskManager(  521): Displayed com.google.android.packageinstaller/com.android.packageinstaller.InstallInstalling for user 0: +315ms
+I/ActivityManager(  521): Force stopping hr.zaducan.popis appid=10194 user=-1: installPackageLI
+I/ActivityManager(  521): Killing 7934:hr.zaducan.popis/u0a194 (adj 700): stop hr.zaducan.popis due to installPackageLI
+I/ActivityManager(  521): Killing 7972:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a194i3 (adj 0): isolated not needed
+W/ActivityTaskManager(  521): Force removing ActivityRecord{c948ddd u0 hr.zaducan.popis/.MainActivity t12 f}}: app died, no saved state
+W/ActivityManager(  521): setHasOverlayUi called on unknown pid: 7934
+I/ActivityManager(  521): Force stopping hr.zaducan.popis appid=10194 user=0: pkg removed
+I/ActivityManager(  521): Start proc 8602:hr.zaducan.popis/u0a194 for broadcast {hr.zaducan.popis/hr.zaducan.popis.Podsjetnik$Ponovo}
+I/ActivityTaskManager(  521): START u0 {dat=file:///... flg=0x2000000 cmp=com.google.android.packageinstaller/com.android.packageinstaller.InstallSuccess (has extras)} with LAUNCH_MULTIPLE from uid 10094 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+I/ActivityTaskManager(  521): Displayed com.google.android.packageinstaller/com.android.packageinstaller.InstallSuccess for user 0: +277ms
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 10194. pid: 8602
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/ActivityTaskManager(  521): callingPackage for (uid=2000, pid=8714) has no WPC
+I/ActivityTaskManager(  521): START u0 {flg=0x10000000 cmp=hr.zaducan.popis/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+W/chromium( 8602): [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
+I/ActivityManager(  521): Start proc 8735:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i4 for  {hr.zaducan.popis/org.chromium.content.app.SandboxedProcessService0:0}
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 99004. pid: 8735
+I/ActivityTaskManager(  521): Displayed hr.zaducan.popis/.MainActivity for user 0: +668ms
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+I/ActivityManager(  521): Force stopping hr.zaducan.popis appid=10194 user=-1: deletePackageX
+I/ActivityManager(  521): Killing 8602:hr.zaducan.popis/u0a194 (adj 0): stop hr.zaducan.popis due to deletePackageX
+I/ActivityManager(  521): Killing 8735:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a194i4 (adj 0): isolated not needed
+W/ActivityTaskManager(  521): Force removing ActivityRecord{e2b61fb u0 hr.zaducan.popis/.MainActivity t12 f}}: app died, no saved state
+I/ActivityManager(  521): Force stopping hr.zaducan.popis appid=10194 user=0: pkg removed
+I/ActivityManager(  521): Force stopping hr.zaducan.popis appid=10194 user=0: pkg removed
+I/ActivityManager(  521): Force stopping com.android.chrome appid=10150 user=0: from pid 8950
+I/ActivityManager(  521): Killing 7150:com.android.chrome:privileged_process0/u0a150 (adj 0): stop com.android.chrome due to from pid 8950
+I/ActivityManager(  521): Killing 7060:com.android.chrome/u0a150 (adj 0): stop com.android.chrome due to from pid 8950
+I/ActivityManager(  521): Killing 7121:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a150i-9000 (adj 0): isolated not needed
+W/ActivityTaskManager(  521): Force removing ActivityRecord{dd36da4 u0 com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity t10 f}}: app died, no saved state
+W/ActivityManager(  521): setHasOverlayUi called on unknown pid: 7060
+W/ActivityManager(  521): setHasOverlayUi called on unknown pid: 8602
+W/ActivityTaskManager(  521): callingPackage for (uid=2000, pid=8999) has no WPC
+I/ActivityTaskManager(  521): START u0 {act=android.intent.action.VIEW cat=[android.intent.category.BROWSABLE] dat=https://tocki96.github.io/... flg=0x10000000 cmp=hr.zaducan.popis/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+I/ActivityManager(  521): Start proc 9002:hr.zaducan.popis/u0a195 for next-top-activity {hr.zaducan.popis/hr.zaducan.popis.MainActivity}
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 10195. pid: 9002
+W/chromium( 9002): [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
+W/ActivityManager(  521): Slow operation: 142ms so far, now at startProcess: returned from zygote!
+W/ActivityManager(  521): Slow operation: 145ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  521): Slow operation: 145ms so far, now at startProcess: building log message
+I/ActivityManager(  521): Start proc 9051:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i5 for  {hr.zaducan.popis/org.chromium.content.app.SandboxedProcessService0:0}
+W/ActivityManager(  521): Slow operation: 146ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  521): Slow operation: 146ms so far, now at startProcess: done updating pids map
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 99005. pid: 9051
+I/ActivityTaskManager(  521): Displayed hr.zaducan.popis/.MainActivity for user 0: +730ms
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+I/ActivityManager(  521): Force stopping hr.zaducan.popis appid=10195 user=-1: deletePackageX
+I/ActivityManager(  521): Killing 9002:hr.zaducan.popis/u0a195 (adj 0): stop hr.zaducan.popis due to deletePackageX
+I/ActivityManager(  521): Killing 9051:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a195i5 (adj 0): isolated not needed
+W/ActivityTaskManager(  521): Force removing ActivityRecord{f382a8a u0 hr.zaducan.popis/.MainActivity t13 f}}: app died, no saved state
+I/ActivityManager(  521): Force stopping hr.zaducan.popis appid=10195 user=0: pkg removed
+W/ActivityManager(  521): setHasOverlayUi called on unknown pid: 9002
+W/ActivityTaskManager(  521): callingPackage for (uid=2000, pid=9228) has no WPC
+I/ActivityTaskManager(  521): START u0 {flg=0x10000000 cmp=hr.zaducan.popis/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+W/ActivityManager(  521): Slow operation: 54ms so far, now at startProcess: returned from zygote!
+W/ActivityManager(  521): Slow operation: 55ms so far, now at startProcess: done updating battery stats
+W/ActivityManager(  521): Slow operation: 55ms so far, now at startProcess: building log message
+I/ActivityManager(  521): Start proc 9231:hr.zaducan.popis/u0a196 for next-top-activity {hr.zaducan.popis/hr.zaducan.popis.MainActivity}
+W/ActivityManager(  521): Slow operation: 55ms so far, now at startProcess: starting to update pids map
+W/ActivityManager(  521): Slow operation: 63ms so far, now at startProcess: done updating pids map
+W/ActivityTaskManager(  521): takeTaskSnapshot: taskId=14 not found or not visible
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 10196. pid: 9231
+I/ActivityManager(  521): Start proc 9271:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i6 for  {hr.zaducan.popis/org.chromium.content.app.SandboxedProcessService0:0}
+W/chromium( 9231): [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
+I/ActivityManager(  521): Flag disabled. Ignoring finishAttachApplication from uid: 99006. pid: 9271
+I/ActivityTaskManager(  521): Displayed hr.zaducan.popis/.MainActivity for user 0: +1s75ms
+W/ActivityTaskManager(  521): callingPackage for (uid=2000, pid=9333) has no WPC
+I/ActivityTaskManager(  521): START u0 {act=android.intent.action.VIEW dat=zaducan://import/... flg=0x10000000 cmp=hr.zaducan.popis/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+E/AndroidRuntime( 9341): FATAL EXCEPTION: UiAutomation
+E/AndroidRuntime( 9341): PID: 9341
+E/AndroidRuntime( 9341): java.lang.RuntimeException: Bad file descriptor
+E/AndroidRuntime( 9341): 	at android.os.BinderProxy.transactNative(Native Method)
+E/AndroidRuntime( 9341): 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+E/AndroidRuntime( 9341): 	at android.accessibilityservice.IAccessibilityServiceConnection$Stub$Proxy.findAccessibilityNodeInfoByAccessibilityId(IAccessibilityServiceConnection.java:1161)
+E/AndroidRuntime( 9341): 	at android.view.accessibility.AccessibilityInteractionClient.findAccessibilityNodeInfoByAccessibilityId(AccessibilityInteractionClient.java:665)
+E/AndroidRuntime( 9341): 	at android.view.accessibility.AccessibilityNodeInfo.refresh(AccessibilityNodeInfo.java:1120)
+E/AndroidRuntime( 9341): 	at android.view.accessibility.AccessibilityCache$AccessibilityNodeRefresher.refreshNode(AccessibilityCache.java:888)
+E/AndroidRuntime( 9341): 	at android.view.accessibility.AccessibilityCache.onAccessibilityEvent(AccessibilityCache.java:294)
+E/AndroidRuntime( 9341): 	at android.view.accessibility.AccessibilityInteractionClient.onAccessibilityEvent(AccessibilityInteractionClient.java:1158)
+E/AndroidRuntime( 9341): 	at android.accessibilityservice.AccessibilityService$IAccessibilityServiceClientWrapper.lambda$onAccessibilityEvent$2(AccessibilityService.java:2925)
+E/AndroidRuntime( 9341): 	at android.accessibilityservice.AccessibilityService$IAccessibilityServiceClientWrapper.$r8$lambda$09cnCCQeC7txVafv5NeCrjYkmcY(Unknown Source:0)
+E/AndroidRuntime( 9341): 	at android.accessibilityservice.AccessibilityService$IAccessibilityServiceClientWrapper$$ExternalSyntheticLambda8.run(Unknown Source:6)
+E/AndroidRuntime( 9341): 	at android.os.Handler.handleCallback(Handler.java:958)
+E/AndroidRuntime( 9341): 	at android.os.Handler.dispatchMessage(Handler.java:99)
+E/AndroidRuntime( 9341): 	at android.os.Looper.loopOnce(Looper.java:205)
+E/AndroidRuntime( 9341): 	at android.os.Looper.loop(Looper.java:294)
+E/AndroidRuntime( 9341): 	at android.os.HandlerThread.run(HandlerThread.java:67)
+E/AndroidRuntime( 9341): Error reporting crash
+E/AndroidRuntime( 9341): java.lang.RuntimeException: Bad file descriptor
+E/AndroidRuntime( 9341): 	at android.os.BinderProxy.transactNative(Native Method)
+E/AndroidRuntime( 9341): 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+E/AndroidRuntime( 9341): 	at android.os.IServiceManager$Stub$Proxy.checkService(IServiceManager.java:443)
+E/AndroidRuntime( 9341): 	at android.os.ServiceManagerProxy.getService(ServiceManagerNative.java:63)
+E/AndroidRuntime( 9341): 	at android.os.ServiceManager.rawGetService(ServiceManager.java:378)
+E/AndroidRuntime( 9341): 	at android.os.ServiceManager.getService(ServiceManager.java:147)
+E/AndroidRuntime( 9341): 	at android.app.ActivityManager$3.create(ActivityManager.java:5214)
+E/AndroidRuntime( 9341): 	at android.app.ActivityManager$3.create(ActivityManager.java:5211)
+E/AndroidRuntime( 9341): 	at android.util.Singleton.get(Singleton.java:43)
+E/AndroidRuntime( 9341): 	at android.app.ActivityManager.getService(ActivityManager.java:5202)
+E/AndroidRuntime( 9341): 	at com.android.internal.os.RuntimeInit$KillApplicationHandler.uncaughtException(RuntimeInit.java:160)
+E/AndroidRuntime( 9341): 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1071)
+E/AndroidRuntime( 9341): 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1066)
+E/AndroidRuntime( 9341): 	at java.lang.Thread.dispatchUncaughtException(Thread.java:2306)
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+I/ActivityTaskManager(  521): START u0 {act=android.content.pm.action.REQUEST_PERMISSIONS pkg=com.google.android.permissioncontroller cmp=com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity (has extras)} with LAUNCH_MULTIPLE from uid 10196 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+I/ActivityTaskManager(  521): Displayed com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity for user 0: +330ms
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+I/ActivityTaskManager(  521): START u0 {act=android.settings.REQUEST_SCHEDULE_EXACT_ALARM dat=package: cmp=com.android.settings/.Settings$AlarmsAndRemindersAppActivity} with LAUNCH_MULTIPLE from uid 10196 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+I/ActivityTaskManager(  521): START u0 {cmp=com.android.settings/.spa.SpaActivity (has extras)} with LAUNCH_MULTIPLE from uid 1000 (BAL_ALLOW_ALLOWLISTED_UID) result code=0
+I/ActivityTaskManager(  521): Displayed com.android.settings/.spa.SpaActivity for user 0: +295ms
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+W/ActivityManager(  521): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
