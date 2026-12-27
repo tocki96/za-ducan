@@ -136,6 +136,7 @@ h2{font-size:.78em;margin:1.3em 2px .2em}
 .shops a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:max(52px,3em);padding:.3em .5em;border:3px solid var(--line);border-radius:.6em;background:var(--bg);color:var(--ink);text-decoration:none;font-size:1.1em;overflow-wrap:anywhere}
 .shops a.mine{background:var(--ink);color:var(--bg)}
 .allcat{display:flex;width:100%;align-items:center;justify-content:center;text-align:center;min-height:max(52px,3em);margin-top:.6em;padding:.3em .6em;border:3px solid var(--line);border-radius:.6em;background:#ffd400;color:#000;text-decoration:none;font-size:1.1em}
+#novaVerzija{background:#000;color:#ffd400;border-color:#000;font-size:.75em;min-height:max(48px,2.6em);margin-top:.4em}
 #primSadrzaj{font-size:1.25em;margin:.3em 0 .6em}
 #primSadrzaj b{display:block;margin-top:.4em}
 #primSadrzaj div{font-weight:400}
@@ -165,11 +166,12 @@ h2{font-size:.78em;margin:1.3em 2px .2em}
    <button class="add" type="submit" aria-label="Dodaj">+</button>
   </form>
   <div class="where" id="where" role="group" aria-label="U koji dućan"></div>
+  <!-- u traci na vrhu, da se vidi i kad je popis spušten -->
+  <button id="novaVerzija" class="allcat" type="button" hidden>Nova verzija aplikacije. Dodirni za ažuriranje.</button>
  </div>
 </header>
 
 <main>
-<button id="novaVerzija" class="allcat" type="button" hidden>Nova verzija aplikacije. Dodirni za ažuriranje.</button>
 <div id="primljeno" class="panel" hidden>
  <h3 id="primNaslov">Primljen popis</h3>
  <div id="primSadrzaj"></div>

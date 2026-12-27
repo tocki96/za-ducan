@@ -102,6 +102,8 @@ const msg = p => p.textContent("#tmsg");
   await p.goto("https://za-ducan.local/index.html"); await p.waitForTimeout(300);
   ok((await p.textContent("#novaVerzija")).includes("1.4: probno"), "gumb nove verzije");
   ok((await p.textContent("#verzija")) === "Verzija 1.5", "u aplikaciji dolje piše Verzija 1.5");
+  await p.evaluate(() => scrollTo(0, document.body.scrollHeight)); await p.evaluate(() => zdUpdate({ v: 5, ime: "1.4" }));
+  ok(await p.$eval("#novaVerzija", e => { const r = e.getBoundingClientRect(); return r.height > 0 && r.top >= 0 && r.bottom <= innerHeight; }), "gumb nove verzije se vidi i kad je popis spušten");
   ok(await p.$eval("#verzija", e => { const r = e.getBoundingClientRect(); return r.right > innerWidth - 40; }), "verzija je u desnom kutu");
   await p.click("#novaVerzija"); ok(await p.isDisabled("#novaVerzija"), "gumb zaključan tijekom preuzimanja");
   await p.evaluate(() => zdUpdate({ v: 5, ime: "1.4" })); ok(!(await p.isDisabled("#novaVerzija")), "gumb se vrati nakon odustajanja");
