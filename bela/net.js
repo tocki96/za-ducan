@@ -22,6 +22,7 @@ const FAIL = {
 };
 let G, seen = [], scanning = false, phone = "", sel = 0, view = "", link = 0, addr = "", past = {}, ending = 0;
 let kind = "", via = "net", up = false, was = "", typed = "", asks = false, lock = null;                    // up: ima li veze s posrednikom; was: što je bilo prije zastoja
+let sat = new Set();                                                 // tko je sjedio za stolom u ovoj igri; past pamti i one koji su bili ranije istog dana, da opet dobiju svoje mjesto
 let spare = null, term = 0, heirT = 0, ghostT = 0, moved = false, still = false;      // still: domaćin je šutio i prije nego što se veza prekinula; spare: zadnja kopija partije; term: koliko je puta stol promijenio domaćina; moved: tražim novog domaćina
 const TURN = 12000, BACK = 72e5;                                      // koliko idući gost čeka prethodnog da preuzme stol; koliko se dugo nudi povratak za stol
 const net = () => via === "net", bt = () => net() ? self.Inet : window.BelaBT, seek = () => net() ? "code" : "scan", spaced = c => c.slice(0, 3) + " " + c.slice(3);
@@ -44,7 +45,7 @@ const Net = self.Net = {
   init(g){ G = g; if(!G.opt.uid){ G.opt.uid = Math.random().toString(36).slice(2, 12); G.save(); } via = window.BelaBT && G.opt.via === "bt" ? "bt" : "net"; },
   invited(){ const m = /^#stol=(.+)/.exec(location.hash); if(m && !view && !G.playing()){ typed = self.Inet.tidy(decodeURIComponent(m[1])); via = "net"; view = "code"; asks = true; draw(); } },
   name: p => Net.role === "guest" ? Net.names[p] || "?" : Net.seat[p] ? Net.seat[p].name : Net.bots[p] || G.opt.names[kind ? BelaSolo.MODE[kind].at[p] : p],
-  kept: p => Net.role === "host" && Object.values(past).includes(p),      // mjesto čuva igrač koji je izašao, a može se vratiti
+  kept: p => Net.role === "host" && [...sat].some(u => past[u] === p),      // mjesto čuva igrač koji je izašao, a može se vratiti
   timed: () => net() && (Net.role === "guest" || (Net.role === "host" && Net.seat.some(Boolean))),
   frozen: () => Net.stall || !up,                    // domaćin nema vezu ili tek provjerava vodi li stol već netko drugi: vrijeme za potez stoji
   back: () => { const b = G.opt.back; return b && self.Inet.valid(b.code) && Date.now() - b.t < BACK && (G.web || window.BelaBT) ? b.code : ""; },
@@ -59,7 +60,7 @@ const Net = self.Net = {
     if(view && location.hash) history.replaceState(null, "", location.pathname + location.search);
     if(lock){ lock.release(); lock = null; }
     clearTimeout(heirT); clearTimeout(ghostT); clearTimeout(pendT); clearTimeout(readyT); spare = pend = pot = vault = ready = null; still = false; proof = none(); term = 0; moved = false; Net.bots = []; Net.lvl = 0; Net.lent = Net.stall = false; Net.own = "";
-    Net.role = ""; Net.seat = []; Net.names = []; past = {}; view = ""; link = 0; sel = 0; scanning = up = false; },
+    Net.role = ""; Net.seat = []; Net.names = []; past = {}; sat = new Set(); view = ""; link = 0; sel = 0; scanning = up = false; },
   act: a => post(link, { t: "act", a }),
   mixed: () => Net.role === "host" ? !Net.seat.some(Boolean) ? "" : Net.seat.some(s => s && !s.heir) ? L("Netko za stolom ima stariju Belu, pa njegov mobitel ne sudjeluje u miješanju. Neka je ažurira.", "Someone at the table has an older Bela, so their phone does not take part in the shuffle. They should update it.") : L("Karte miješaju svi mobiteli za stolom zajedno.", "All phones at the table shuffle the cards together.") : proof.bad ? L("Pažnja: karte nisu podijeljene onako kako su promiješane. Netko je mijenjao igru.", "Warning: the cards were not dealt the way they were shuffled. Someone has altered the game.") : proof.all ? L(`Pošteno miješanje potvrđeno: ${proof.ok} od ${proof.all} dijeljenja.`, `Fair shuffle confirmed: ${proof.ok} of ${proof.all} deals.`) : "",
   push(S, m){ mark(); const end = S.phase === "score" || S.phase === "over", x = S.mix; if(end) shutPot(); each((id, k) => { if(!id) return; const c = net() && Net.seat[k].heir ? copy(S, k) : {}; post(id, { mix: { ...offer(), ...(x ? { $c: x.$c, o: (x.o + k) % S.hands.length } : {}), ...(x && end ? { $h: x.$h, g: x.g } : {}) }, left: m.left || 0, info: m.info && { ...m.info, p: (m.info.p - k + S.hands.length) % S.hands.length }, host: S.hands.length - k, x: c.x, t: "s", S: (S.mode ? BelaSolo : Bela).seatView(S, k), says: Bela.turned(S.hands.map((_, p) => m.says[p] || null), k), win: m.win, fresh: m.fresh, snd: m.snd || "", note: m.note || "",
@@ -78,7 +79,7 @@ const Net = self.Net = {
     else if(v === "more") return bt().host();
     else if(v === "kind"){ if(tight(x)) return draw(tight(x)); sit(x); lobby(); }
     else if(v === "seat"){ x = +x; if(!sel) sel = x; else { [Net.seat[sel], Net.seat[x]] = [Net.seat[x], Net.seat[sel]]; for(const p of [sel, x]) if(Net.seat[p]) past[Net.seat[p].uid] = p; sel = 0; G.save(); lobby(); } }      // i nakon prekida veze svatko se vraća na novo mjesto
-    else if(v === "go" || v === "old"){ const s = v === "old" ? G.saved(kind) : null, f = () => { view = "play"; G.begin(s, kind); }; sel = 0; if(v === "go") G.goal(x); return !s || ["score", "over"].includes(s.phase) ? soon(f) : f(); }
+    else if(v === "go" || v === "old"){ const s = v === "old" ? G.saved(kind) : null, f = () => { view = "play"; G.begin(s, kind); }; sel = 0; sat = new Set(Net.seat.filter(Boolean).map(q => q.uid)); if(v === "go") G.goal(x); return !s || ["score", "over"].includes(s.phase) ? soon(f) : f(); }
     else if(v === "to"){ addr = x; view = "join"; scanning = false; bt().join(addr); }
     else if(v === "out"){ if(view === "join" && !G.playing()) forgetBack(); return document.getElementById("dlg").close(); }
     draw();
@@ -131,10 +132,10 @@ function verify(x, S){
 function copy(S, k){
   const E = S.mode ? BelaSolo : Bela, n = S.hands.length, full = E.seatView(S, k, true), his = E.seatView(S, k), d = {}, was = {}, at = p => (p - k + n) % n;
   for(const f in full) if(JSON.stringify(full[f]) !== JSON.stringify(his[f])) d[f] = full[f];
-  for(const u in past) if(past[u] < n) was[u] = at(past[u]); was[mine()] = at(0); delete was[Net.seat[k].uid];
+  for(const u in past) if(past[u] < n && past[u] !== k) was[u] = at(past[u]); was[mine()] = at(0);      // mjesto gosta k više nije ničije staro mjesto
   const V = vault ||= { id: dice().slice(0, 16), key: dice(), pairs: {} }, me = Net.seat[k].uid, others = heirs().filter(p => p !== k).map(p => Net.seat[p].uid);
   const parts = others.map(u => { const [a, b] = [me, u].sort(), r = V.pairs[a + b] ||= dice(); return { u, $: a === me ? r : self.Inet.xor(V.key, r) }; });      // svaki par gostiju ima svoje dvije polovice ključa
-  return { secret: others.length ? { key: V.key, d: { d, pot: brew() } } : undefined, x: { v: 4, id: V.id, parts, $d: others.length ? "" : undefined, counted: S.counted, term, kind, own: Net.own, lvl: Net.lvl || G.opt.level, past: was, heirs: heirs().map(p => Net.seat[p].uid), bots: Bela.turned(all(bot), k),
+  return { secret: others.length ? { key: V.key, d: { d, pot: brew() } } : undefined, x: { v: 4, id: V.id, parts, $d: others.length ? "" : undefined, counted: S.counted, term, kind, own: Net.own, lvl: Net.lvl || G.opt.level, past: was, sat: [...sat, mine()], heirs: heirs().map(p => Net.seat[p].uid), bots: Bela.turned(all(bot), k),
     seats: Bela.turned(all(p => p && Net.seat[p] ? { uid: Net.seat[p].uid, name: Net.seat[p].name, old: Net.seat[p].old, calls: Net.seat[p].calls, heir: Net.seat[p].heir } : null), k) } };
 }
 /* Ime računala na mjestu p. I domaćinovo mjesto ga treba, za slučaj da izađe. */
@@ -152,7 +153,7 @@ function orphan(now){
 let pend = null, pendT = 0;
 function take(sure){
   const m = clean(spare), x = m.x; clearTimeout(heirT); moved = true; link = 0; sel = 0; up = false; pend = { m, x, left: x.heirs.filter(u => u !== mine()) };
-  Net.lent = true; Net.own = x.own; Net.bots = x.bots; Net.lvl = x.lvl; Net.stall = !sure; kind = x.kind; term = x.term + 1; past = x.past; phone = addr; was = "play"; view = "hush";
+  Net.lent = true; Net.own = x.own; Net.bots = x.bots; Net.lvl = x.lvl; Net.stall = !sure; kind = x.kind; term = x.term + 1; past = x.past; sat = new Set(Array.isArray(x.sat) ? x.sat : Object.keys(past)); phone = addr; was = "play"; view = "hush";
   Net.seat = [0, 1, 2, 3].map(p => p && p !== m.host && x.seats[p] ? { ...x.seats[p], id: 0 } : null);      // ostali su još na putu: mjesto ih čeka
   bt().host(phone, term, sure); clearTimeout(pendT);
   if(!x.$d || !pend.left.length) settle(); else { draw(); pendT = setTimeout(settle, sure ? 15000 : 22000); }
@@ -268,10 +269,10 @@ function hello(id, m){
   let p = [1, 2, 3].find(q => Net.seat[q]?.uid === uid);
   if(!p && !G.playing()){ const g = Net.seat.filter(Boolean).length + 2; if(old && kind) sit(""); else if(g > size(kind) && g < 5) sit(g > 3 ? "" : "3"); }      // stiže nas više nego što ova igra prima
   if(p){ const o = Net.seat[p].id; if(o !== id) bt().drop(o); }              // isti igrač se vratio prije nego što je stara veza pala
-  else p = past[uid] < size(kind) && !Net.seat[past[uid]] ? past[uid] : free(kind).find(q => !Net.seat[q]);
+  else p = past[uid] > 0 && past[uid] < size(kind) && !Net.seat[past[uid]] ? past[uid] : free(kind).find(q => !Net.seat[q]);
   if(!p) return post(id, { t: "no", why: "full" });
   const n = String(m.name || L("Gost", "Guest")).slice(0, 10), fresh = !Net.seat[p];
-  Net.seat[p] = { id, uid, old, calls: m.k > 1, heir: m.k > 3, name: n }; past[uid] = p; if(net()) G.save(); changed(p, fresh && { k: "on", n, p }); if(pend) piece(uid, m.part);
+  Net.seat[p] = { id, uid, old, calls: m.k > 1, heir: m.k > 3, name: n }; past[uid] = p; sat.add(uid); if(net()) G.save(); changed(p, fresh && { k: "on", n, p }); if(pend) piece(uid, m.part);
 }
 function left(id){ const p = [1, 2, 3].find(q => Net.seat[q]?.id === id); if(!p) return; const n = Net.seat[p].name; Net.seat[p] = null; sel = 0; changed(p, { k: "off", n, p }); }
 function changed(p, info){ if(pend) return; if(G.playing()) return G.seats(p, info || null); lobby(); if(view === "wait") draw(); }
