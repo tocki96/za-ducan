@@ -36,6 +36,8 @@ adb shell settings put global verifier_verify_adb_installs 0; adb shell settings
 log "Android $(adb shell getprop ro.build.version.release), WebView $(adb shell dumpsys webviewupdate | grep -o "Current WebView package.*" | head -1)"
 TO=180 adb install -r "$T/v3.apk"; check "instalirana verzija 3" '[ "$(ver)" = versionCode=3 ]'
 adb shell am start -W -n $PKG/.MainActivity; sleep 4
+# netom upaljen emulator zna nakon pokretanja vratiti pokretač na vrh: tad pokreni još jednom (i zapiši)
+see 01-pokrenuta "Moj popis" || { log "        (aplikacija nije na ekranu nakon pokretanja: pokrećem ponovno)"; adb shell am start -W -n $PKG/.MainActivity; sleep 4; }
 check "aplikacija se otvorila (Moj popis)" 'see 01-pokrenuta "Moj popis"'
 for i in 1 2 3 4 5 6; do adb shell input swipe 540 1900 540 300 200; done
 VN=$(aapt dump badging "$T/v3.apk" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p")
@@ -144,6 +146,7 @@ adb shell input keyevent 4; sleep 3
 check "točno vrijeme dopušteno" 'adb shell cmd appops get $PKG SCHEDULE_EXACT_ALARM | grep -qi allow'
 check "podsjetnik postavljen, piše na popisu" 'see 17-postavljen "Podsjetnik: sutra u 9:00"'
 check "podsjetnik: Android ima zakazan alarm" alarm
+adb logcat -d -v brief chromium:I AndroidRuntime:E PackageInstaller:I ActivityTaskManager:I ActivityManager:I '*:S' > "$R/logcat-prije-paljenja.txt"
 adb shell svc power reboot; sleep 10; TO=300 adb wait-for-device     # kao "Ponovno pokreni" na mobitelu (adb reboot preskoči uredno gašenje)
 for k in $(seq 1 100); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 3; done
 sleep 30; adb shell input keyevent 82; adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null
