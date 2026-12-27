@@ -124,7 +124,7 @@ fi
 
 # 7. podsjetnik (probna verzija 4): Androidovo pitanje za obavijesti, obavijest u zadano vrijeme, i nakon ponovnog
 #    paljenja mobitela; dodir otvori popis; kad je sve kupljeno, obavijesti nema. Sat se pomiče unaprijed (adb root).
-alarm(){ adb shell dumpsys alarm | grep -q "zaducan.popis.PODSJETNIK"; }
+alarm(){ adb shell dumpsys alarm | grep -q "tag=\*walarm\*:hr.zaducan.popis.PODSJETNIK"; }   # samo red na čekanju ("tag="), ne statistika
 obavijest(){ adb shell dumpsys notification --noredact | grep -q "Za dućan: Od Ivice"; }
 sat_naprijed(){ local now t; now=$(adb shell date +%s | tr -d '\r'); t=$((now + 34 * 3600))   # sigurno iza "sutra u 9:00"
   adb shell date -u "$(date -u -d @$t +%m%d%H%M%Y.%S)" >/dev/null; log "        (sat pomaknut na $(adb shell date | tr -d '\r'))"; }
@@ -161,8 +161,9 @@ tap "Podsjeti me"; sleep 2; tap "Sutra ujutro (9:00)"
 check "podsjetnik ponovno postavljen (bez pitanja)" 'see 20-opet "Podsjetnik: sutra u 9:00"'
 for n in Mlijeko Kruh Jaja Čokolada; do tap "$n"; sleep 1; done
 check "sve kupljeno" 'see 20-kupljeno "Sve je kupljeno"'
-adb shell input keyevent 3; sat_naprijed; sleep 40
-adb shell dumpsys alarm > "$R/alarm-na-kraju.txt"
+adb shell input keyevent 3; sat_naprijed
+for k in $(seq 1 60); do alarm || break; sleep 3; done; adb shell dumpsys alarm > "$R/alarm-na-kraju.txt"
+check "podsjetnik: alarm se izvršio nakon pomicanja sata" '! alarm'
 check "podsjetnik: kad je sve kupljeno, nema obavijesti" '! obavijest'
 adb shell am start -W -n $PKG/.MainActivity
 check "podsjetnik se izvršio (ne piše više na popisu)" 'see 21-kraj "Sve je kupljeno" && ! has 21-kraj "Podsjetnik: "'
