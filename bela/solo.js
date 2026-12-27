@@ -223,7 +223,7 @@ const plain = (V, W, t) => V.mode !== "o" || W.h.every((h, p) => { const d = W.d
 function rollout(V, W, t, caller, dp, bp, tossed, rnd, tally, tail = 0, memo){
   const { n, me, mode } = V, all = MODE[mode].tricks, open = mode === "o", used = open ? W.used.slice() : null; if(open){ dp = dp.slice(); bp = bp.slice(); } let { trick, turn } = W, done = W.won.reduce((a, b) => a + b, 0), moved = W.moved || [];
   while(done < all){
-    if(all - done <= tail && n < 3 && plain(V, W, t)) return exact(V, W, trick, turn, moved, all - done, t, caller, dp, bp, tally, memo);
+    if(all - done <= tail && n < 3 && trick.length < n && plain(V, W, t)) return exact(V, W, trick, turn, moved, all - done, t, caller, dp, bp, tally, memo);
     while(trick.length < n){
       let c;
       if(rnd() < .06){ const L = legal(W.h[turn], trick, t); c = L[Math.floor(rnd() * L.length)]; }

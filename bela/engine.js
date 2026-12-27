@@ -349,7 +349,7 @@ const MAPS = [0, 1, 2, 3].map(t => {
 const SH = new Int32Array(4), SEEN = 1 << 14, K1 = new Int32Array(SEEN), K2 = new Int32Array(SEEN), VAL = new Float64Array(SEEN), FLAG = new Int32Array(SEEN); let stamp = 0;      // SH: karte igrača; ostalo: zapamćeni položaji (FLAG: broj računa i je li vrijednost točna, najmanja ili najveća moguća)
 function solve(h, trick, turn, t, callerTeam, pts, won, dp, bp, tally, again){
   const { to, pt } = MAPS[t], H = SH, left = 8 - won[0] - won[1], e0 = dp[0] + bp[0], sum = 162 + e0 + dp[1] + bp[1], TR = 0xff000000 | 0; if(!again) stamp = stamp + 1 & 0x7fffff;
-  let all = 0; for(let p = 0; p < 4; p++){ H[p] = 0; for(const c of h[p]) H[p] |= 1 << to[c]; all |= H[p]; } for(const x of trick) all |= 1 << to[x.c];
+  let all = 0; for(let p = 0; p < 4; p++){ H[p] = 0; for(const c of h[p]) H[p] |= 1 << to[c]; all |= H[p]; } if(trick.length < 4) for(const x of trick) all |= 1 << to[x.c];      // pun štih više nije u igri: inače bi zapamćeno za jednu kartu vrijedilo i za drugu
   const end = (p0, w0) => { if(w0 === 8) return sum + 90; if(w0 === 0) return -sum - 90; const r0 = p0 + e0, r1 = sum - r0; return callerTeam ? (r1 <= r0 ? sum : r0 - r1) : (r0 <= r1 ? -sum : r0 - r1); };
   /* zadnji štih: svatko ima jednu kartu */
   const final = (p, p0, w0) => { let c = 31 - Math.clz32(H[p]), w = p, b = c, tp = pt[c]; for(let i = 1, q = p; i < 4; i++){ q = q + 1 & 3; c = 31 - Math.clz32(H[q]); tp += pt[c]; if(c > b && (c >> 3 === b >> 3 || c > 23)){ b = c; w = q; } } return w & 1 ? end(p0, w0) : end(p0 + tp + 10, w0 + 1); };
