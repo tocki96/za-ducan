@@ -55,13 +55,13 @@ public class Podsjetnik extends BroadcastReceiver {
   private static void schedule(Context c, String list, long at){
     AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
     PendingIntent pi = alarm(c, list);
-    // točno u minutu ako je dopušteno "Alarmi i podsjetnici" (Android 12+), inače koju minutu kasnije
+    // točno u minutu ako je dopušteno "Alarmi i podsjetnici" (Android 12+), inače Android smije i do sat vremena kasnije
     if(!exact(c)) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
     else am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
   }
 
   static boolean exact(Context c){ return Build.VERSION.SDK_INT < 31 || ((AlarmManager) c.getSystemService(Context.ALARM_SERVICE)).canScheduleExactAlarms(); }
-  /** Treba li pitati za "Alarmi i podsjetnici": samo jednom, i samo ako nije već dopušteno. */
+  /** Treba li ponuditi "Alarmi i podsjetnici": kad nije dopušteno (i ako se izgubi), osim ako je rekla "Ne treba". */
   static boolean askExact(Context c){ return !exact(c) && !prefs(c).getBoolean("pitao_tocno", false); }
   static void askedExact(Context c){ prefs(c).edit().putBoolean("pitao_tocno", true).apply(); }
   /** Svi zakazani ponovno (nakon paljenja, ažuriranja, promjene dopuštenja za točno vrijeme). Propušteni stignu odmah,

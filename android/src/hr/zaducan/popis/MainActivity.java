@@ -198,7 +198,6 @@ public class MainActivity extends Activity {
   }
   /** Androidov ekran "Alarmi i podsjetnici" za ovu aplikaciju (Android 12+). */
   private void exactSettings(){
-    Podsjetnik.askedExact(this);
     if(Build.VERSION.SDK_INT < 31) return;
     try{ startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + getPackageName()))); }
     catch(ActivityNotFoundException e){ /* nema tog ekrana */ }

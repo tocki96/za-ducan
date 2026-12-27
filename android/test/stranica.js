@@ -20,7 +20,7 @@ async function ctx(b, mock, opts){
     window.shared = null; window.calls = [];
     if(mock === "app"){
       delete window.webkitSpeechRecognition; delete window.SpeechRecognition;
-      window.ZaDucan = { version: () => 10, versionName: () => "1.9", has: () => false, speak: () => (calls.push("speak"), false), keepOn: o => calls.push("keepOn:" + o), listen: () => calls.push("listen"),
+      window.ZaDucan = { version: () => 11, versionName: () => "2.0", has: () => false, speak: () => (calls.push("speak"), false), keepOn: o => calls.push("keepOn:" + o), listen: () => calls.push("listen"),
         checkUpdate: () => { calls.push("check"); setTimeout(() => zdUpdate({ v: 5, ime: "1.4", novo: "probno" }), 50); },
         update: () => { calls.push("update"); zdUpdateState("Preuzimam novu verziju… 40 %", true); },
         share: (t, x) => { shared = { title: t, text: x }; },
@@ -127,7 +127,7 @@ const msg = p => p.textContent("#tmsg");
   const p = await ctx(b, "app"); pages.push(p);
   await p.goto("https://za-ducan.local/index.html"); await p.waitForTimeout(300);
   ok((await p.textContent("#novaVerzija")).includes("1.4: probno"), "gumb nove verzije");
-  ok((await p.textContent("#verzija")) === "Verzija 1.9", "u aplikaciji dolje piše Verzija 1.9");
+  ok((await p.textContent("#verzija")) === "Verzija 2.0", "u aplikaciji dolje piše Verzija 2.0");
   await p.evaluate(() => scrollTo(0, document.body.scrollHeight)); await p.evaluate(() => zdUpdate({ v: 5, ime: "1.4" }));
   ok(await p.$eval("#novaVerzija", e => { const r = e.getBoundingClientRect(); return r.height > 0 && r.top >= 0 && r.bottom <= innerHeight; }), "gumb nove verzije se vidi i kad je popis spušten");
   ok(await p.$eval("#verzija", e => { const r = e.getBoundingClientRect(); return r.right > innerWidth - 40; }), "verzija je u desnom kutu");

@@ -144,10 +144,10 @@ adb shell input keyevent 4; sleep 3
 check "točno vrijeme dopušteno" 'adb shell cmd appops get $PKG SCHEDULE_EXACT_ALARM | grep -qi allow'
 check "podsjetnik postavljen, piše na popisu" 'see 17-postavljen "Podsjetnik: sutra u 9:00"'
 check "podsjetnik: Android ima zakazan alarm" alarm
-adb reboot; TO=300 adb wait-for-device
+adb shell svc power reboot; sleep 10; TO=300 adb wait-for-device     # kao "Ponovno pokreni" na mobitelu (adb reboot preskoči uredno gašenje)
 for k in $(seq 1 100); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 3; done
 sleep 30; adb shell input keyevent 82; adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null
-log "        (nakon paljenja: $(adb shell cmd appops get $PKG SCHEDULE_EXACT_ALARM | tr -d '\r'))"
+check "podsjetnik: nakon ponovnog paljenja točno vrijeme je i dalje dopušteno" 'adb shell cmd appops get $PKG SCHEDULE_EXACT_ALARM | grep -qi allow'
 check "podsjetnik: nakon ponovnog paljenja mobitela alarm je opet zakazan" 'for k in $(seq 1 10); do alarm && break; sleep 3; done; alarm'
 TO=60 adb root >/dev/null; sleep 5; TO=60 adb wait-for-device; adb shell settings put global auto_time 0
 sat_naprijed
@@ -160,7 +160,8 @@ check "podsjetnik: nakon obavijesti ne piše više na popisu" '! has 19-iz-obavi
 for i in 1 2 3 4 5 6; do adb shell input swipe 540 1900 540 300 200; done
 tap "Podsjeti me"; sleep 2; tap "Sutra ujutro (9:00)"
 check "podsjetnik ponovno postavljen (bez pitanja)" 'see 20-opet "Podsjetnik: sutra u 9:00"'
-log "        (sad: $(adb shell cmd appops get $PKG SCHEDULE_EXACT_ALARM | tr -d '\r'); alarm: $(adb shell dumpsys alarm | grep -A1 'tag=\*walarm\*:hr.zaducan' | grep -o 'window=[^ ]* .*flags=[^ ]*' | head -1))"
+log "        (alarm: $(adb shell dumpsys alarm | grep -A1 'tag=\*walarm\*:hr.zaducan' | grep -o 'window=[^ ]* .*flags=[^ ]*' | head -1))"
+check "podsjetnik: alarm je točan (ne do sat vremena kasnije)" 'adb shell dumpsys alarm | grep -A1 "tag=\*walarm\*:hr.zaducan" | grep -q "window=0"'
 for n in Mlijeko Kruh Jaja Čokolada; do tap "$n"; sleep 1; done
 check "sve kupljeno" 'see 20-kupljeno "Sve je kupljeno"'
 adb shell input keyevent 3; sat_naprijed
