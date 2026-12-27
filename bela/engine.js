@@ -393,7 +393,8 @@ function solve(h, trick, turn, t, callerTeam, pts, won, dp, bp, tally, again){
    e = od koliko karata u ruci završnicu računa točno, r = koliko zadnjih štihova točno računa i kad je do kraja još daleko.
    Sve razine prate odigrane karte, tko čega nema i znakove. 2.5 je izmjerena: protiv prijašnje (110 podjela, bez završnice) dobiva 55 od 100 partija.
    Razina 3 (top) još pamti kolika je zvanja tko rekao, igra prema rezultatu partije i prije zvanja procijeni što bi bilo da kaže „dalje”. ms = koliko najdulje smije razmišljati. */
-const LEVEL = { 1: { n: 12, b: 25, w: 1 }, 2: { n: 60, b: 25, w: 1 }, 2.5: { n: 300, b: 150, w: 2, e: 4, r: 3 }, 3: { n: 400, b: 200, w: 4, e: 5, r: 5, ms: 700, top: true } };
+/* Razina 0.5 su protivnici na Lako (vidi skill u game.js): procjeni karte (slip) i boje (off) dodaju slučajnu pogrešku od otprilike toliko bodova, pa griješe kao početnici. Karte ne vide ni oni. */
+const LEVEL = { 0.5: { n: 12, b: 25, w: 1, slip: 100, off: 45 }, 1: { n: 12, b: 25, w: 1 }, 2: { n: 60, b: 25, w: 1 }, 2.5: { n: 300, b: 150, w: 2, e: 4, r: 3 }, 3: { n: 400, b: 200, w: 4, e: 5, r: 5, ms: 700, top: true } };
 /* Dogovor s partnerom je briga, a ne pravilo: poslušam ga ako me po procjeni ne stoji više od toliko bodova po dijeljenju. */
 const ASK = 8, CALL = 14;                          // vratim boju koju partner traži; radije ako je u njoj bacio asa
 const TELL = 8;                                    // na partnerov adut bacam tako da mu to nešto kaže
@@ -406,6 +407,8 @@ const ACE = 60;                                    // as iz niza do asa: na prvo
 const FORCE = 20;                                  // protivnik kojem je na našeg asa pala desetka nema više te boje: vodim je opet, manjom kartom, da mora potrošiti adut
 const PULL = 40, LAST = 15;                        // zvač na štihu vuče adute dok ih protivnici imaju; svoj zadnji adut čuva nešto radije
 const AROUND = 20;                                 // partneru koji je zvao na musu ne izbijam adute
+const bell = rnd => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI * rnd());      // slučajna pogreška: najčešće mala, rijetko velika
+const blur = (sum, by, rnd) => { if(by) sum.forEach((x, i) => { sum[i] += by * bell(rnd); }); };
 const clock = () => typeof performance !== "undefined" ? performance.now() : Date.now();
 
 /* Koliko od tri najjača aduta (dečko, devetka, as) imam ili sam imao. Svatko gleda samo svoje karte. */
@@ -507,7 +510,7 @@ function chooseCard(V, level = 3, ms = LEVEL[level].ms || 250, rnd = Math.random
       sum[k] += sign * (U ? U(v, 162 + V.declPts[0] + V.declPts[1] + bp[0] + bp[1]) : v);
     });
   }
-  let k = 0; const val = i => sum[i] - points(L[i], t) * 1e-3; for(let i = 1; i < L.length; i++) if(val(i) > val(k)) k = i;
+  blur(sum, n * X.slip, rnd); let k = 0; const val = i => sum[i] - points(L[i], t) * 1e-3; for(let i = 1; i < L.length; i++) if(val(i) > val(k)) k = i;
   const pick = (f, tol) => { let a = -1; L.forEach((c, i) => { if(f(c) && (a < 0 || val(i) > val(a))) a = i; }); if(a >= 0 && val(a) >= val(k) - tol * n) k = a; return a >= 0 && k === a; };
   const mate = (V.me + 2) & 3, top = c => { for(let x = c + 1, s = suit(c); x < s * 8 + 8; x++) if(!gone[x] && !V.hand.includes(x)) return false; return true; };
   if(V.trick.length && V.trick[0].p === mate && suit(V.trick[0].c) === t && suit(L[0]) !== t && V.hand.length > 2){      // partner vuče adut, a ja ga nemam: bacam tako da mu to nešto kaže
@@ -579,11 +582,11 @@ function chooseBid(hand, me, first, mustCall, level = 3, rnd = Math.random, call
       pass += ends(t, p); break;
     }
   }
-  const t = sum.indexOf(Math.max(...sum)); if(mustCall || (X.top ? sum[t] - pass > -EAGER * N : sum[t] / N > callAt)) return t;
+  blur(sum, N * X.off, rnd); const t = sum.indexOf(Math.max(...sum)); if(mustCall || (X.top ? sum[t] - pass > -EAGER * N : sum[t] / N > callAt)) return t;
   const good = [0, 1, 2, 3].filter(s => goodHand(hand, s)); return good.length ? good.reduce((a, b) => sum[b] > sum[a] ? b : a) : -1;
 }
 
 const api = { MAPS, sha256, stream, mixer, source, solve, rollout, FOUR, shuffle, fair, topRun, gave, backed, dry, drain, FORCE, KEEP, pull, foeTrumps, foeLead, cutLow, L, setLang: x => { lang = x; }, get SUITS(){ return L(SUITS, EN.SUITS); }, get SUITS_ACC(){ return L(SUITS_ACC, EN.SUITS_ACC); }, get RANKS(){ return L(RANKS, EN.RANKS); }, suit, rank, team, next, points, power, cardName, best, legal, whyIllegal, findDecl, declWinner, sumDecl, settle,
-  newGame, nextGame, matchOver, deal, canPass, bid, declare, isBela, play, endTrick, nextDeal, turned, seatView, allowed, LEVEL, view, deduce, asks, told, chooseCard, chooseBid, goodHand, odds, worth };
+  newGame, nextGame, matchOver, deal, canPass, bid, declare, isBela, play, endTrick, nextDeal, turned, seatView, allowed, LEVEL, view, deduce, asks, told, chooseCard, chooseBid, goodHand, odds, worth, blur };
 if(typeof module !== "undefined") module.exports = api; else root.Bela = api;
 })(typeof self !== "undefined" ? self : this);

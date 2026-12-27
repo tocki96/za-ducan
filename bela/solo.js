@@ -290,7 +290,7 @@ function chooseCard(V, level = 3, ms = LEVEL[level].ms || 250, rnd = Math.random
       sum[k] += rollout(V, W, t, V.caller, decl, bp, tossed, rnd, tally[k], tail, memo);
     });
   }
-  let k = 0; const val = i => sum[i] - points(L[i], t) * 1e-3; for(let i = 1; i < L.length; i++) if(val(i) > val(k)) k = i;
+  B.blur(sum, runs * X.slip, rnd); let k = 0; const val = i => sum[i] - points(L[i], t) * 1e-3; for(let i = 1; i < L.length; i++) if(val(i) > val(k)) k = i;
   if(foe && suit(L[k]) === t){ const ok = B.foeLead(V, L, D, boss, tally[k].fell > runs / 2); if(!ok.includes(L[k])) k = L.map((_, i) => i).filter(i => ok.includes(L[i])).reduce((a, b) => val(b) > val(a) ? b : a); }
   if(!open && !V.trick.length) for(const c of B.topRun(V)){ const a = L.indexOf(c); if(!V.done.length || val(a) >= val(k) - ACE * runs) return c; }      // niz do asa: as ide odmah
   if(!open){                                            // zvao sam: vučem adute dok ih protivnici imaju, ako se to isplati; u otvorenoj se karte vide, pa odlučuje procjena
@@ -332,19 +332,19 @@ function chooseBid(V, level = 3, rnd = Math.random, callAt = CALL_AT[V.mode]){
       const [dp, bp] = extras(V, g, t); mine[t] += rollout(V, Object.assign(start(V), { h: g.slice(0, n) }), t, me, dp, bp, tossed, rnd);
     }
   }
-  const t = mine.indexOf(Math.max(...mine)); if(V.must) return t;
+  B.blur(mine, N * LEVEL[level].off, rnd); const t = mine.indexOf(Math.max(...mine)); if(V.must) return t;
   return V.mode === "o" ? mine[t] >= -Math.max(...his) ? t : -1 : mine[t] / N > callAt ? t : -1;      // otvorena: vidim i što bi zvao on
 }
 function chooseToss(V, level = 3, ms = 400, rnd = Math.random){
   const t = V.trump, D = none(); for(const c of V.hand) D.seen[c] = 1;
   const cand = V.hand.filter(c => suit(c) !== t && rank(c) !== 7); if(cand.length < 2) return dump(V.hand, t);
-  const pairs = cand.flatMap((a, i) => cand.slice(i + 1).map(b => [a, b])), sum = pairs.map(() => 0), need = zeros(V.n).map((_, p) => p === V.me ? 0 : 10), end = clock() + ms;
+  const pairs = cand.flatMap((a, i) => cand.slice(i + 1).map(b => [a, b])), sum = pairs.map(() => 0), need = zeros(V.n).map((_, p) => p === V.me ? 0 : 10), end = clock() + ms; let runs = 0;
   for(let i = 0; i < LEVEL[level].b && (i < 4 || clock() < end); i++){
-    const h = sample(V, D, need, rnd); if(!h) break;
+    const h = sample(V, D, need, rnd); if(!h) break; runs++;
     pairs.forEach((x, k) => { const g = copy(h); g[V.me] = V.hand.filter(c => !x.includes(c)); const [dp, bp] = extras(V, g, t), z = zeros(V.n); z[V.me] = points(x[0], t) + points(x[1], t);
       sum[k] += rollout(V, Object.assign(start(V), { h: g.slice(0, V.n) }), t, V.me, dp, bp, z, rnd); });
   }
-  return pairs[sum.indexOf(Math.max(...sum))];
+  B.blur(sum, runs * LEVEL[level].slip, rnd); return pairs[sum.indexOf(Math.max(...sum))];
 }
 
 const api = { MODE, newGame, nextGame, matchOver, deal, nextDeal, canPass, bid, toss, declare, isBela, offers, asks, melds, meld, renew, play, endTrick, settle, rollout, exact, seatView, allowed, view, chooseCard, chooseBid, chooseToss };
