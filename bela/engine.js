@@ -393,8 +393,8 @@ function solve(h, trick, turn, t, callerTeam, pts, won, dp, bp, tally, again){
    e = od koliko karata u ruci završnicu računa točno, r = koliko zadnjih štihova točno računa i kad je do kraja još daleko.
    Sve razine prate odigrane karte, tko čega nema i znakove. 2.5 je izmjerena: protiv prijašnje (110 podjela, bez završnice) dobiva 55 od 100 partija.
    Razina 3 (top) još pamti kolika je zvanja tko rekao, igra prema rezultatu partije i prije zvanja procijeni što bi bilo da kaže „dalje”. ms = koliko najdulje smije razmišljati. */
-/* Razina 0.5 su protivnici na Lako (vidi skill u game.js): procjeni karte (slip) i boje (off) dodaju slučajnu pogrešku od otprilike toliko bodova, pa griješe kao početnici. Karte ne vide ni oni. */
-const LEVEL = { 0.5: { n: 12, b: 25, w: 1, slip: 100, off: 45 }, 1: { n: 12, b: 25, w: 1 }, 2: { n: 60, b: 25, w: 1 }, 2.5: { n: 300, b: 150, w: 2, e: 4, r: 3 }, 3: { n: 400, b: 200, w: 4, e: 5, r: 5, ms: 700, top: true } };
+/* Razine 0.5 i 1.5 su protivnici na Lako i Srednje (vidi skill u game.js): procjeni karte (slip) i boje (off) dodaju slučajnu pogrešku od otprilike toliko bodova, pa na Lako griješe često, a na Srednje rjeđe. Karte ne vide ni oni. */
+const LEVEL = { 0.5: { n: 12, b: 25, w: 1, slip: 100, off: 45 }, 1: { n: 12, b: 25, w: 1 }, 1.5: { n: 60, b: 25, w: 1, slip: 30, off: 15 }, 2: { n: 60, b: 25, w: 1 }, 2.5: { n: 300, b: 150, w: 2, e: 4, r: 3 }, 3: { n: 400, b: 200, w: 4, e: 5, r: 5, ms: 700, top: true } };
 /* Dogovor s partnerom je briga, a ne pravilo: poslušam ga ako me po procjeni ne stoji više od toliko bodova po dijeljenju. */
 const ASK = 8, CALL = 14;                          // vratim boju koju partner traži; radije ako je u njoj bacio asa
 const TELL = 8;                                    // na partnerov adut bacam tako da mu to nešto kaže
