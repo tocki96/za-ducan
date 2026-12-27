@@ -26,7 +26,7 @@ function nextGame(S, target){
   return N;
 }
 function deal(S, rnd){
-  const n = S.n, d = shuffle(Array.from({ length: 32 }, (_, i) => i), rnd || B.fair), cut = k => d.splice(0, k), first = next(S, S.dealer);
+  const n = S.n, d = shuffle(Array.from({ length: 32 }, (_, i) => i), rnd || B.source(S)), cut = k => d.splice(0, k), first = next(S, S.dealer);
   if(S.mode === "o"){ S.down = [cut(8), cut(8)]; S.up = [cut(8), cut(8)]; S.hands = S.up.map(h => h.slice()); S.talon = lists(n); }
   else { S.hands = lists(n).map(() => cut(6)); S.talon = lists(n).map((_, p) => cut(S.mode === "3" && p === first ? 6 : 4)); }
   if(S.mode === "o") S.skip = lists(n);                    // zvanja koja je igrač odlučio još ne zvati
@@ -129,7 +129,7 @@ function seatView(S, k, all){
     hands: rot(S.hands).map((h, i) => i && !open && !all ? h.map(() => -1) : h.slice()), talon: rot(S.talon).map(h => all ? h.slice() : h.map(() => -1)), tossed: all || S.caller === k ? S.tossed.slice() : [],
     up: open ? rot(S.up).map(h => h.slice()) : undefined, down: open ? rot(S.down).map(h => h.map(c => all || c < 0 ? c : 99)) : undefined,             // 99: ispod je karta, ali ne piše koja
     declO: S.declO && { p: seat(S.declO.p), same: S.declO.same }, decl: rot(S.decl.map((d, p) => all || open || p === S.declW ? d : [])), skip: open ? lists(n).map((x, i) => i && !all ? x : S.skip[(i + k) % n].slice()) : undefined,
-    ...(all ? { original: S.original && rot(S.original), asked: S.asked, counted: S.counted, moved: S.moved.map(x => ({ p: seat(x.p), i: x.i })) } : {}), history: S.history.map(log), past: (S.past || []).map(g => ({ t: g.t, f: rot(g.f), h: g.h.map(log) })),
+    ...(all ? { original: S.original && rot(S.original), asked: S.asked, counted: S.counted, mix: S.mix && { ...S.mix, o: (S.mix.o + k) % n }, moved: S.moved.map(x => ({ p: seat(x.p), i: x.i })) } : {}), history: S.history.map(log), past: (S.past || []).map(g => ({ t: g.t, f: rot(g.f), h: g.h.map(log) })),
     result: R && { tricks: rot(R.tricks), tossed: rot(R.tossed), decl: rot(R.decl), bela: rot(R.bela), raw: rot(R.raw), final: rot(R.final), sweep: seat(R.sweep), fell: R.fell, caller: seat(R.caller) } };
 }
 /* Smije li igrač p sada povući potez a? */
@@ -185,10 +185,45 @@ function gain(h, used, c){
   if(b - a > 1){ v = [20, 50, 100][Math.min(b - a, 4) - 2]; for(let x = a; x <= b; x++) used[x] = 1; }
   return v + (FOUR[rank(c)] && [0, 8, 16, 24].every(x => h.includes(x + rank(c))) ? FOUR[rank(c)] : 0);
 }
-/* Odigra dijeljenje do kraja brzim pravilom i vrati koliko je igrač me bolji od prosjeka ostalih. W: h, down (samo otvorena), up, trick, turn, pts, won, gone. */
-function rollout(V, W, t, caller, dp, bp, tossed, rnd, tally){
+/* Završnica u dvoje: kad su karte zamišljene, do kraja izračuna najbolju igru obojice. Vraća isto što i rollout. Karte su bitovi kao u solve (engine.js).
+   under[c]: karta ispod c u otvorenoj; okrene se kad štih prođe. Zapamćeno vrijedi za istu zamišljenu podjelu (memo). */
+function exact(V, W, trick, turn, moved, left, t, caller, dp, bp, tally, memo){
+  const sig = dp + "|" + bp; if(!memo.has(sig)) memo.set(sig, new Map()); memo = memo.get(sig);      // u otvorenoj se zvanja usput mijenjaju
+  const { to, pt } = B.MAPS[t], H = [0, 0], under = new Int8Array(32).fill(-1), all = MODE[V.mode].tricks, e0 = dp[0] + bp[0]; let rest = 10, lead = -1;
+  for(let p = 0; p < 2; p++) for(const c of W.h[p]){ H[p] |= 1 << to[c]; rest += points(c, t); }
+  if(V.mode === "o"){ for(let p = 0; p < 2; p++) W.up[p].forEach((c, i) => { const d = W.down[p][i]; if(d >= 0){ rest += points(d, t); if(c >= 0) under[to[c]] = to[d]; } }); }
+  if(trick.length){ lead = to[trick[0].c]; rest += pt[lead]; for(const { p, i } of moved) if(W.down[p][i] >= 0) under[lead] = to[W.down[p][i]]; }
+  const sum = W.pts[0] + W.pts[1] + rest + e0 + dp[1] + bp[1];
+  const end = (p0, w0) => { if(w0 === all) return sum + 90; if(w0 === 0) return -sum - 90; const a = p0 + e0, b = sum - a; return caller ? b <= a ? sum : a - b : a <= b ? -sum : a - b; };
+  const go = (p, c0, p0, w0, n, a, b) => {
+    let key = 0; const a0 = a, b0 = b;
+    if(c0 < 0){ key = ((H[0] | H[1]) >>> 0) * 1048576 + (p0 * 64 + w0 * 2 + p); const m = memo.get(key); if(m !== undefined){ const x = Math.round(m / 4), f = m - 4 * x; if(!f) return x; if(f > 0){ if(x >= b) return x; if(x > a) a = x; } else { if(x <= a) return x; if(x < b) b = x; } } }
+    const mine = H[p]; let L = mine;
+    if(c0 >= 0){ const same = mine & 255 << (c0 >> 3) * 8; L = same ? same & ~((2 << c0) - 1) || same : mine & -16777216 || mine; }
+    let v = p ? 1e6 : -1e6;
+    while(L){
+      const c = 31 - Math.clz32(L), m = 1 << c; L &= ~m; H[p] = mine & ~m; let x;
+      if(c0 < 0) x = go(1 - p, c, p0, w0, n, a, b);
+      else {
+        const q = 1 - p, w = c > c0 && (c >> 3 === c0 >> 3 || c > 23) ? p : q, s = pt[c] + pt[c0] + (n === 1 ? 10 : 0), was = H[q]; if(under[c] >= 0) H[p] |= 1 << under[c]; if(under[c0] >= 0) H[q] |= 1 << under[c0];
+        const x0 = w ? p0 : p0 + s, y0 = w ? w0 : w0 + 1; x = n === 1 ? end(x0, y0) : go(w, -1, x0, y0, n - 1, a, b); H[q] = was;
+      }
+      H[p] = mine; if(p){ if(x < v) v = x; if(v < b) b = v; } else { if(x > v) v = x; if(v > a) a = v; }
+      if(a >= b) break;
+    }
+    if(c0 < 0) memo.set(key, 4 * v + (v <= a0 ? -1 : v >= b0 ? 1 : 0));
+    return v;
+  };
+  const v = go(turn, lead, W.pts[0], W.won[0], left, -1e6, 1e6); if(tally && (caller ? v >= sum : v <= -sum)) tally.fell++;
+  return V.me ? -v : v;
+}
+/* Smije li se od ovog mjesta računati točno: u otvorenoj samo ako se u skrivenim kartama više ne može složiti ni zvanje ni bela. */
+const plain = (V, W, t) => V.mode !== "o" || W.h.every((h, p) => { const d = W.down[p].filter(c => c >= 0); if(!d.length) return true; const x = h.concat(d); return !findDecl(x).length && !(x.includes(t * 8 + 5) && x.includes(t * 8 + 6)); });
+/* Odigra dijeljenje do kraja brzim pravilom i vrati koliko je igrač me bolji od prosjeka ostalih. tail: zadnje štihove u dvoje računa točno. W: h, down (samo otvorena), up, trick, turn, pts, won, gone. */
+function rollout(V, W, t, caller, dp, bp, tossed, rnd, tally, tail = 0, memo){
   const { n, me, mode } = V, all = MODE[mode].tricks, open = mode === "o", used = open ? W.used.slice() : null; if(open){ dp = dp.slice(); bp = bp.slice(); } let { trick, turn } = W, done = W.won.reduce((a, b) => a + b, 0), moved = W.moved || [];
   while(done < all){
+    if(all - done <= tail && n < 3 && plain(V, W, t)) return exact(V, W, trick, turn, moved, all - done, t, caller, dp, bp, tally, memo);
     while(trick.length < n){
       let c;
       if(rnd() < .06){ const L = legal(W.h[turn], trick, t); c = L[Math.floor(rnd() * L.length)]; }
@@ -231,7 +266,8 @@ const none = () => ({ no: Array.from({ length: 4 }, () => new Uint8Array(32)), s
 const clock = () => typeof performance !== "undefined" ? performance.now() : Date.now();
 const copy = a => a.map(x => x.slice()), alone = p => p;
 
-function chooseCard(V, level = 3, ms = 250, rnd = Math.random){
+const TAIL = { 2: 6, o: 6 };                       // koliko zadnjih štihova najteža razina računa točno
+function chooseCard(V, level = 3, ms = LEVEL[level].ms || 250, rnd = Math.random){
   const t = V.trump, n = V.n, open = V.mode === "o", D = open ? null : B.deduce(V), gone = new Uint8Array(32), foe = !open && !V.trick.length && V.me !== V.caller; let L = legal(V.hand, V.trick, t);
   for(const tr of V.done.concat([V.trick])) for(const x of tr) gone[x.c] = 1;
   const boss = c => { for(let x = t * 8; x < t * 8 + 8; x++) if(!gone[x] && !V.hand.includes(x) && power(x, t) > power(c, t)) return false; return true; };
@@ -242,7 +278,8 @@ function chooseCard(V, level = 3, ms = 250, rnd = Math.random){
   const sum = L.map(() => 0), tally = L.map(() => ({ fell: 0 })), end = clock() + ms; let runs = 0;
   const need = V.size.map((x, p) => p === V.me ? 0 : x), decl = V.decl.slice(), used = new Uint8Array(32);
   if(open) V.up.forEach((u, p) => { const x = fresh(u.filter(c => c >= 0), V.called[p]); decl[p] += Math.min(300, total(x)); for(const c of inRun(V.called[p].concat(x))) used[c] = 1; });      // i ono što se vidi, a još nije zvano
-  for(let i = 0; i < LEVEL[level].n && (i < 4 || clock() < end); i++){
+  const X = LEVEL[level], tail = X.top ? TAIL[V.mode] || 0 : 0;
+  for(let i = 0; i < X.n && (i < 4 || clock() < end); i++){ const memo = new Map();
     let h, down; if(open){ h = V.up.map(u => u.filter(c => c >= 0)); down = hidden(V, rnd); } else { h = sample(V, D, need, rnd); if(!h) break; h[V.me] = V.hand.slice(); }
     runs++; const bp = zeros(n); if(V.bela >= 0) bp[V.bela] = 20; else for(let p = 0; p < n; p++) if(h[p].includes(t * 8 + 5) && h[p].includes(t * 8 + 6)) bp[p] = 20;
     const tossed = zeros(n); if(V.mode === "3") tossed[V.caller] = (V.caller === V.me ? V.tossed : h[n]).reduce((s, c) => s + points(c, t), 0);
@@ -250,7 +287,7 @@ function chooseCard(V, level = 3, ms = 250, rnd = Math.random){
       const W = { h: copy(h), trick: V.trick.concat([{ p: V.me, c }]), turn: (V.me + 1) % n, pts: V.pts.slice(), won: V.won.slice(), gone: gone.slice() };
       W.h[V.me].splice(W.h[V.me].indexOf(c), 1); W.gone[c] = 1;
       if(open){ W.used = used; W.up = copy(V.up); W.down = copy(down); const i = V.up[V.me].indexOf(c); W.up[V.me][i] = -1; W.moved = V.moved.concat({ p: V.me, i }); }
-      sum[k] += rollout(V, W, t, V.caller, decl, bp, tossed, rnd, tally[k]);
+      sum[k] += rollout(V, W, t, V.caller, decl, bp, tossed, rnd, tally[k], tail, memo);
     });
   }
   let k = 0; const val = i => sum[i] - points(L[i], t) * 1e-3; for(let i = 1; i < L.length; i++) if(val(i) > val(k)) k = i;
@@ -309,6 +346,6 @@ function chooseToss(V, level = 3, ms = 400, rnd = Math.random){
   return pairs[sum.indexOf(Math.max(...sum))];
 }
 
-const api = { MODE, newGame, nextGame, matchOver, deal, nextDeal, canPass, bid, toss, declare, isBela, offers, asks, melds, meld, renew, play, endTrick, settle, seatView, allowed, view, chooseCard, chooseBid, chooseToss };
+const api = { MODE, newGame, nextGame, matchOver, deal, nextDeal, canPass, bid, toss, declare, isBela, offers, asks, melds, meld, renew, play, endTrick, settle, rollout, exact, seatView, allowed, view, chooseCard, chooseBid, chooseToss };
 if(typeof module === "object" && module.exports) module.exports = api; else root.BelaSolo = api;
 })(typeof self === "undefined" ? this : self);

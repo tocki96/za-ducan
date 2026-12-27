@@ -130,7 +130,7 @@ async function got(room, f, r){
     try{ N.key = await shared(room, room.pair.own, m.p); }catch(e){ return forget(N); }
     if(R === room && !N.dead){ N.path = r; emit("open", N.id); }
   }
-  else if(m.k === "x" && L){ forget(L); room.ep = room.ep + 1 & 255; emit("quiet", L.id); const p = await pair(); if(R === room){ room.pair = p; ask(room); } }
+  else if(m.k === "x" && L){ forget(L); room.ep = room.ep + 1 & 255; emit("quiet", L.id, "x"); const p = await pair(); if(R === room){ room.pair = p; ask(room); } }
 }
 function receive(L, m, r){
   L.seen = now(); L.path = r; L.gone = false; if(L.quiet){ L.quiet = false; emit("back", L.id); }
@@ -164,7 +164,14 @@ function tick(){
 }
 document.addEventListener("visibilitychange", () => { if(R && document.visibilityState === "visible") tick(); });
 
+/* Zaključani podatak: AES-GCM s ključem u heksadekadskom zapisu. unlock vraća null ako ključ ne odgovara. */
+const b64 = a => { let s = ""; for(const x of a) s += String.fromCharCode(x); return btoa(s); }, un64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function lock(key, text){ const iv = rnd(12); return b64(cat(iv, new Uint8Array(await sub.encrypt({ name: "AES-GCM", iv }, await aes(unhex(key)), enc.encode(text))))); }
+async function unlock(key, s){ try{ const f = un64(s); return dec.decode(await sub.decrypt({ name: "AES-GCM", iv: f.slice(0, 12) }, await aes(unhex(key)), f.slice(12))); }catch(e){ return null; } }
+const xor = (a, b) => { const x = unhex(a), y = unhex(b); return hex(x.map((v, i) => v ^ y[i])); };
+
 self.Inet = {
+  lock, unlock, xor,
   code: () => Array.from(crypto.getRandomValues(new Uint32Array(6)), x => LETTERS[x % LETTERS.length]).join(""),
   tidy: s => String(s).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6),
   valid: s => s.length === 6 && [...s].every(c => LETTERS.includes(c)),
