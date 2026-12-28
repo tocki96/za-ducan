@@ -415,7 +415,11 @@ const clock = () => typeof performance !== "undefined" ? performance.now() : Dat
 const big = V => [4, 2, 7].filter(r => { const c = V.trump * 8 + r; return V.hand.includes(c) || V.done.some(tr => tr.some(x => x.p === V.me && x.c === c)); }).length;
 const led = V => V.done.some(tr => suit(tr[0].c) === V.trump);      // je li netko već izašao u adut
 /* Brojim adute: koliko ih još nije izašlo, a po dosadašnjoj igri ih protivnici (foe) mogu imati. */
-const foeTrumps = (V, D, foe) => [0, 1, 2, 3, 4, 5, 6, 7].map(i => V.trump * 8 + i).filter(c => !D.seen[c] && foe.some(p => !D.no[p][c] && (D.known[c] < 0 || D.known[c] === p))).length;
+const foeCards = (V, D, foe, s) => [0, 1, 2, 3, 4, 5, 6, 7].map(i => s * 8 + i).filter(c => !D.seen[c] && foe.some(p => !D.no[p][c] && (D.known[c] < 0 || D.known[c] === p))).length;
+const foeTrumps = (V, D, foe) => foeCards(V, D, foe, V.trump);
+/* Zvala je naša strana, protivnici još imaju aduta, a po pokazanim zvanjima i odigranom boje s kod njih ima najviše jedna karta: netko bi je od njih sigurno sjekao, i ode štiglja.
+   Zato asa te boje ne vodim po dogovoru, nego po procjeni. S najjačim adutom i barem tri aduta prvo ih izbijam; bez najjačeg i s malo aduta as ipak ide odmah, jer boljeg nema. */
+const wait = (V, D, foe, boss) => { const tr = V.hand.filter(c => suit(c) === V.trump); return s => !V.trick.length && s !== V.trump && team(V.me) === team(V.caller) && (tr.length > 2 || tr.some(boss)) && foeTrumps(V, D, foe) > 0 && foeCards(V, D, foe, s) < 2; };
 /* Koliko bodova smije stajati da zvač povuče svoj najjači adut. -1: ne vuče, jer nije zvač ili aduta kod protivnika više nema. */
 const pull = (V, D, foe) => V.trick.length || V.me !== V.caller || !foeTrumps(V, D, foe) ? -1 : V.hand.filter(c => suit(c) === V.trump).length > 1 ? PULL : LAST;
 /* Karte koje nisu adut. Vrati sve ako drugih nemam ili ako aduta više nitko nema, jer tada izlaz u adut nikome ne pomaže. */
@@ -477,9 +481,10 @@ function topRun(V){
   return V.hand.filter(c => rank(c) === 7 && suit(c) !== V.trump && mine.has(c - 1) && mine.has(c - 2));
 }
 function chooseCard(V, level = 3, ms = LEVEL[level].ms || 250, rnd = Math.random){
-  const t = V.trump, D = deduce(V), ask = asks(V), aces = V.trick.length ? [] : topRun(V), foes = !V.trick.length && team(V.me) !== team(V.caller);
+  const t = V.trump, D = deduce(V), ask = asks(V), foes = !V.trick.length && team(V.me) !== team(V.caller);
   const gone = new Uint8Array(32); for(const tr of V.done.concat([V.trick])) for(const x of tr) gone[x.c] = 1;
   const boss = c => { const pw = power(c, t); for(let x = t * 8; x < t * 8 + 8; x++) if(!gone[x] && !V.hand.includes(x) && power(x, t) > pw) return false; return true; };
+  const foe = [next(V.me), (V.me + 3) & 3], later = wait(V, D, foe, boss), run = V.trick.length ? [] : topRun(V), aces = run.filter(c => !later(suit(c)));
   let L = partnerLead(V, legal(V.hand, V.trick, t), D, ask); if(foes) L = foeLead(V, L, D, boss); L = cutLow(V, L, p => team(p) !== team(V.me)); for(const c of aces) if(!L.includes(c)) L.push(c);
   const A = t * 8 + 7; if(!V.trick.length && L.length > 1 && team(V.me) !== team(V.caller) && [A, A - 1, A - 2].every(c => V.hand.includes(c)) && !(D.seen[t * 8 + 4] && D.seen[t * 8 + 2])) L = L.filter(c => c !== A);      // niz do asa u boji koju su zvali protivnici: asa ne vodim dok su vani dečko ili devetka
   if(L.length === 1) return L[0];
@@ -520,7 +525,7 @@ function chooseCard(V, level = 3, ms = LEVEL[level].ms || 250, rnd = Math.random
   if(V.trick.length && rank(L[k]) === 7 && !L.some(c => suit(c) === t || suit(c) === suit(V.trick[0].c)) && team(best(V.trick, t).p) === team(V.me)) pick(c => rank(c) !== 7 || backed(V.hand, suit(c), gone), TRUE);      // asa na naš štih bacam ako imam i desetku ili kralja, da partnera ne zavaram
   if(V.trick.length) return L[k];
   if(aces.length && pick(c => aces.includes(c), V.done.length ? ACE : 1e9)) return L[k];
-  const foe = [next(V.me), (V.me + 3) & 3], free = !foeTrumps(V, D, foe), save = free && V.won[1 - team(V.me)] > 0, mine = pull(V, D, foe); if(mine >= 0 && pick(c => suit(c) === t && boss(c), mine)) return L[k];      // zvao sam: vučem adute dok ih protivnici imaju, ako se to isplati
+  const free = !foeTrumps(V, D, foe), save = free && V.won[1 - team(V.me)] > 0, mine = run.length > aces.length && V.hand.filter(c => suit(c) === t).length < 3 ? -1 : pull(V, D, foe); if(mine >= 0 && pick(c => suit(c) === t && boss(c), mine)) return L[k];      // zvao sam: vučem adute dok ih protivnici imaju, ako se to isplati; s malo aduta uz asa kojeg bi sjekli odlučuje sama procjena
   if(foes && suit(L[k]) === t){ const ok = foeLead(V, L, D, boss, tally[k].fell > n / 2); if(!ok.includes(L[k])) pick(c => ok.includes(c) && suit(c) !== t, 1e9); else if(V.forced && big(V) < 2) pick(c => suit(c) !== t, AROUND); }
   if(mate === V.caller && V.forced && big(V) < 3 && suit(L[k]) === t && L.length > 1 && !V.shown.some(s => s.p === mate && s.cards.includes(t * 8 + 4))) pick(c => suit(c) !== t, AROUND);      // partner je zvao na musu, a dečka nije pokazao: ne izbijam mu adute, nego tražim okolo
   const sure = gave(V, mate).filter(s => ask[s]), d = thrown(V, mate), no = told(d).no, had = V.done.filter(tr => tr[0].p === V.me && suit(tr[0].c) === t).length + V.hand.filter(c => suit(c) === t).length;
